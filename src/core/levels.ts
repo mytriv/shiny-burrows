@@ -2,6 +2,7 @@ import { integrity } from './config';
 import {discover} from './discovery';
 import { type GameState, type LevelDefinition, type TileKind } from './model';
 import { cellBox, overlaps, playerBox, solidBoxes } from './world';
+import { completeAuthoredShafts } from './ladders';
 export function validateLevel(level: LevelDefinition): LevelDefinition {
     if (!Number.isInteger(level.width) || !Number.isInteger(level.height) || level.width < 1 || level.height < 1 || level.width * level.height > 65536 || level.tiles.length !== level.width * level.height)
         throw new Error('Invalid grid dimensions');
@@ -31,6 +32,8 @@ export function validateLevel(level: LevelDefinition): LevelDefinition {
     if (!Number.isSafeInteger(total) || total < level.treasureQuota)
         throw new Error('Quota exceeds collectible value');
     const rockCells = new Set<string>();
+    const rungCells=new Set<string>();
+    for(const cell of level.initialLadders??[]){const key=cell.x+','+cell.y;if(!Number.isInteger(cell.x)||!Number.isInteger(cell.y)||cell.x<0||cell.y<0||cell.x>=level.width||cell.y>=level.height||rungCells.has(key)||level.tiles[cell.y*level.width+cell.x]?.kind!=='empty')throw new Error('Invalid initial ladder');rungCells.add(key);}
     const hintCells=new Set<number>();
     for(const hint of level.goldHints??[]){
         const {x,y}=hint.cell,index=y*level.width+x,source=level.tiles.findIndex(t=>t.lootId===hint.depositId),distance=Math.abs(source%level.width-x)+Math.abs(Math.floor(source/level.width)-y);
@@ -56,5 +59,5 @@ export function createState(input: LevelDefinition, wallet = input.startWallet, 
     if (!Number.isSafeInteger(wallet) || wallet < 0 || !Number.isSafeInteger(pickaxePower) || pickaxePower < 1)
         throw new Error('Invalid entry economy');
     const level = validateLevel(input);
-    return discover({ tick: 0, traversal:null, discovered:Array<number>(Math.ceil(level.width*level.height/32)).fill(0), level, tiles: level.tiles.map(tile => { const max = integrity(tile); return max ? { ...tile, maxIntegrity: max, currentIntegrity: max } : { ...tile }; }), player: { position: { ...level.spawn }, velocity: { x: 0, y: 0 }, grounded: false, facing: 1, alive: true, climbing: false }, status: 'playing', wallet, pickaxePower, levelGoldCollected: 0, spentCoins: 0, collectedLootIds: [], nextDigTick: 0, miningContact: null, platforms: [], ignoredPlatforms: [], inventory: { platforms: 0 }, ladders: [], ladderProcessedCells: [], boulders: level.boulders.map(b => ({ id: b.id, position: { x: b.cell.x * 32, y: b.cell.y * 32 }, velocityY: 0, falling: false, warningTicks: 0 })) });
+    return discover({ tick: 0, traversal:null, discovered:Array<number>(Math.ceil(level.width*level.height/32)).fill(0), level, tiles: level.tiles.map(tile => { const max = integrity(tile); return max ? { ...tile, maxIntegrity: max, currentIntegrity: max } : { ...tile }; }), player: { position: { ...level.spawn }, velocity: { x: 0, y: 0 }, grounded: false, facing: 1, alive: true, climbing: false }, status: 'playing', wallet, pickaxePower, levelGoldCollected: 0, spentCoins: 0, collectedLootIds: [], nextDigTick: 0, miningContact: null, platforms: [], ignoredPlatforms: [], supports: [], explosives: [], selectedTool: 'platform', nextChargeId: 0, inventory: { platforms: 0, supports: 0, explosives: 0 }, ladders: completeAuthoredShafts(level), ladderProcessedCells: [], boulders: level.boulders.map(b => ({ id: b.id, position: { x: b.cell.x * 32, y: b.cell.y * 32 }, velocityY: 0, falling: false, warningTicks: 0 })) });
 }

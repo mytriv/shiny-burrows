@@ -1,6 +1,6 @@
 import { Group, Mesh, Color } from 'three';
 import type { GameState,GameEvent,Boulder } from '../../core/model';
-import {FALL_TICKS} from '../../core/traversal';
+import {boulderPositionAt} from '../../core/boulders';
 import {isDiscovered} from '../../core/discovery';
 import { platformTarget,validatePlatform } from '../../core/platforms';
 import { Batch } from './Batch';
@@ -25,14 +25,14 @@ export class ObjectsView {
     }
     reset():void {this.impacts.clear();}
     effects(events:readonly GameEvent[],s:GameState):void {for(const e of events)if(e.type==='BoulderImpact')this.impacts.set(e.id,s.tick);}
-    sync(s:GameState,previous:GameState,alpha:number,reduced=false):void {
+    sync(s:GameState,_previous:GameState,alpha:number,reduced=false):void {
         this.rails.clear();this.rungs.clear();this.planks.clear();this.rocks.clear();this.gems.clear();this.bolts.clear();
         for(const cell of s.ladders){if(!isDiscovered(s,cell.y*s.level.width+cell.x))continue;const p=cellPoint(cell,1.5);for(const dx of [-10.5,10.5])this.rails.add([p[0]+dx,p[1],p[2]]);for(const dy of [-10,0,10]){this.rungs.add([p[0],p[1]+dy,3],[1,1,1],Math.PI/2);for(const dx of [-10.5,10.5])this.bolts.add([p[0]+dx,p[1]+dy,4.6],[1,1,.6]);}}
         for(const cell of s.platforms){if(!isDiscovered(s,cell.y*s.level.width+cell.x))continue;const p=cellPoint(cell,4);this.planks.add([p[0],p[1]+13,p[2]]);}
-        for(const rock of s.boulders){if(!isDiscovered(s,Math.floor((rock.position.y+16)/32)*s.level.width+Math.floor((rock.position.x+16)/32)))continue;const old=previous.boulders.find(b=>b.id===rock.id)??rock,pose=boulderPose(rock,s.tick,s.tick-(this.impacts.get(rock.id)??-100),reduced);const from=rock.fallFrom??old.position,t=rock.fallFrom?Math.max(0,Math.min(1,(s.tick-1+alpha-(rock.nextFallTick??s.tick)+FALL_TICKS)/FALL_TICKS)):alpha,p={x:from.x+(rock.position.x-from.x)*t+16,y:from.y+(rock.position.y-from.y)*t+32-pose.y};this.rocks.add(renderPoint(p,7),[pose.x,pose.y,13.5],pose.angle,new Color(rock.warningTicks>0?'#f6c4a2':'#ffffff'));}
+        for(const rock of s.boulders){if(!isDiscovered(s,Math.floor((rock.position.y+16)/32)*s.level.width+Math.floor((rock.position.x+16)/32)))continue;const pose=boulderPose(rock,s.tick,s.tick-(this.impacts.get(rock.id)??-100),reduced);const at=boulderPositionAt(rock,s.tick-1+alpha),p={x:at.x+16,y:at.y+32-pose.y};this.rocks.add(renderPoint(p,7),[pose.x,pose.y,13.5],pose.angle,new Color(rock.warningTicks>0?'#ffc766':'#ffffff'));}
         this.exit.visible=false;
         for(const overlay of s.level.overlays){if(!isDiscovered(s,overlay.cell.y*s.level.width+overlay.cell.x)||s.collectedLootIds.includes(overlay.id))continue;if(overlay.kind==='exit'){this.exit.position.set(...cellPoint(overlay.cell,4));this.exit.visible=true;}else this.gems.add(cellPoint(overlay.cell,5),[7,9,5],Math.PI/4);}
-        const cell=platformTarget(s),p=cellPoint(cell,6);this.preview.position.set(p[0],p[1]+13,p[2]);this.preview.visible=s.inventory.platforms>0&&s.status==='playing';
+        const cell=platformTarget(s),p=cellPoint(cell,6);this.preview.position.set(p[0],p[1]+13,p[2]);this.preview.visible=s.inventory.platforms>0&&s.status==='playing'&&(s.selectedTool??'platform')==='platform';
         this.preview.material=this.r.flat(validatePlatform(s)===null?'#9cddac':'#df9a87',.55);
         for(const b of [this.rails,this.rungs,this.planks,this.rocks,this.gems,this.bolts])b.commit();
     }
@@ -43,5 +43,5 @@ export class ObjectsView {
 export function boulderPose(rock:Boulder,tick:number,impactAge:number,reduced=false):Readonly<{x:number;y:number;angle:number}> {
     if(reduced)return {x:14.8,y:14.8,angle:0};
     const impact=impactAge>=0&&impactAge<10?1-impactAge/10:0,falling=rock.falling&&rock.warningTicks===0;
-    return {x:impact?14.8+impact*.8:falling?14.1:14.8,y:impact?14.8-impact*2.3:falling?15.7:14.8,angle:rock.warningTicks>0?Math.sin(tick*1.5)*.055:falling?tick*.065:0};
+    return {x:impact?14.8+impact*.8:falling?14.1:14.8,y:impact?14.8-impact*2.3:falling?15.7:14.8,angle:rock.warningTicks>0?Math.sin(tick*1.5)*.14:falling?tick*.065:0};
 }

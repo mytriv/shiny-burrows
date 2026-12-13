@@ -1,5 +1,192 @@
 # Implementation status
 
+## Controlled descent and active shaft ladders — 2026-12-13
+
+- The Core keeps the mole on canonical grid cells and commits walking/climbing one adjacent cell per fixed traversal. Player gravity is disabled: idle input, interrupted mining, and walking into unsupported space cannot pull the mole into a hole. Boulder falling remains a separate hazard simulation.
+- Holding **S/↓** digs the cell below and, when there is an active ladder, intentionally descends one cell at a time. Releasing Down stops the mole on the current cell; continued descent requires continued player input. Each step remains grid aligned, and platforms still require an explicit Down action to pass through.
+- Newly opened vertical holes immediately receive ladder rungs through the connected empty shaft. Ladder linking is applied to player-mined cells, boulder-broken cells and explosion-broken cells before the next input. Rungs stop at solids, platforms, boulders and uncollected overlays. Horizontal tunnels alone never create ladders.
+- Each disconnected ladder run has an accessible top, and stepping sideways onto a rung attaches the mole. Horizontal movement blocked by terrain retains ladder grip. These rules prevent falling and avoid holes that can be entered without a ladder.
+- Exact controls: **A/D or ←/→** walk and automatically dig sideways; **W/↑** climb up and dig upward; **S/↓** dig down and manually descend an active ladder one cell at a time (release to stop); **Esc** pauses; **R** restarts. On-screen controls remain available for pointer and touch input.
+
+### Actual checks for this update
+
+| Check | Result |
+| --- | --- |
+| Focused ladder, mining, explosion and collapse regressions | **54 passed**, 5 files |
+| Full unit suite | **230 passed**, 30 files |
+| TypeScript | **Passed** (`node node_modules/typescript/bin/tsc --noEmit`) |
+| ESLint | **Passed** (`node node_modules/eslint/bin/eslint.js src tests`) |
+| Production build | **Passed**, 50 modules. JS 2,060.50 kB / 493.92 kB gzip; CSS 16.67 kB / 4.71 kB gzip. Existing Vite chunk-size advisory remains. |
+| Local development server | **HTTP 200** from `http://127.0.0.1:4180/` in the project shell. |
+| Integrated browser | **Blocked**: the in-app browser returned `ERR_CONNECTION_REFUSED` for the local server, despite the project shell receiving HTTP 200. No live control pass is claimed. |
+| Chromium E2E | **Not run**; the user requested integrated-browser-only playtesting, and that browser cannot reach the local preview. The previous browser-runner/performance gate remains unverified. |
+
+### Remaining verification
+
+- Verify opening a two-hit floor and holding/releasing Down with real keyboard and touch input in the integrated browser when local loopback is reachable. The full automated Core suite covers cell-by-cell descent, stationary release, disconnected shaft tops, and ladder creation after mining, boulder breaks and explosions.
+- Browser E2E and the previously tracked Chromium frame-time assertions still require a clean browser run. No browser acceptance pass is claimed here.
+
+## Boulder warning, results and replay loop — 2026-12-12
+
+- Increased the deterministic boulder warning from 12 ticks (0.2 s) to 90 fixed ticks (1.5 s). The warning now has an amber tint, a larger shake and a plain-language rumble message. Core timing remains fixed-step and renderer-independent.
+- Added a cause-specific failure dialog for rock impacts and falls. It reports the mine, depth and gold progress, explains what happened, gives a specific prevention tip, and offers a one-tap retry. Keyboard restart uses the same reset path.
+- Reworked clear screens to show gold found, coins available, number of mines cleared, the next mine and the existing claw upgrade. The final screen confirms the three-mine adventure is complete and invites a replay to find missed gold. This uses the existing campaign; no new progression or reward rules were added.
+- Flattened the HUD, title card, options, buttons and result panels with solid fills, smaller corners and fewer highlights/shadows to move away from the glossy generated-game look while preserving touch sizing and responsive layout.
+- Updated the existing rock timing assertion to reference the configured warning duration.
+
+### Actual checks for this update
+
+| Check | Result |
+| --- | --- |
+| TypeScript | **Passed** (`node node_modules/typescript/bin/tsc --noEmit`) |
+| ESLint | **Passed** (`node node_modules/eslint/bin/eslint.js src tests`) |
+| Production build | **Passed**, 50 modules. JS 2,058.90 kB / 493.51 kB gzip; CSS 16.67 kB / 4.71 kB gzip; existing Vite chunk-size advisory remains. |
+| Automated unit/browser suites | **Not run** for this update. The existing warning-duration assertion was updated but not executed. |
+| Integrated browser visual check | **Blocked**: the in-app browser showed a connection error for the preview and timed out after the Vite server was restarted. Death/result layouts and actual in-game rock timing therefore remain visually unverified in a browser. |
+
+### Remaining work
+
+- Reopen the local integrated-browser preview and verify the title, failure dialog, clear screen and responsive layouts. Play through a falling-rock warning to confirm the full reaction window feels fair.
+- Run unit and Chromium regression suites against the changed 90-tick timing and failure dialog after the preview environment is reachable.
+- The current endgame is a short three-burrow campaign with a gold-finding replay invitation. Persistent best scores, completion collections and recurring content would need a separate design pass; they are not added here.
+
+## Mobile-first menu and shell — 2026-12-12
+
+- Added a title screen with a clear Start/Continue action, concise game description, Options and How to Play entry points. The existing game scene remains visible behind the card. The mine pauses on the menu; Play or a held gameplay direction opens the mine. YouTube Playables waits for cloud loading before exposing that interactive menu and signalling `gameReady()`.
+- Reworked the existing help dialog into Options & Controls. Sound effects are a separate toggle, the YouTube audio state remains the master gate, and players can opt into larger thumb controls. Existing keyboard, mouse, touch and multitouch input paths and the deterministic Core are unchanged.
+- Kept the existing Three.js/Phaser presentation, DOM HUD and CSS controls. Added no runtime dependencies and made no gameplay-rule changes. The menu gem is a small inline vector mark; no new raster art was generated because the built-in image-generation tool is unavailable here. The documented CLI/API fallback requires explicit selection and an `OPENAI_API_KEY`, so commissioned/generated character or menu art remains outstanding.
+
+### Actual checks for this update
+
+| Check | Result |
+| --- | --- |
+| TypeScript | **Passed** (`node node_modules/typescript/bin/tsc --noEmit`) |
+| ESLint | **Passed** (`node node_modules/eslint/bin/eslint.js src tests`) |
+| Production build | **Passed**, 50 modules. JS 2,057.41 kB / 493.00 kB gzip; CSS 13.70 kB / 4.05 kB gzip; HTML 7.56 kB / 2.83 kB gzip. Vite's existing >500 kB chunk advisory remains. |
+| Manual integrated-browser check | **Observed** title screen, Options & Controls, large-touch toggle, Play transition and active gameplay controls. Browser viewport was near-square; portrait and landscape layouts were not separately emulated or verified in this pass. |
+| Unit / automated browser suites | **Not run** for this update. |
+| Official Playables Test Suite / portal | **Not run**; this change is local integration work, not YouTube certification or publication. |
+
+Google's current Playables guidance explicitly accepts an interactive main menu as a valid `gameReady()` state after loading is complete. SDK-required cloud loading/saving, host pause/resume and host audio integration were already present and are preserved; see [YouTube Playables readiness](docs/youtube-playables-requirements.md). Physical mobile devices and official host certification remain unverified.
+
+## YouTube Playables compatibility pass — 2026-12-12
+
+- **Renderer decision:** Keep Three.js r180 WebGL as the visible renderer. YouTube Playables supports standard WebGL and lists Three.js as an engine used for Playables; the current renderer already provides the approved readable 2.5D look. Keep Phaser 3.90.0 for the existing scene/fixed-step lifecycle integration. No runtime dependency or renderer migration was introduced. The TypeScript Core remains independent of Phaser, Three.js and browser APIs.
+- Added a typed YouTube SDK adapter and a versioned, validated cloud-save snapshot. The SDK script loads before app code; the first-frame/loading signal precedes cloud load, and interactive readiness follows load handling. Input stays gated until then. Writes require a successful cloud read; malformed or unavailable saves are preserved and never overwritten. Saves are serialized, milestone-triggered, capped at 500 KiB, and use no local-storage fallback.
+- Host pause now stops authoritative updates and visible rendering, disables controls, suspends synthesized audio and flushes progress. Host resume alone releases the host pause. Host audio mute gates all sound and hides the standalone global sound toggle. Local browser focus/visibility lifecycle behavior remains outside Playables mode.
+- Fixed two playtest clarity issues without changing Core rules: a locked exit reports the missing gold amount, and platform/equipment failures identify conditions such as occupied cells or missing ground. In-game help clarifies ladder grip and placement.
+- Responsive Playables coverage now exercises all nine ratios in Google's design guidance (9:32, 9:21, 9:16, 3:4, 1:1, 4:3, 16:9, 21:9 and 32:9), checks 44px game controls remain in bounds, and verifies player state survives resize. Keyboard, mouse, touch and multitouch remain covered.
+
+### Actual verification
+
+| Check | Result |
+| --- | --- |
+| Unit suite | **215 passed**, 29 files (`node node_modules/vitest/vitest.mjs run`) |
+| TypeScript | **Passed** (`node node_modules/typescript/bin/tsc --noEmit`) |
+| ESLint | **Passed** (`node node_modules/eslint/bin/eslint.js src tests`) |
+| Production build | **Passed**, 50 modules. JS 2,055.25 kB minified / 492.47 kB gzip; CSS 10.56 kB / 3.23 kB gzip; HTML 6.20 kB / 2.34 kB gzip. Vite emits a non-fatal >500 kB chunk advisory. |
+| Chromium E2E | **61/61 cases reported passed**. After the final nine-ratio test expansion, all **3/3 Playables-specific** cases passed again. The local Playwright/Vite runner stayed alive after its final passing case and was stopped manually; no assertion failures were reported. |
+
+This is **local integration readiness, not YouTube certification**. Still unverified: official Playables Test Suite and portal ingestion, real-host SDK behavior, metadata/IARC and rights review, cold-load and heap limits on representative hardware, physical Android/iOS YouTube apps, and the full supported browser matrix. YouTube's current content rule is general-audience 13+ and not specifically made for kids; keep the warm art direction but position and list the product accordingly. The single raw JS file exceeds the **recommended** 512 KiB per-file size but is below the mandatory 30 MiB limit; build output and exact platform implications are documented in [youtube-playables-requirements.md](docs/youtube-playables-requirements.md).
+
+Performance history remains explicit: an earlier fully discovered SwiftShader portrait profile measured 49.9 ms median; later matched B.6/C profiles on the same detailed workload measured 33.3 ms, under the existing local 34 ms median gate. Current opening and active-hazard browser budget tests pass. The original slow receipt remains in [PERFORMANCE-B.md](docs/PERFORMANCE-B.md); device-GPU and YouTube-app performance remain unverified. The official Playables performance guide sets load/size/heap limits but no universal FPS threshold.
+
+## Mole character redesign — 2026-12-12
+
+- Rebuilt the procedural mole around a rounder warm-brown head/body, a larger cream chest, separated blue eyes with highlights, a rosy muzzle and nose, whiskers, two small teeth, short feet with toe claws, and a broader orange hard hat with a bright lamp. Arms retain the animated natural digging claws. A shared smoother sphere mesh is used for the character only; no external art or dependencies were added.
+- The Core collider, inputs and animation timing are unchanged. The design stays inside the documented one-cell 20×26 visual envelope: `tests/unit/v4-mole.test.ts` passed for both facings, every animation and 100 pose samples. Its first run caught a 0.047px horizontal overflow in a digging pose; reducing only the presentation X scale fixed it.
+- **Typecheck:** passed — `node node_modules/typescript/bin/tsc --noEmit`.
+- **Production build:** passed — Vite 7.1.12, 48 modules, 5.74s; JS 2,042.49 kB / 488.74 kB gzip, CSS 9.91 kB / 3.06 kB gzip. The existing >500 kB chunk advisory remains.
+- Inspected the production preview at desktop gameplay scale. Full unit suite, lint, browser regression suite, and portrait/mobile views were not run for this edit.
+
+## Concept-art visual correction — 2026-12-12
+
+- Reworked procedural clay into four deterministic, irregular faceted surface patterns with a warmer saturated orange palette, softer seams, stronger readable relief and quarter-turn tile variation. Gold-bearing cells keep their recessed solid-soil base and embedded nuggets.
+- Undiscovered cells still use a uniform generic clay silhouette; only coordinates affect its shade/orientation. Hidden deposits, terrain types, damage and hazards remain concealed. Removed the repeated cave-wall texture so excavated space stays a simple dark burgundy.
+- No Core, collision, economy, camera, level or input rules changed. Compared the built preview against the supplied [StyleReference2.png](StyleReference2.png) in the desktop browser view.
+- **Typecheck:** passed — `node node_modules/typescript/bin/tsc --noEmit`.
+- **Production build:** passed — Vite 7.1.12, 48 modules, 5.93s; JS 2,041.79 kB / 488.52 kB gzip, CSS 9.91 kB / 3.06 kB gzip. The existing >500 kB chunk advisory remains.
+- Unit tests, lint, browser regression tests and portrait/mobile layout checks were not run for this visual pass. Desktop preview was visually inspected; smaller-screen appearance remains unverified.
+
+## Whole-game clarity and presentation pass — 2026-12-12
+
+- Reorganized the accumulated stylesheet into one responsive set of design rules, retaining the approved warm, dimensional mine aesthetic, square-world rendering, fog behavior, HUD hierarchy, pause/help dialog and touch-control sizing.
+- The active equipment selector now names the chosen kit beneath its icon, so Platform, Support and Charge are distinguishable without opening the menu.
+- Newly entered and restarted mines show a non-blocking first-action prompt until the player begins moving or collects gold. It reinforces the current rules: hold a direction to explore and dig, Down digs, and Up climbs ladders. It does not reveal hazards or alter the Core.
+- Desktop hover feedback respects reduced-motion preferences. No gameplay, camera, level, fog or economy rules changed.
+- **Production build:** passed using `node node_modules/vite/bin/vite.js build` (Vite7.1.12,48 modules,6.01s; JS2,040.61kB /488.02kB gzip, CSS9.91kB /3.06kB gzip). The existing >500kB JavaScript chunk advisory remains.
+- Unit/browser tests, typecheck, lint and screenshot inspection were not run for this pass. Earlier Milestone C results below predate these CSS/HUD edits and do not verify them. Run the remaining checks and inspect portrait, landscape and desktop layouts before publishing.
+
+## Milestone C — environmental hazards and mining tools (2026-10-25; verified locally)
+
+Authority: `docs/MILESTONE-C-REQUEST.md`; pre-code rules/migration design: `docs/MILESTONE-C.md`. C now supersedes the older C-deferred scope below. These are original adaptations: Bonanza's static evidence establishes collapse/support/blast concepts, not our exact physical descent, radius, probabilities or chronology. No reference-game code, art, maps, text or audio is shipped. This work remains local; the GitHub publication receipt below refers to B.5.
+
+### Gameplay and architecture delivered
+
+- **Production rocks and temporal contact:** rocks retain exact square logical cells, rounded art, 12-tick warning and six-tick vertical descent. A serializable `fallTo` reserves the next cell while `position` stays at its source until arrival. Player movement/tool placement respect reservations. Pure `playerPositionAt` and `boulderPositionAt` describe the same committed easing/linear segments used by presentation. Crush checks now require temporal AABB contact; they cannot kill at fall commitment while the rock is one cell above. On failure the renderer freezes at that evaluated tick. Timely escapes survive, late escapes fail at actual contact. Stable bottom-first, left-to-right, ID ordering, stacks, no diagonal slides, no duplicate impacts and restart remain deterministic.
+- **Local collapse:** `core/collapse.ts` isolates the existing fragile rule. Only a previous positive fall distance shatters fragile terrain; a resting rock does not smash its own floor. Adjacent fragile cells do not flood laterally; multiple stacked rocks follow stable order and each broken cell is processed once. Bedrock and embedded gold stop rocks without destroying reward IDs. Authored fragile cells have stronger permanent cracks, distinct from temporary damage/regeneration.
+- **Separate support kits:** six gold each through configurable `BALANCE.supportPrice`. Place a passable wooden arch in the adjacent facing empty cell at the mole's row, while stationary on ground or gripping a ladder. It needs a solid floor or existing platform beneath it. Core rejects terrain, ore, rungs, platforms, rocks/reservations, charges, overlays and existing arches without spending inventory. The arch stops a rock entering its own cell and protects the fragile ceiling immediately above; no area aura or player-floor effect. It does not consume platform kits. Blasts can remove it; subsequent hazards re-evaluate the changed support.
+- **Separate charges:** ten gold each, configurable 120-tick fuse and Manhattan radius one: exactly a five-cell cross, clipped to bounds. A visible preview precedes deployment, followed by a pulsing fuse and marked cells. Charges excavate diggable non-ore soil/hard/fragile terrain through the same `excavate`/reward path as claws. **Buried gold, bedrock, ladders, platforms and boulders survive the blast.** Supports inside the cross are removed. Other charges keep their own fuses; there is no remote propagation or arbitrary chain radius. Charges do not directly damage the mole; released rocks remain dangerous. Stable serial IDs, row-major cells, exact-once rewards and JSON continuation are tested.
+- **Authoritative order:** selection/purchases → regeneration/placements → committed movement/contact mining → due blasts → rocks/collapse → overlays → actual downward ladder trace → discovery → tick increment. A blast can release a rock in that same tick. Core has no Phaser, Three, DOM, clock, audio or random dependency. No physics engine or second production loop was introduced. `GameController` coalesces and consumes new tool press edges just once; pause freezes fuses/warnings/falls, restart restores entry money and clean terrain/tools/rocks/effects.
+
+Core cell occupancy remains canonical, walks/climbs 200ms, falls 100ms, three-direction contact mining, climb-only Up, exactly two-hit dirt, gold's extra hit, harder stratum formulas and regeneration. Only actual downward transitions create new rungs. All nine original main-route tick/reward assertions still pass: base 1191/1349/2035 ticks and 30/71/122 gold. Claw upgrades, platform price/purchase/placement/drop behavior and discovery radius are unchanged. Package/lockfile and Phaser3.90.0/Three0.180.0 pins are unchanged. B.6 character, camera and compensated projection are preserved; hashes of the camera and mole match the pre-C snapshot.
+
+### Authored Story choices
+
+| Mine | Deliberate environmental revision | Free alternative /tool value |
+| --- | --- | --- |
+| First Burrow | One rock above optional gold at(7,6). A viewing notch at(6,5) shows the rock from the shaft **before** its supporting gold is mined; the nearby clue moves to(6,4). The source gold stays hidden until excavation. | Original free shaft and paid-platform completion routes still solve. Mine safely from the side, or brace the opening to walk beneath the rock. No purchase required. |
+| Amber Hollow | Rock over rare gold at(10,10), plus two stacked rocks over fragile cells(12,10–11). A connected authored ladder atx11,y10–13 provides the longer right approach and return. | Free side-shaft access to the same rare deposit at all powers. An arch keeps its opening traversable rather than blocked by the falling rock. Existing quotas/IDs/rewards are intact. |
+| Golden Depths | Two-rock fragile chain atx6,y9–12 and a rock over rich gold(7,12). An empty charge alcove(5,11) gives a compact optional hard-floor bypass. | Free hard-rock excavation still completes the mine at every power. A charge opens the hard floor and releases the local cascade while preserving rich gold; its new shaft can be descended and climbed back. |
+
+Every authored rock starts supported. All three mines retain their original size, identity, quota, ore IDs and main routes. No random hazard scattering, mandatory consumables, extra mines or irreversible destruction of mandatory rewards. Two older optional straight-down tests now use safe side shafts around the authored rocks; they retain free access, all powers, return and upgrade-benefit assertions. The new initial ladder data is validated and is distinct from runtime downward-only generation.
+
+### Input, presentation and exact controls
+
+The compact equipment selector opens a non-modal three-tool palette above the existing footer. Selected tool, finite inventory, real price, target preview and specific invalid-placement feedback are visible. It adds no permanent HUD row. Targets remain at least44 CSSpx in portrait/landscape/desktop; movement and equipment clusters stay separate. Selector/palette use pointer-down plus keyboard activation, so a second touch pointer can select/buy while the first keeps moving. Blur, cancellation, pause and restart retain their previous hold-clearing rules.
+
+A/D or Left/Right: tap one cell, hold to repeat/mine. W/Up: connected-ladder climb only. S/Down: mine/descend; fresh press drops through one platform/foothold. Release retains valid ladder grip. **B buys a platform, E places a platform regardless of selected equipment. Q cycles equipment; G buys the selected kit; F deploys it.** Mouse/touch use the selector, contextual purchase/place buttons and four existing direction buttons. Physical `KeyboardEvent.code` controls support alternate layouts. Escape pauses/resumes; R restarts. All kits are attempt-scoped like existing platforms; no durable inventory/progression is claimed.
+
+Original instanced wooden arches, compact orange charges/fuses and bounded translucent cross markers reuse shared geometry/materials. They stay inside cell footprints and are omitted in undiscovered cells. Dust stays within the existing48-particle cap; hidden blast cells emit no visual debris. Threat audio is synthesized, warning/impact states remain readable, and hazard messages take priority over simultaneous quota/reward messages. Failure explicitly names the falling rock. No new lights, bloom, postprocessing, renderer rewrite or character change.
+
+### Verification, actual results and limitations
+
+- Full unit suite: **209 passed in27 files (2.79s)**. New C tests cover temporal collision/escape, early hazard visibility, serialization, protected/adjacent collapse, support placement/economy/passability, exact blast/fuse/protected rewards, reset/pause, display callback grouping, all-tier free routes, optional tools, hidden meshes, one-cell kit geometry and unchanged Core hashes outside the declared migration. Existing square-grid, character, mining, ladder, platform, discovery, campaign and deterministic replay coverage remains active.
+- Strict typecheck and lint: **passed** after final test changes. Production build: **passed**,48 modules,5.80s; JS2,040.19kB /487.90kB gzip, CSS14.41kB /4.03kB gzip. Existing large-chunk advisory remains; no dependencies added.
+- Full production browser suite: **58 passed (7.8m), exit0**, including unchanged startup and active-chain performance gates. The final receipt reports passed with no failed tests. Earlier complete run:57passed /1failed due to a coarse test clock allowing a valid held step beneath the new rock. Sampling was corrected below a RAF interval, with an added stationary-cell assertion. Viewing-notch authoring required moving blocked-mining camera/grip fixtures from row five to the intact row below; all grip/damage/release/detachment/no-ladder assertions are retained. Their focused and final combined reruns pass. A previous second-touch palette failure led to a real pointer-activation fix; the new combined input case now passes.
+- Production Story scenarios use real keyboard, mouse and multitouch through all necessary preceding mines: warning, temporal contact, death, free restart, braces and a charged cascade. Additional assertions traverse the protected arch and return through the charged shaft. Final captures/receipts and gallery are saved under `docs/screenshots/milestone-c/`. Actual warnings, contact, arch traversal, preview, blast/cascade, settled stacks and shortcut return captures were inspected. `comparison.html` combines the17 new mechanic/stress screenshots with nine before/after scene pairs.
+- Performance profiles are complete: opening/partial/full actual stages before and after at390×844,844×390,1920×1080; additionally both renderers consume the exact same preserved B.6 states/CSS/viewports/camera/buffers to isolate renderer cost. Raw input states are `docs/testing/c-matched-states.json`; geometry/buffer equality is asserted for the control. Actual C opening/partial medians16.7ms; exposed33.3/16.7/16.7ms. The controlled exposed desktop sample varies16.7→33.2ms despite identical geometry, which remains a measured regression/uncertainty, not omitted or explained away. Active13-rock/three-charge stress passes original budgets with stable warmed resources over ten resets per layout. Exact tables and final receipts are in `docs/PERFORMANCE-C.md` and the evidence gallery.
+
+No thresholds weakened: median<34ms, draw calls<90, triangles<150k, DPR≤1.5,400k-pixel drawing buffer, existing particle/resource limits, chunk culling and caching. Historical SwiftShader failures remain valid. Measurements do not prove universal60FPS or identified physical-device performance. Physical phones, non-Chromium browsers and general untrusted-save migration remain unverified. The original simpler procedural B.6 style and its large-display pixel stepping are preserved limitations. This milestone does not implement D–G, new campaign mines, Endless, cloud saves, account progression, external services, YouTube SDK or certification.
+
+## Milestone B.6 — visual identity, framing and feedback (2026-10-24)
+
+Authority: `docs/MILESTONE-B6-REQUEST.md`. Pre-code visual gaps/migration plan: `docs/MILESTONE-B6.md`. Actual before/after gallery: `docs/screenshots/milestone-b6/comparison.html`; matched profiles: `docs/PERFORMANCE-B6.md`. These changes are local; the publication receipt below describes the previously published B.5 snapshot.
+
+### Implemented presentation
+
+- The application now fills the viewport instead of a1600×900 desktop island. Uniform quarter-step camera zoom uses bounded nearby coverage (5–11 desired columns, at least3.5 rows, zoom1.5–6, with world-edge bounds), not an entire-mine fit. Opening tiles grow from59.2 to72CSSpx in portrait,128 to168px on1920×1080 desktop, and73.6 to144px at768×1024. Landscape remains72px with essential nearby floor visibility. Orthographic elevation/compensation, exact32×32 cells and world geometry/collision remain intact. Interpolated player following retains restrained easing, horizontal travel bias and descent lookahead; facing against a wall no longer swings the camera. Restart resets that travel bias.
+- Existing shared clay blocks have larger4.0–4.4px rounded bevels inside the exact32×32×22 bounds, warmer saturated strata, lower-frequency original grain, broad softened highlights and fewer loose flecks. A shared rounded clod batch adds sculpted relief without individual meshes. Darker compacted soil, purple stone/gravel and bedrock remain distinct; cracks and regeneration still reflect Core integrity. No lanterns, plants, crystals, structural props or copied assets.
+- Larger rotated golden facets protrude from shallow pockets in continuous solid soil, with stronger highlights and2/3/5/7 nugget value tiers. Reward values, finite IDs and one-time credit are unchanged. A rounder orange helmet/headlamp and fuller belly preserve the original brown mole, expressive eyes, pink nose, ears, whiskers and claws. Head placement was lowered to keep every pose within20×26; digging recoil is stronger and collection gets a restrained body reaction. Existing walk/climb/fall/claw articulation is preserved.
+- Glossy chunky copper/terracotta panels, cream typography and beveled buttons use the full viewport efficiently. Original inline vector direction arrows and recognizable orange platform icons replace small text glyphs; all visible controls retain≥44CSSpx targets, truthful indicators and existing mouse/multitouch/physical-key input.
+- The existing edge shader now uses smooth unions and wider rounded cardinal/diagonal feathers, rather than maximum seams. Masks remain cached in the same dirty chunks, darkening discovered cells only. Undiscovered ore/hazards have no geometry or collection effects. No discovery radius/state change, postprocessing, bloom or per-deposit lights.
+- A small presentation-only event queue defers landing until the visible six-tick fall reaches its committed floor, then starts the squash reaction. Ground lift blends over the final8logical pixels. Collection particles accept the visible mole position rather than assuming destination occupancy. Tile damage/breakage and claw particles remain synchronous while mining in place; ladder transition poses follow the same interpolated segment as the camera. Existing boulder warning/fall/impact geometry and collision authority are preserved. No gameplay time/rewards/collisions are deferred. Pause retains the queue without duplicate reactions; restart clears it.
+
+`src/core/**`, `src/content/**`, dependencies and lockfile are unchanged. Walk/climb200ms, fall100ms, three-direction contact mining, climb-only Up, two-hit dirt, regeneration, ladder grip/downward-only generation, platforms/economy and all three maps retain their B.5 rules and exact scripted route timings.
+
+### Verification and limits
+
+- **181 unit tests passed in21 files (2.09s)**, including9 new bounded-camera, stable-follow, landing-queue, reset, visible-particle-origin and gait-priority cases. Existing full animation envelope, embedded soil, square grid, deterministic simulation, all nine campaign routes, ladder/hazard/economy/discovery regressions remain active. Early wider-body/taller-helmet variants failed the unchanged envelope test and were corrected, not accommodated by weaker limits.
+- **Typecheck and lint passed. Production build passed**,44 modules,6.28s; JS2,028.80kB /484.47kB gzip; CSS12.74kB /3.64kB gzip. Existing large-bundle advisory remains; no dependencies added.
+- Full production Chromium suite: **53 passed (5.4m), exit0**, including all unchanged startup performance gates. Eight new browser checks cover five full-viewport layouts, repeated dynamic resize/resource reuse, settled ladder-mining camera and landing timing. Keyboard/mouse/multitouch, all three authored maps/upgrades/paid route, no-Up-dig, two-hit dirt, ladder grip/placement, regeneration, embedded soil, boulders, reduced motion, settings and complete walking/claw sequences pass. No existing tests or performance thresholds weakened. Receipt and startup budgets: `docs/screenshots/milestone-b6/receipts/`.
+- Post-suite visual inspection caught the older boulder fixture's fixed origin cropping the rock under closer framing, despite its state assertions passing. The QA-only camera now frames the full descent, mole and ore; the existing test additionally asserts the rock's entire cell is on-screen in all four states. The strengthened focused browser case passed (1 test,5.9s); replacement warning/fall/impact/rest screenshots were visually inspected. Typecheck/lint passed again after this fixture-only correction; the production bundle is unchanged.
+- Before/after opening, identical partial shaft and fully revealed QA scenes were captured at390×844,844×390,1920×1080,1280×720 and768×1024. The report script verifies equal canonical player position, discovery, ladders and wallet for every pair. Real RAF profiles use120 frames per scene; initial mocked-clock timing samples were discarded and recaptured from preserved B.5 source. All idle samples assert unchanged fog chunk rebuild counters.
+- Opening/partial medians remain16.7ms at all five sizes. Fully exposed before→after medians: portrait33.4→33.3ms, landscape16.7→16.7ms, desktop33.3→33.3ms,1280×720 33.3→16.8ms,768×1024 49.9→33.2ms. These are controlled local Chromium observations, not proof of hardware/mobile improvement. Draw calls and CPU submission rise modestly for rounded relief; full portrait triangles87,064→107,284. Pixel cap400,000, DPR cap1.5, particle cap48, light count, instancing and chunk culling are preserved. CPU submission is not GPU duration. Historical SwiftShader failures remain valid.
+
+Visual review: inspected actual opening/exploration/full-world captures for square grid, top depth, embedded highlights, one-cell silhouette, fog and UI, plus walking and claw impact/recoil/anticipation frames. Animation evidence is retained in `docs/screenshots/milestone-b6/animations.html`. Larger framing and softer clay/UI materially improve readability. The procedural result remains simpler and less sculpted than the approved illustration; this is **not an exact art match**. The preserved low drawing-buffer cap can leave pixel stepping on large screens. Concealed areas necessarily remain dark; no fake terrain is revealed to fill them. Physical phones and non-Chromium engines remain unverified. Core hazard/collection decisions still happen at destination commit as in B.5, before visual interpolation completes; this milestone changes presentation timing, not authority.
+
+Exact controls unchanged: A/D or Left/Right tap one cell, hold to repeat/mine; W/Up climbs existing ladders only; S/Down digs/descends, fresh press drops through one platform/shaft foothold; release retains valid ladder grip. B buys a5-gold platform, E places it. Escape pauses/resumes, R restarts. Mouse/touch use the same four hold buttons and separate buy/place buttons with independent pointer release. No aiming/jump control. Milestone C, explosives, supports, new hazards/maps/economy, Endless, cloud saves and SDK work remain deferred.
+
 ## GitHub Pages publication (2026-10-24; verified live)
 
 Repository: https://github.com/mytriv/shiny-burrows — playable game: https://mytriv.github.io/shiny-burrows/

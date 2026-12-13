@@ -3,7 +3,7 @@ import {createState} from '../../src/core/levels';
 import {stepGame} from '../../src/core/simulation';
 import {IDLE,type GameState,type InputIntent} from '../../src/core/model';
 import {sandbox} from '../fixtures/sandbox';
-import {WALK_TICKS,FALL_TICKS,playerCell} from '../../src/core/traversal';
+import {playerCell} from '../../src/core/traversal';
 import {playerPose} from '../../src/app/playerPose';
 import {GameController} from '../../src/app/GameController';
 import {DT} from '../../src/core/constants';
@@ -33,9 +33,9 @@ it('presentation eases within one committed segment without changing Core occupa
  const s=tick(createState(sandbox),{moveX:1}),before=JSON.stringify(s),samples=Array.from({length:13},(_,i)=>playerPose({...s,tick:i+1},0));
  expect(samples[0]).toEqual({x:80,y:160});expect(samples[12]).toEqual({x:112,y:160});for(let i=1;i<samples.length;i++)expect(samples[i]?.x).toBeGreaterThanOrEqual(samples[i-1]?.x??0);expect(JSON.stringify(s)).toBe(before);
 });
-it('leaving support takes one horizontal cell then resolves vertical falls without air steering',()=>{
- let s=createState({...sandbox,spawn:{x:240,y:160}});s=tick(s,{moveX:1});expect(s.player.position).toEqual({x:272,y:160});expect(s.player.grounded).toBe(false);
- s=run(s,WALK_TICKS,{moveX:1});expect(s.player.position).toEqual({x:272,y:192});s=run(s,FALL_TICKS,{moveX:-1});expect(s.player.position).toEqual({x:272,y:224});
+it('unsupported horizontal steps stop at the edge and never start passive falling',()=>{
+ let s=createState({...sandbox,spawn:{x:240,y:160}});s=tick(s,{moveX:1});expect(s.player.position).toEqual({x:240,y:160});
+ s=run(s,120,{moveX:1});expect(s.player.position).toEqual({x:240,y:160});expect(s.player.velocity).toEqual({x:0,y:0});
 });
 it('explicit platform drop is buffered once until the current step finishes',()=>{
  let s:GameState={...createState({...sandbox,spawn:{x:240,y:160}}),platforms:[{x:8,y:5},{x:8,y:7}]};s=tick(s,{moveX:1});s=tick(s,{climbY:1,downPressed:true});expect(s.traversal?.dropRequested).toBe(true);
@@ -45,7 +45,7 @@ it('logical occupancy remains obvious during deterministic mixed input at all di
  const play=(factor:number)=>{const c=new GameController(adventureLevels[0]);for(let i=0;i<480/factor;i++){c.queue({moveX:1,climbY:0});c.advance(DT*factor);expect(c.state.player.position.x%32).toBe(16);expect(c.state.player.position.y%32).toBe(0);}return c.state;};expect(play(1)).toEqual(play(2));expect(play(1)).toEqual(play(4));
 });
 it('all three base campaign routes have stable new grid-step timing and unchanged rewards',()=>{
- const ticks=[1191,1349,2035],gold=[30,71,122];for(let i=0;i<3;i++){const level=adventureLevels[i];if(!level)throw new Error('Missing mine');const s=solve(createState(level),i);expect(s.tick).toBe(ticks[i]);expect(s.wallet).toBe(gold[i]);expect(playerCell(s).x).toBeGreaterThan(0);}
+ const ticks=[1215,1373,2059],gold=[30,71,122];for(let i=0;i<3;i++){const level=adventureLevels[i];if(!level)throw new Error('Missing mine');const s=solve(createState(level),i);expect(s.tick).toBe(ticks[i]);expect(s.wallet).toBe(gold[i]);expect(playerCell(s).x).toBeGreaterThan(0);}
 });
 it('soft fog is presentation-only and updates neighboring chunk edges without per-frame rebuilding',()=>{
  const r=new Resources(),v=new TerrainView(r),s=createState(adventureLevels[0]),before=JSON.stringify(s);v.sync(s);

@@ -1,0 +1,166 @@
+{
+  "index": 0,
+  "mode": "keyboard",
+  "render": {
+    "engine": "Three.js r180",
+    "projection": "orthographic",
+    "cameraRotation": [
+      -0.3490658503988659,
+      0,
+      0
+    ],
+    "tileWidth": 168,
+    "tileHeight": 168,
+    "moleWidth": 19.061404496154843,
+    "moleHeight": 24.642147082735185,
+    "moleCenter": {
+      "x": 208,
+      "y": 224
+    },
+    "visualPosition": {
+      "x": 208,
+      "y": 208.53777842341765
+    },
+    "depth": 22,
+    "topSurfacePixels": 39.503326554114736,
+    "terrain": {
+      "tiles": 17,
+      "nuggets": 0,
+      "cracks": 0,
+      "stones": 52,
+      "pits": 34,
+      "fog": 385,
+      "hints": 2,
+      "rebuilds": 53,
+      "instances": 615
+    },
+    "particles": 0,
+    "pixelRatio": 0.4978344628389027,
+    "drawCalls": 77,
+    "triangles": 18988,
+    "geometries": 16,
+    "textures": 3,
+    "renderMs": 0,
+    "frameMs": 16,
+    "contextLost": false
+  },
+  "state": {
+    "tick": 329,
+    "traversal": null,
+    "discovered": [
+      3932160,
+      16711806,
+      32506110,
+      15729136,
+      7340280,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "player": {
+      "position": {
+        "x": 208,
+        "y": 224
+      },
+      "velocity": {
+        "x": 0,
+        "y": 0
+      },
+      "grounded": true,
+      "facing": -1,
+      "alive": true,
+      "climbing": false
+    },
+    "status": "playing",
+    "wallet": 26,
+    "pickaxePower": 1,
+    "levelGoldCollected": 32,
+    "spentCoins": 6,
+    "collectedLootIds": [
+      "first-burrow-3-3",
+      "first-burrow-7-6"
+    ],
+    "nextDigTick": 253,
+    "miningContact": null,
+    "platforms": [],
+    "ignoredPlatforms": [],
+    "supports": [
+      {
+        "x": 7,
+        "y": 6
+      }
+    ],
+    "explosives": [],
+    "selectedTool": "support",
+    "nextChargeId": 0,
+    "inventory": {
+      "platforms": 0,
+      "supports": 0,
+      "explosives": 0
+    },
+    "ladders": [
+      {
+        "x": 5,
+        "y": 4
+      },
+      {
+        "x": 5,
+        "y": 5
+      },
+      {
+        "x": 5,
+        "y": 6
+      },
+      {
+        "x": 5,
+        "y": 7
+      },
+      {
+        "x": 5,
+        "y": 8
+      }
+    ],
+    "ladderProcessedCells": [
+      {
+        "x": 5,
+        "y": 4
+      },
+      {
+        "x": 5,
+        "y": 5
+      },
+      {
+        "x": 5,
+        "y": 6
+      },
+      {
+        "x": 5,
+        "y": 7
+      },
+      {
+        "x": 5,
+        "y": 8
+      }
+    ],
+    "boulders": [
+      {
+        "id": "first-pocket-rock",
+        "position": {
+          "x": 224,
+          "y": 160
+        },
+        "velocityY": 0,
+        "falling": false,
+        "warningTicks": 0,
+        "fallDistance": 0
+      }
+    ],
+    "paused": false
+  }
+}

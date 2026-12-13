@@ -5,7 +5,7 @@ import {contactDig,dig} from '../../src/core/mining';
 import {IDLE,type GameState} from '../../src/core/model';
 import {firstBurrow} from '../../src/content/levels/first-burrow';
 import {stepGame} from '../../src/core/simulation';
-const empty=()=>createState({...firstBurrow,goldHints:[],treasureQuota:0,overlays:[],tiles:firstBurrow.tiles.map(()=>({kind:'empty'}))});
+const empty=()=>createState({...firstBurrow,initialLadders:[],goldHints:[],treasureQuota:0,overlays:[],tiles:firstBurrow.tiles.map(()=>({kind:'empty'}))});
 it('Up never excavates even through the direct Core digging API',()=>{
  const initial=createState(firstBurrow);const cell=3*16+3;
  const s={...initial,player:{...initial.player,position:{x:112,y:160}}};
@@ -34,24 +34,24 @@ it('blocked transitions are processed once and cannot become rungs on a repeated
  const r=traceLadders(s,path);expect(r.state.ladders).toEqual([]);
  expect(traceLadders({...r.state,platforms:[]},path).events).toEqual([]);
 });
-it('actual lateral detachment during climbing does not turn gravity microsteps into extra rungs',()=>{
+it('an unsupported lateral step is blocked while ladder grip stays stationary',()=>{
  const base=empty(),s={...base,ladders:[{x:2,y:4}],player:{...base.player,position:{x:80,y:160},climbing:true}};
  const r=stepGame(s,{...IDLE,moveX:1,climbY:-1});
- expect(r.state.player.climbing).toBe(false);expect(r.state.player.position.x).toBe(112);
+ expect(r.state.player.climbing).toBe(true);expect(r.state.player.position.x).toBe(80);
  expect(r.state.player.position.y).toBe(160);expect(r.state.ladders).toEqual(s.ladders);expect(r.state.ladderProcessedCells).toEqual([]);
 });
-it('landing and repeated grounded collision resolution do not enter the solid floor cell',()=>{
+it('unsupported idle never falls and grounded collision resolution does not enter solid floor',()=>{
  const base=empty(),tiles=base.tiles.map((t,i)=>Math.floor(i/16)===5?{kind:'bedrock' as const}:t);
  let s:GameState={...base,tiles,player:{...base.player,position:{x:112,y:160},velocity:{x:0,y:120}}};
  for(let i=0;i<60;i++)s=stepGame(s,IDLE).state;
  expect(s.player.position.y).toBe(160);expect(s.player.grounded).toBe(true);expect(s.ladders).toEqual([]);expect(s.ladderProcessedCells).toEqual([]);
 });
-it('diagonal falls past a ladder junction process each crossed row once without upward creation',()=>{
+it('unsupported directional input never creates free ladders or moves the mole',()=>{
  const base=empty();let s:GameState={...base,ladders:[{x:2,y:4}],player:{...base.player,position:{x:80,y:160},velocity:{x:0,y:200}}};
  const additions:string[]=[];
  for(let i=0;i<50;i++){const r=stepGame(s,{...IDLE,moveX:i<20?1:-1,climbY:i%2?-1:0});s=r.state;for(const e of r.events)if(e.type==='LadderAdded')additions.push(e.cell.x+','+e.cell.y);}
- expect(new Set(additions).size).toBe(additions.length);expect(additions.length).toBeGreaterThan(0);
- expect(s.ladders.every(c=>c.y>=4)).toBe(true);
+ expect(new Set(additions).size).toBe(additions.length);expect(additions).toEqual([]);
+ expect(s.ladders).toEqual([{x:2,y:4}]);expect(s.player.position).toEqual({x:80,y:160});
 });
 it('Up on an existing ladder holds grip at a solid ceiling without damaging terrain or adding rungs',()=>{
  const base=empty();let s:GameState={...base,tiles:base.tiles.map((t,i)=>i===3*16+3?{kind:'soil',maxIntegrity:2,currentIntegrity:2}:t),ladders:[{x:3,y:4}],player:{...base.player,position:{x:112,y:160},climbing:true}};
@@ -63,18 +63,19 @@ it('Up on an existing ladder holds grip at a solid ceiling without damaging terr
 it('First Burrow natural shaft returns to the original bank without upward excavation or added anchors',()=>{
  let s=createState(firstBurrow);
  for(let i=0;i<300&&s.player.position.x<175;i++)s=stepGame(s,{...IDLE,moveX:1}).state;
- for(let i=0;i<180;i++)s=stepGame(s,IDLE).state;
+ s=stepGame(s,{...IDLE,climbY:1,downPressed:true}).state;
+ for(let i=0;i<600&&s.player.position.y<288;i++)s=stepGame(s,{...IDLE,climbY:1}).state;
  expect(s.player.position.y).toBe(288);const ladders=s.ladders;
- for(let i=0;i<240;i++)s=stepGame(s,{...IDLE,climbY:-1}).state;
+ for(let i=0;i<240&&s.player.position.y>128;i++)s=stepGame(s,{...IDLE,climbY:-1}).state;
  expect(s.player.position.y).toBe(128);expect(s.ladders).toEqual(ladders);
  for(let i=0;i<20;i++)s=stepGame(s,{...IDLE,moveX:-1}).state;
  expect(s.player.position.y).toBe(128);expect(s.player.grounded).toBe(true);
 });
-it('shaft-top foothold supports dismount only: Down bypasses it and falls already below it continue',()=>{
+it('shaft-top Down descends on the ladder; unsupported idle does not fall',()=>{
  const base=empty(),s:GameState={...base,ladders:[{x:3,y:4},{x:3,y:5}],player:{...base.player,position:{x:112,y:128}}};
  const idle=stepGame(s,IDLE).state;expect(idle.player.position.y).toBe(128);expect(idle.player.grounded).toBe(true);
- const down=stepGame(s,{...IDLE,climbY:1,downPressed:true}).state;expect(down.player.position.y).toBeGreaterThan(128);
- const below=stepGame({...s,player:{...s.player,position:{x:112,y:160}}},IDLE).state;expect(below.player.position.y).toBeGreaterThan(160);
+ const down=stepGame(s,{...IDLE,climbY:1,downPressed:true}).state;expect(down.traversal?.kind).toBe('climb');expect(down.player.position.y).toBe(160);
+ const below=stepGame({...s,player:{...s.player,position:{x:112,y:160}}},IDLE).state;expect(below.player.position.y).toBe(160);
  const up=stepGame({...s,player:{...s.player,climbing:true}},{...IDLE,climbY:-1}).state;expect(up.player.position.y).toBe(128);expect(up.ladders).toEqual(s.ladders);
 });
 it('existing platforms connect the top of a return ladder without creating occupied rungs',()=>{

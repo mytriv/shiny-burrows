@@ -1,85 +1,47 @@
-# YouTube Playables requirements and readiness
+# YouTube Playables readiness
 
-Checked 2026-10-23 against current official English documentation. This is an engineering gap assessment, not certification. [Overview](https://developers.google.com/youtube/gaming/playables) and [certification overview](https://developers.google.com/youtube/gaming/playables/certification/requirements) are authoritative entry points. MUST/MUST NOT are mandatory, SHOULD is a recommendation, MAY is optional. Recheck before submission; developer portal access and host ingestion have not been established.
+**Reviewed and locally verified:** 2026-12-12. This is a readiness report, not a certification claim. Requirements marked **MUST** are mandatory; **SHOULD** items are recommendations.
 
-## Runtime integration
+## Renderer and architecture
 
-| Requirement | Level | Current status / needed evidence |
-| --- | --- | --- |
-| SDK precedes game; loading/interactive readiness notices at appropriate states | MUST | Missing; verify startup trace in official test environment |
-| Material progress saved through SDK only; successful load before any save; older saves readable | MUST | Missing; test load rejection, migration and duplicate commits |
-| Milestone saves; pause save; exit flush best effort,64KiB | SHOULD / transport limit | Design compact snapshots and bounded flush; do not rely on exit |
-| Respect device and host mute; host mute overrides game settings | MUST | Missing; test gesture unlock and mute races |
-| Overall local mute avoided; granular controls permitted | SHOULD / MAY | Review existing music-note button in host mode |
-| Host pause stops loop, rendering, audio, interactions and network; only host resume releases suspension | MUST | Missing; controller-only pause is insufficient |
-| Host uses SDK lifecycle, not Page Visibility or similar APIs | MUST NOT / MUST | Current scene/input visibility handlers need conditional adapter |
-| Submitted best score matches saved best, if scoring used | Conditional MUST | Optional API deferred; no leaderboard proposed |
+Keep Three.js r180 as the visible WebGL renderer. YouTube Playables accepts standard web rendering APIs and lists both Three.js and Phaser among engines used for Playables. Three.js already supplies the project's readable, dimensional 2.5D mine; changing renderer would add migration risk without improving platform eligibility. Keep Phaser 3.90.0 for its existing scene/fixed-step lifecycle integration. The deterministic TypeScript Core remains independent of Phaser, Three.js, DOM, browser APIs and the Playables SDK. No runtime dependency was added.
 
-Source: [integration requirements](https://developers.google.com/youtube/gaming/playables/certification/requirements_integration), updated2026-09-25. Lifecycle save handling must follow its pause/flush guidance; background gameplay/network polling is not permitted.
+See the implementation plan in [PLAYABLES-READINESS-PLAN.md](PLAYABLES-READINESS-PLAN.md).
 
-Official [setup guide](https://developers.google.com/youtube/gaming/playables/reference/getting_started?hl=en): root `index.html`; load `https://www.youtube.com/game_api/v1` before game code. SDK calls outside Playables can be no-ops, so localhost tests alone do not validate integration.
+## Local implementation
 
-Relevant [SDK reference](https://developers.google.com/youtube/gaming/playables/reference/sdk?hl=en), updated2026-06-04:
-
-| API | Planned boundary |
+| Requirement | Local implementation and evidence |
 | --- | --- |
-| `typeof ytgame !== 'undefined' && ytgame.IN_PLAYABLES_ENV` | Select real host adapter; do not overwrite global |
-| `game.firstFrameReady()`, `game.gameReady()` | Ordered loading then interactive signals |
-| `game.loadData(): Promise<string>` | Load once, distinguish empty success from failure |
-| `game.saveData(data: string): Promise<void>` | Valid well-formed UTF-16 payload, serialized writes |
-| `system.onPause`, `system.onResume` | Subscribe/unsubscribe host lifecycle; exit may have no resume |
-| `system.isAudioEnabled()`, `system.onAudioEnabledChange` | Audio master permission |
-| `system.getLanguage(): Promise<string>` | Optional language preference, not saved as progression |
+| Load SDK before game code; signal loading and interactive readiness in order (**MUST**) | Google SDK script is in `index.html` before the application module. `firstFrameReady()` follows the first rendered loading/game frame. Input stays disabled while `loadData()` is pending. `gameReady()` follows the completed load handling. Fake-host browser coverage verifies ordering. |
+| Ready state and entry flow (**MUST**) | The title screen is interactive and appears only after cloud load completes. It offers Start/Continue, Options and How to Play. The simulation pauses at the menu and starts on the primary action or gameplay input. Google documents a ready main menu as a valid `gameReady()` state. Manual integrated-browser inspection confirmed the menu, options dialog and transition into gameplay; phone aspect-ratio emulation was not run for this UI update. |
+| Cloud progress only; load successfully before saving; read older saves (**MUST**) | `src/platform/save.ts` validates versioned campaign/runtime snapshots and migrates the former campaign-only format. `src/platform/youtube-playables.ts` permits writes only after a successful load. Invalid or unavailable cloud data is surfaced and never overwritten. Saves are serialized and bounded to 500 KiB. No local-storage or other progress-save path is used. Unit and fake-host browser tests cover ordering, migration, invalid saves and pause-save behavior. |
+| Save material progress and respect the final-flush limit (**MUST / SHOULD**) | Progress events schedule debounced saves; upgrades, restarts and pauses flush current state. Google's exit flush is best-effort and limited to 64 KiB, so the game also saves at material milestones. Actual YouTube ingestion still needs to confirm host behavior. |
+| Host audio state and mute (**MUST**) | `isAudioEnabled()` and `onAudioEnabledChange()` gate all synthesized game audio. The standalone sound-effects button is hidden in Playables mode; the Options dialog's separate sound-effects switch is granular and cannot override host mute. Audio does not start until a user gesture. Fake-host browser coverage toggles host audio state. |
+| Host pause/resume (**MUST**) | `onPause` freezes the Phaser scene and authoritative tick, disables input, suspends audio and flushes progress. Only `onResume` restores host-suspended play. The game does not use Page Visibility/blur as its Playables lifecycle. Fake-host browser coverage checks frozen state and resume. |
+| Responsive play, mouse/touch, state-preserving resize, Escape behavior (**MUST**) | Browser suite exercises keyboard, mouse, touch and simultaneous pointers. The Playables-specific viewport test checks all nine examples listed in the design guidance: 9:32, 9:21, 9:16, 3:4, 1:1, 4:3, 16:9, 21:9 and 32:9. It checks state preservation and in-bounds 44px game controls at each size. Escape is not canceled with `preventDefault()`. |
+| Clear game feedback from manual playtest (**quality fix**) | A locked exit states the exact remaining gold quota. Tool feedback explains occupied cells, missing ground/anchor, range and other placement conditions. Help now describes ladder grip and platform placement. These changes do not alter simulation rules. |
+| External services, privacy and bundle size | Runtime content is local; the required YouTube SDK is the only external script. No ads, sign-in, tracking, CDN art or other network dependency was added. Production output: JS 2,055.25 kB minified / 492.47 kB gzip; CSS 10.56 kB / 3.23 kB gzip; HTML 6.20 kB / 2.34 kB gzip. This is well below the mandatory 30 MiB initial-load limit and below the recommended 15 MiB compressed target. The single raw JS file exceeds Google's **recommended** 512 KiB per-file size, but is below the mandatory 30 MiB per-file limit; Vite reports a non-fatal chunk-size advisory. |
 
-Handle rejected promises and SDK error types; do not silently replace unavailable cloud data with empty progress. Proposed plain-TypeScript transport interfaces belong in `platform/` and `persistence/`, never Core.
+Automated checks on 2026-12-12: **215 unit tests passed**, strict TypeScript passed, ESLint passed, production build passed. The full Chromium run reported **61/61 cases passed**. After expanding the Playables layout case to all nine documented aspect ratios, the three Playables-specific Chromium cases passed again. The local Playwright/Vite runner remained alive after printing its final passing case and was manually stopped; no assertion failures were reported. The actual build was unchanged between those runs.
 
-## Packaging and performance limits
+Earlier SwiftShader testing of a fully discovered portrait mine recorded a 49.9 ms median. Later matched B.6/C profiles on the same detailed workload recorded 33.3 ms, under the project's existing 34 ms local median gate; current opening and active-hazard browser budgets also pass. The original slow receipt remains documented in `docs/PERFORMANCE-B.md`, and no physical-device GPU or YouTube-app performance claim is made. YouTube's published stability rules do not define a universal FPS threshold.
 
-| Item | Mandatory | Recommended | Current evidence |
-| --- | --- | --- | --- |
-| Initial download through readiness | <30MiB | <15MiB | No host ingestion measurement |
-| Total bundle | <250MiB default | Load minimum initially | Local dist ~1.94MiB |
-| Individual file | <30MiB | <512KiB | JS ~1.93MiB: under mandatory, over recommendation |
-| Save | <3MiB | <500KiB | No save implemented |
-| Interactive load | — | <5s | No representative cold-device measurement |
-| Peak JavaScript heap | ≤512MB | Minimize | Unmeasured |
-| Files | ≤8,000; allowed filename characters alphanumeric, `_-.`; relative references only | — | Six local dist files; relative Vite output |
-| Runtime | Standard Web APIs; all supported browsers plus Android/iOS YouTube apps; no reproducible crashes | — | Chromium baseline only; WebGL2 portability unverified |
+## Remaining release gates
 
-Source: [stability/performance requirements](https://developers.google.com/youtube/gaming/playables/certification/requirements_stability), updated2026-06-16. **Use the normative body:** its generated page summary contradicts the initial-size rule. There is no universal mandatory60FPS threshold here. Our existing33.3ms median is evidence of roughly30FPS, not achievement of the60FPS design goal.
+These are not locally verifiable and remain **unverified**, not passed:
 
-## Input, presentation and audience
+- Official Playables Test Suite and Developer Portal ingestion, SDK traces and bundle analysis.
+- Cold-load-under-five-seconds and peak-heap measurements on representative devices and network conditions.
+- Physical YouTube app testing on Android and iOS, plus the full YouTube-supported browser matrix. Local coverage uses desktop Chrome with emulated touch and responsive viewport sizes; it does not certify device WebGL implementations.
+- Portal metadata, thumbnails, IARC/content review, rights clearance and YouTube policy approval. YouTube requires content suitable for a general audience aged 13+ and not specifically made for kids; friendly art can remain, but the eventual product positioning and listing must follow that rule.
 
-Mandatory design rules: playability across aspect ratios, state-preserving resize, no orientation lock, all interactions via mouse and touch, clear graphics/text at screen densities, no `preventDefault()` on Escape, explicit final-content completion, required metadata, no external clickable content/share prompts/additional agreements, no app quit button or host-confusing neighboring icons. Keyboard and modal Escape dismissal are recommended. Centered letterboxing is allowed. Source: [design requirements](https://developers.google.com/youtube/gaming/playables/certification/requirements_design), updated2026-09-25.
+Google currently describes developer access as early access and provides an interest form. Submission and review are still separate from this local engineering pass.
 
-Current three layout receipts are not coverage of9:32 through32:9. Audit HUD/modal reachability, safe areas, touch cancellation, density/clarity and browser zoom. The green **level exit** changes game state; it is not an application quit control. Final workshop already communicates completion; retain it. Submission thumbnails/title/description/genre/publisher fields need portal review; reference-game branding must not appear in product metadata.
+## Official sources
 
-Mandatory content positioning: suitable for a general audience13+, and not specifically made for kids; clear rights, original/authorized content, accurate metadata, terms/community compliance and restricted staging-link sharing. Source: [Trust and Safety](https://developers.google.com/youtube/gaming/playables/certification/requirements_trustsafety), updated2026-08-26. The cute, friendly art may remain; earlier child-oriented language needs publishing-positioning review rather than automatic reclassification. Original JAR source, text, music, characters and assets stay outside distribution. Reference-image rights are not a license to reproduce their pixels.
-
-## Privacy, localization, accessibility and monetization
-
-| Area | Official rule summary | Project implication |
-| --- | --- | --- |
-| Privacy/data | No external network except expressly required Google/YouTube resources; no PII/login, QR workaround or unauthorized clipboard. SPA; minification allowed, obfuscation prohibited. | Bundle procedural content locally, no CDN/analytics/account backend. Inspect transitive runtime network and shipped code. [Privacy/data](https://developers.google.com/youtube/gaming/playables/certification/requirements_privacydata) |
-| Language | English mandatory. SDK language optional; browser language APIs prohibited for this purpose. | Existing English retained; no localization dependency needed. [i18n/L10n](https://developers.google.com/youtube/gaming/playables/certification/requirements_i18n_l10n) |
-| Accessibility | WCAG-AA effort and accurate accessibility tags recommended; inaccurate tags prohibited. | Keep visible focus, DOM labels, reduced motion, non-color cues; manually test assistive use before claiming tags. [Accessibility](https://developers.google.com/youtube/gaming/playables/certification/requirements_accessibility) |
-| Monetization | No off-platform monetization/ads/purchases or real-world/tradeable rewards. YouTube ads optional; opted-in rewarded ads cannot block standard play; interstitials only natural transitions, not active play. | No ads proposed. “All advertising is banned” is outdated: read normative body, not generated summary. [Monetization](https://developers.google.com/youtube/gaming/playables/certification/requirements_monetization), updated2026-10-19 |
-
-The SDK script is a documented platform exception, not permission for arbitrary network dependencies. No external account is necessary to play. Internal gold remains nontransferable game currency.
-
-## Verification gate
-
-Before release: automated fake-host contract tests, official [test suite](https://developers.google.com/youtube/gaming/playables/test_suite), bundle analyzer, ingested launch/save/mute/pause traces, representative physical Android/iOS tests, supported browser matrix, cold-load/heap/frame measurements, accessibility/content/rights and portal metadata review. Record tested device/browser versions, commit/build hash, network conditions, result and artifacts. Missing portal/device access leaves those rows **unverified**, not passed.
-
-## Product hypotheses, separate from certification
-
-| Target | Meaning / validation |
-| --- | --- |
-| First meaningful action1–3s | Observe first successful movement/strike from interactive readiness; separately record navigation-to-action |
-| First gold5–10s; satisfying reward≤15s | Time real newcomers, note gold event and whether feedback was noticed |
-| Loop understood≤30s | Ask participant to explain move/dig/collect/deepen without leading them |
-| First meaningful choice≤60s | Observe optional route/tool decision and ask their reason |
-| Satisfying session2–5min | Observe voluntary stopping/return intent; no forced timer |
-| Smooth60FPS where practical | Measure frame intervals on a declared device tier; preserve fixed Core simulation at lower rendering rates |
-
-These user-provided targets are not official limits or achieved results. Scripted solves and automated assertions cannot substitute for pacing/comprehension playtests. Collect consented minimal local observations; do not introduce remote telemetry to run this study.
+- [Playables overview and supported web engines](https://developers.google.com/youtube/gaming/playables)
+- [Integration requirements](https://developers.google.com/youtube/gaming/playables/certification/requirements_integration)
+- [Design requirements](https://developers.google.com/youtube/gaming/playables/certification/requirements_design)
+- [Stability and performance requirements](https://developers.google.com/youtube/gaming/playables/certification/requirements_stability)
+- [Trust and Safety requirements](https://developers.google.com/youtube/gaming/playables/certification/requirements_trustsafety)
+- [Official Playables Test Suite](https://developers.google.com/youtube/gaming/playables/test_suite)

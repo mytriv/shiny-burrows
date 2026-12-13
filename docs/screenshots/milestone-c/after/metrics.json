@@ -1,0 +1,1007 @@
+[
+  {
+    "scene": "opening",
+    "width": 390,
+    "height": 844,
+    "median": 16.699999999999818,
+    "p95": 16.799999999999727,
+    "metrics": {
+      "engine": "Three.js r180",
+      "projection": "orthographic",
+      "cameraRotation": [
+        -0.3490658503988659,
+        0,
+        0
+      ],
+      "tileWidth": 72,
+      "tileHeight": 72,
+      "moleWidth": 19.061404496154843,
+      "moleHeight": 24.943967497404856,
+      "moleCenter": {
+        "x": 80,
+        "y": 128
+      },
+      "visualPosition": {
+        "x": 80,
+        "y": 112.53777842341765
+      },
+      "depth": 22,
+      "topSurfacePixels": 16.929997094620603,
+      "terrain": {
+        "tiles": 4,
+        "nuggets": 2,
+        "cracks": 0,
+        "stones": 13,
+        "pits": 6,
+        "fog": 422,
+        "hints": 0,
+        "rebuilds": 4,
+        "instances": 476
+      },
+      "particles": 0,
+      "pixelRatio": 1,
+      "drawCalls": 62,
+      "triangles": 12464,
+      "geometries": 10,
+      "textures": 3,
+      "renderMs": 0.5199999999668863,
+      "frameMs": 16.59999999999991,
+      "contextLost": false
+    },
+    "state": {
+      "tick": 191,
+      "traversal": null,
+      "discovered": [
+        262144,
+        983054,
+        6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "player": {
+        "position": {
+          "x": 80,
+          "y": 128
+        },
+        "velocity": {
+          "x": 0,
+          "y": 0
+        },
+        "grounded": true,
+        "facing": 1,
+        "alive": true,
+        "climbing": false
+      },
+      "status": "playing",
+      "wallet": 0,
+      "pickaxePower": 1,
+      "levelGoldCollected": 0,
+      "spentCoins": 0,
+      "collectedLootIds": [],
+      "nextDigTick": 0,
+      "miningContact": null,
+      "platforms": [],
+      "ignoredPlatforms": [],
+      "supports": [],
+      "explosives": [],
+      "selectedTool": "platform",
+      "nextChargeId": 0,
+      "inventory": {
+        "platforms": 0,
+        "supports": 0,
+        "explosives": 0
+      },
+      "ladders": [],
+      "ladderProcessedCells": [],
+      "boulders": [
+        {
+          "id": "first-pocket-rock",
+          "position": {
+            "x": 224,
+            "y": 160
+          },
+          "velocityY": 0,
+          "falling": false,
+          "warningTicks": 0,
+          "fallDistance": 0
+        }
+      ],
+      "paused": false
+    },
+    "view": "{\"x\":7.199999999971799,\"y\":0,\"zoom\":2.25,\"width\":173.33333333333334,\"height\":288}"
+  },
+  {
+    "scene": "partial",
+    "width": 390,
+    "height": 844,
+    "median": 16.699999999999818,
+    "p95": 16.700000000000728,
+    "metrics": {
+      "engine": "Three.js r180",
+      "projection": "orthographic",
+      "cameraRotation": [
+        -0.3490658503988659,
+        0,
+        0
+      ],
+      "tileWidth": 72,
+      "tileHeight": 72,
+      "moleWidth": 19.061404496154843,
+      "moleHeight": 24.615786597354667,
+      "moleCenter": {
+        "x": 176,
+        "y": 192
+      },
+      "visualPosition": {
+        "x": 176,
+        "y": 179
+      },
+      "depth": 22,
+      "topSurfacePixels": 16.929997094620603,
+      "terrain": {
+        "tiles": 14,
+        "nuggets": 0,
+        "cracks": 0,
+        "stones": 43,
+        "pits": 28,
+        "fog": 390,
+        "hints": 4,
+        "rebuilds": 19,
+        "instances": 586
+      },
+      "particles": 0,
+      "pixelRatio": 1,
+      "drawCalls": 74,
+      "triangles": 17764,
+      "geometries": 15,
+      "textures": 3,
+      "renderMs": 0.6566666669315762,
+      "frameMs": 16.600000000000364,
+      "contextLost": false
+    },
+    "state": {
+      "tick": 516,
+      "traversal": null,
+      "discovered": [
+        3932160,
+        16711806,
+        15728766,
+        7340144,
+        7340280,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "player": {
+        "position": {
+          "x": 176,
+          "y": 192
+        },
+        "velocity": {
+          "x": 0,
+          "y": 0
+        },
+        "grounded": false,
+        "facing": 1,
+        "alive": true,
+        "climbing": true
+      },
+      "status": "playing",
+      "wallet": 10,
+      "pickaxePower": 1,
+      "levelGoldCollected": 10,
+      "spentCoins": 0,
+      "collectedLootIds": [
+        "first-burrow-3-3"
+      ],
+      "nextDigTick": 267,
+      "miningContact": null,
+      "platforms": [],
+      "ignoredPlatforms": [],
+      "supports": [],
+      "explosives": [],
+      "selectedTool": "platform",
+      "nextChargeId": 0,
+      "inventory": {
+        "platforms": 0,
+        "supports": 0,
+        "explosives": 0
+      },
+      "ladders": [
+        {
+          "x": 5,
+          "y": 4
+        },
+        {
+          "x": 5,
+          "y": 5
+        },
+        {
+          "x": 5,
+          "y": 6
+        },
+        {
+          "x": 5,
+          "y": 7
+        },
+        {
+          "x": 5,
+          "y": 8
+        }
+      ],
+      "ladderProcessedCells": [
+        {
+          "x": 5,
+          "y": 4
+        },
+        {
+          "x": 5,
+          "y": 5
+        },
+        {
+          "x": 5,
+          "y": 6
+        },
+        {
+          "x": 5,
+          "y": 7
+        },
+        {
+          "x": 5,
+          "y": 8
+        }
+      ],
+      "boulders": [
+        {
+          "id": "first-pocket-rock",
+          "position": {
+            "x": 224,
+            "y": 160
+          },
+          "velocityY": 0,
+          "falling": false,
+          "warningTicks": 0,
+          "fallDistance": 0
+        }
+      ],
+      "paused": false
+    },
+    "view": "{\"x\":103.19999999999996,\"y\":59.52000000131744,\"zoom\":2.25,\"width\":173.33333333333334,\"height\":288}"
+  },
+  {
+    "scene": "full",
+    "width": 390,
+    "height": 844,
+    "median": 33.30000000000018,
+    "p95": 33.40000000000009,
+    "metrics": {
+      "engine": "Three.js r180",
+      "projection": "orthographic",
+      "cameraRotation": [
+        -0.3490658503988659,
+        0,
+        0
+      ],
+      "tileWidth": 72,
+      "tileHeight": 72,
+      "moleWidth": 19.061404496154843,
+      "moleHeight": 24.80660000000001,
+      "moleCenter": {
+        "x": 80,
+        "y": 128
+      },
+      "visualPosition": {
+        "x": 80,
+        "y": 115
+      },
+      "depth": 22,
+      "topSurfacePixels": 16.929997094620603,
+      "terrain": {
+        "tiles": 302,
+        "nuggets": 20,
+        "cracks": 0,
+        "stones": 988,
+        "pits": 588,
+        "fog": 0,
+        "hints": 0,
+        "rebuilds": 4,
+        "instances": 3254
+      },
+      "particles": 0,
+      "pixelRatio": 1,
+      "drawCalls": 76,
+      "triangles": 106588,
+      "geometries": 12,
+      "textures": 3,
+      "renderMs": 1.1530864192287864,
+      "frameMs": 33.30000000000018,
+      "contextLost": false
+    },
+    "view": null
+  },
+  {
+    "scene": "opening",
+    "width": 844,
+    "height": 390,
+    "median": 16.699999999999818,
+    "p95": 16.700000000000273,
+    "metrics": {
+      "engine": "Three.js r180",
+      "projection": "orthographic",
+      "cameraRotation": [
+        -0.3490658503988659,
+        0,
+        0
+      ],
+      "tileWidth": 72,
+      "tileHeight": 72,
+      "moleWidth": 19.061404496154843,
+      "moleHeight": 24.943967497404856,
+      "moleCenter": {
+        "x": 80,
+        "y": 128
+      },
+      "visualPosition": {
+        "x": 80,
+        "y": 112.53777842341765
+      },
+      "depth": 22,
+      "topSurfacePixels": 16.929997094620603,
+      "terrain": {
+        "tiles": 4,
+        "nuggets": 2,
+        "cracks": 0,
+        "stones": 13,
+        "pits": 6,
+        "fog": 422,
+        "hints": 0,
+        "rebuilds": 4,
+        "instances": 476
+      },
+      "particles": 0,
+      "pixelRatio": 1,
+      "drawCalls": 61,
+      "triangles": 10928,
+      "geometries": 10,
+      "textures": 3,
+      "renderMs": 0.5327777776039309,
+      "frameMs": 16.699999999999818,
+      "contextLost": false
+    },
+    "state": {
+      "tick": 191,
+      "traversal": null,
+      "discovered": [
+        262144,
+        983054,
+        6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "player": {
+        "position": {
+          "x": 80,
+          "y": 128
+        },
+        "velocity": {
+          "x": 0,
+          "y": 0
+        },
+        "grounded": true,
+        "facing": 1,
+        "alive": true,
+        "climbing": false
+      },
+      "status": "playing",
+      "wallet": 0,
+      "pickaxePower": 1,
+      "levelGoldCollected": 0,
+      "spentCoins": 0,
+      "collectedLootIds": [],
+      "nextDigTick": 0,
+      "miningContact": null,
+      "platforms": [],
+      "ignoredPlatforms": [],
+      "supports": [],
+      "explosives": [],
+      "selectedTool": "platform",
+      "nextChargeId": 0,
+      "inventory": {
+        "platforms": 0,
+        "supports": 0,
+        "explosives": 0
+      },
+      "ladders": [],
+      "ladderProcessedCells": [],
+      "boulders": [
+        {
+          "id": "first-pocket-rock",
+          "position": {
+            "x": 224,
+            "y": 160
+          },
+          "velocityY": 0,
+          "falling": false,
+          "warningTicks": 0,
+          "fallDistance": 0
+        }
+      ],
+      "paused": false
+    },
+    "view": "{\"x\":0,\"y\":72.5955555554564,\"zoom\":2.25,\"width\":375.1111111111111,\"height\":120.44444444444444}"
+  },
+  {
+    "scene": "partial",
+    "width": 844,
+    "height": 390,
+    "median": 16.699999999999818,
+    "p95": 16.799999999999272,
+    "metrics": {
+      "engine": "Three.js r180",
+      "projection": "orthographic",
+      "cameraRotation": [
+        -0.3490658503988659,
+        0,
+        0
+      ],
+      "tileWidth": 72,
+      "tileHeight": 72,
+      "moleWidth": 19.061404496154843,
+      "moleHeight": 24.616142917619182,
+      "moleCenter": {
+        "x": 176,
+        "y": 192
+      },
+      "visualPosition": {
+        "x": 176,
+        "y": 179
+      },
+      "depth": 22,
+      "topSurfacePixels": 16.929997094620603,
+      "terrain": {
+        "tiles": 14,
+        "nuggets": 0,
+        "cracks": 0,
+        "stones": 43,
+        "pits": 28,
+        "fog": 390,
+        "hints": 4,
+        "rebuilds": 19,
+        "instances": 586
+      },
+      "particles": 0,
+      "pixelRatio": 1,
+      "drawCalls": 69,
+      "triangles": 16708,
+      "geometries": 15,
+      "textures": 3,
+      "renderMs": 0.7000000000413921,
+      "frameMs": 16.700000000000728,
+      "contextLost": false
+    },
+    "state": {
+      "tick": 517,
+      "traversal": null,
+      "discovered": [
+        3932160,
+        16711806,
+        15728766,
+        7340144,
+        7340280,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "player": {
+        "position": {
+          "x": 176,
+          "y": 192
+        },
+        "velocity": {
+          "x": 0,
+          "y": 0
+        },
+        "grounded": false,
+        "facing": 1,
+        "alive": true,
+        "climbing": true
+      },
+      "status": "playing",
+      "wallet": 10,
+      "pickaxePower": 1,
+      "levelGoldCollected": 10,
+      "spentCoins": 0,
+      "collectedLootIds": [
+        "first-burrow-3-3"
+      ],
+      "nextDigTick": 268,
+      "miningContact": null,
+      "platforms": [],
+      "ignoredPlatforms": [],
+      "supports": [],
+      "explosives": [],
+      "selectedTool": "platform",
+      "nextChargeId": 0,
+      "inventory": {
+        "platforms": 0,
+        "supports": 0,
+        "explosives": 0
+      },
+      "ladders": [
+        {
+          "x": 5,
+          "y": 4
+        },
+        {
+          "x": 5,
+          "y": 5
+        },
+        {
+          "x": 5,
+          "y": 6
+        },
+        {
+          "x": 5,
+          "y": 7
+        },
+        {
+          "x": 5,
+          "y": 8
+        }
+      ],
+      "ladderProcessedCells": [
+        {
+          "x": 5,
+          "y": 4
+        },
+        {
+          "x": 5,
+          "y": 5
+        },
+        {
+          "x": 5,
+          "y": 6
+        },
+        {
+          "x": 5,
+          "y": 7
+        },
+        {
+          "x": 5,
+          "y": 8
+        }
+      ],
+      "boulders": [
+        {
+          "id": "first-pocket-rock",
+          "position": {
+            "x": 224,
+            "y": 160
+          },
+          "velocityY": 0,
+          "falling": false,
+          "warningTicks": 0,
+          "fallDistance": 0
+        }
+      ],
+      "paused": false
+    },
+    "view": "{\"x\":6.444444444444449,\"y\":136.59555555704935,\"zoom\":2.25,\"width\":375.1111111111111,\"height\":120.44444444444444}"
+  },
+  {
+    "scene": "full",
+    "width": 844,
+    "height": 390,
+    "median": 16.699999999999818,
+    "p95": 33.40000000000009,
+    "metrics": {
+      "engine": "Three.js r180",
+      "projection": "orthographic",
+      "cameraRotation": [
+        -0.3490658503988659,
+        0,
+        0
+      ],
+      "tileWidth": 72,
+      "tileHeight": 72,
+      "moleWidth": 19.061404496154843,
+      "moleHeight": 24.80660000000001,
+      "moleCenter": {
+        "x": 80,
+        "y": 128
+      },
+      "visualPosition": {
+        "x": 80,
+        "y": 115
+      },
+      "depth": 22,
+      "topSurfacePixels": 16.929997094620603,
+      "terrain": {
+        "tiles": 302,
+        "nuggets": 20,
+        "cracks": 0,
+        "stones": 988,
+        "pits": 588,
+        "fog": 0,
+        "hints": 0,
+        "rebuilds": 4,
+        "instances": 3254
+      },
+      "particles": 0,
+      "pixelRatio": 1,
+      "drawCalls": 63,
+      "triangles": 69352,
+      "geometries": 13,
+      "textures": 3,
+      "renderMs": 1.053370786349425,
+      "frameMs": 16.700000000000273,
+      "contextLost": false
+    },
+    "view": null
+  },
+  {
+    "scene": "opening",
+    "width": 1920,
+    "height": 1080,
+    "median": 16.699999999999818,
+    "p95": 16.700000000000273,
+    "metrics": {
+      "engine": "Three.js r180",
+      "projection": "orthographic",
+      "cameraRotation": [
+        -0.3490658503988659,
+        0,
+        0
+      ],
+      "tileWidth": 168,
+      "tileHeight": 168,
+      "moleWidth": 19.061404496154843,
+      "moleHeight": 24.943967497404856,
+      "moleCenter": {
+        "x": 80,
+        "y": 128
+      },
+      "visualPosition": {
+        "x": 80,
+        "y": 112.53777842341765
+      },
+      "depth": 22,
+      "topSurfacePixels": 39.503326554114736,
+      "terrain": {
+        "tiles": 4,
+        "nuggets": 2,
+        "cracks": 0,
+        "stones": 13,
+        "pits": 6,
+        "fog": 422,
+        "hints": 0,
+        "rebuilds": 4,
+        "instances": 476
+      },
+      "particles": 0,
+      "pixelRatio": 0.4978344628389027,
+      "drawCalls": 62,
+      "triangles": 12464,
+      "geometries": 10,
+      "textures": 3,
+      "renderMs": 0.5666666666252745,
+      "frameMs": 16.699999999999818,
+      "contextLost": false
+    },
+    "state": {
+      "tick": 191,
+      "traversal": null,
+      "discovered": [
+        262144,
+        983054,
+        6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "player": {
+        "position": {
+          "x": 80,
+          "y": 128
+        },
+        "velocity": {
+          "x": 0,
+          "y": 0
+        },
+        "grounded": true,
+        "facing": 1,
+        "alive": true,
+        "climbing": false
+      },
+      "status": "playing",
+      "wallet": 0,
+      "pickaxePower": 1,
+      "levelGoldCollected": 0,
+      "spentCoins": 0,
+      "collectedLootIds": [],
+      "nextDigTick": 0,
+      "miningContact": null,
+      "platforms": [],
+      "ignoredPlatforms": [],
+      "supports": [],
+      "explosives": [],
+      "selectedTool": "platform",
+      "nextChargeId": 0,
+      "inventory": {
+        "platforms": 0,
+        "supports": 0,
+        "explosives": 0
+      },
+      "ladders": [],
+      "ladderProcessedCells": [],
+      "boulders": [
+        {
+          "id": "first-pocket-rock",
+          "position": {
+            "x": 224,
+            "y": 160
+          },
+          "velocityY": 0,
+          "falling": false,
+          "warningTicks": 0,
+          "fallDistance": 0
+        }
+      ],
+      "paused": false
+    },
+    "view": "{\"x\":0,\"y\":53.96190476182709,\"zoom\":5.25,\"width\":363.8095238095238,\"height\":160.95238095238096}"
+  },
+  {
+    "scene": "partial",
+    "width": 1920,
+    "height": 1080,
+    "median": 16.699999999999818,
+    "p95": 16.700000000000728,
+    "metrics": {
+      "engine": "Three.js r180",
+      "projection": "orthographic",
+      "cameraRotation": [
+        -0.3490658503988659,
+        0,
+        0
+      ],
+      "tileWidth": 168,
+      "tileHeight": 168,
+      "moleWidth": 19.061404496154843,
+      "moleHeight": 24.62681100371741,
+      "moleCenter": {
+        "x": 176,
+        "y": 192
+      },
+      "visualPosition": {
+        "x": 176,
+        "y": 179
+      },
+      "depth": 22,
+      "topSurfacePixels": 39.503326554114736,
+      "terrain": {
+        "tiles": 14,
+        "nuggets": 0,
+        "cracks": 0,
+        "stones": 43,
+        "pits": 28,
+        "fog": 390,
+        "hints": 4,
+        "rebuilds": 19,
+        "instances": 586
+      },
+      "particles": 0,
+      "pixelRatio": 0.4978344628389027,
+      "drawCalls": 74,
+      "triangles": 17764,
+      "geometries": 15,
+      "textures": 3,
+      "renderMs": 0.8366666675441795,
+      "frameMs": 16.600000000000364,
+      "contextLost": false
+    },
+    "state": {
+      "tick": 521,
+      "traversal": null,
+      "discovered": [
+        3932160,
+        16711806,
+        15728766,
+        7340144,
+        7340280,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "player": {
+        "position": {
+          "x": 176,
+          "y": 192
+        },
+        "velocity": {
+          "x": 0,
+          "y": 0
+        },
+        "grounded": false,
+        "facing": 1,
+        "alive": true,
+        "climbing": true
+      },
+      "status": "playing",
+      "wallet": 10,
+      "pickaxePower": 1,
+      "levelGoldCollected": 10,
+      "spentCoins": 0,
+      "collectedLootIds": [
+        "first-burrow-3-3"
+      ],
+      "nextDigTick": 272,
+      "miningContact": null,
+      "platforms": [],
+      "ignoredPlatforms": [],
+      "supports": [],
+      "explosives": [],
+      "selectedTool": "platform",
+      "nextChargeId": 0,
+      "inventory": {
+        "platforms": 0,
+        "supports": 0,
+        "explosives": 0
+      },
+      "ladders": [
+        {
+          "x": 5,
+          "y": 4
+        },
+        {
+          "x": 5,
+          "y": 5
+        },
+        {
+          "x": 5,
+          "y": 6
+        },
+        {
+          "x": 5,
+          "y": 7
+        },
+        {
+          "x": 5,
+          "y": 8
+        }
+      ],
+      "ladderProcessedCells": [
+        {
+          "x": 5,
+          "y": 4
+        },
+        {
+          "x": 5,
+          "y": 5
+        },
+        {
+          "x": 5,
+          "y": 6
+        },
+        {
+          "x": 5,
+          "y": 7
+        },
+        {
+          "x": 5,
+          "y": 8
+        }
+      ],
+      "boulders": [
+        {
+          "id": "first-pocket-rock",
+          "position": {
+            "x": 224,
+            "y": 160
+          },
+          "velocityY": 0,
+          "falling": false,
+          "warningTicks": 0,
+          "fallDistance": 0
+        }
+      ],
+      "paused": false
+    },
+    "view": "{\"x\":12.095238095238097,\"y\":117.96190476241938,\"zoom\":5.25,\"width\":363.8095238095238,\"height\":160.95238095238096}"
+  },
+  {
+    "scene": "full",
+    "width": 1920,
+    "height": 1080,
+    "median": 16.700000000000273,
+    "p95": 33.40000000000009,
+    "metrics": {
+      "engine": "Three.js r180",
+      "projection": "orthographic",
+      "cameraRotation": [
+        -0.3490658503988659,
+        0,
+        0
+      ],
+      "tileWidth": 168,
+      "tileHeight": 168,
+      "moleWidth": 19.061404496154843,
+      "moleHeight": 24.80660000000001,
+      "moleCenter": {
+        "x": 80,
+        "y": 128
+      },
+      "visualPosition": {
+        "x": 80,
+        "y": 115
+      },
+      "depth": 22,
+      "topSurfacePixels": 39.503326554114736,
+      "terrain": {
+        "tiles": 302,
+        "nuggets": 20,
+        "cracks": 0,
+        "stones": 988,
+        "pits": 588,
+        "fog": 0,
+        "hints": 0,
+        "rebuilds": 4,
+        "instances": 3254
+      },
+      "particles": 0,
+      "pixelRatio": 0.4978344628389027,
+      "drawCalls": 69,
+      "triangles": 70360,
+      "geometries": 13,
+      "textures": 3,
+      "renderMs": 1.0958579880510562,
+      "frameMs": 33.399999999999636,
+      "contextLost": false
+    },
+    "view": null
+  }
+]

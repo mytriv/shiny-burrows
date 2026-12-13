@@ -1,0 +1,232 @@
+{
+  "index": 2,
+  "mode": "touch",
+  "render": {
+    "engine": "Three.js r180",
+    "projection": "orthographic",
+    "cameraRotation": [
+      -0.3490658503988659,
+      0,
+      0
+    ],
+    "tileWidth": 72,
+    "tileHeight": 72,
+    "moleWidth": 19.061404496154843,
+    "moleHeight": 24.913310533626085,
+    "moleCenter": {
+      "x": 176,
+      "y": 384
+    },
+    "visualPosition": {
+      "x": 176,
+      "y": 368.53777842341765
+    },
+    "depth": 22,
+    "topSurfacePixels": 16.929997094620603,
+    "terrain": {
+      "tiles": 20,
+      "nuggets": 5,
+      "cracks": 0,
+      "stones": 97,
+      "pits": 38,
+      "fog": 369,
+      "hints": 0,
+      "rebuilds": 338,
+      "instances": 684
+    },
+    "particles": 0,
+    "pixelRatio": 1,
+    "drawCalls": 78,
+    "triangles": 22512,
+    "geometries": 18,
+    "textures": 3,
+    "renderMs": 0,
+    "frameMs": 16,
+    "contextLost": false
+  },
+  "state": {
+    "tick": 934,
+    "traversal": null,
+    "discovered": [
+      1835008,
+      8323134,
+      3670078,
+      3670072,
+      3670140,
+      16253048,
+      16253168,
+      7340280,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "player": {
+      "position": {
+        "x": 176,
+        "y": 384
+      },
+      "velocity": {
+        "x": 0,
+        "y": 0
+      },
+      "grounded": true,
+      "facing": 1,
+      "alive": true,
+      "climbing": true
+    },
+    "status": "playing",
+    "wallet": 111,
+    "pickaxePower": 1,
+    "levelGoldCollected": 20,
+    "spentCoins": 10,
+    "collectedLootIds": [
+      "golden-depths-3-3"
+    ],
+    "nextDigTick": 686,
+    "miningContact": null,
+    "platforms": [],
+    "ignoredPlatforms": [],
+    "supports": [],
+    "explosives": [],
+    "selectedTool": "explosive",
+    "nextChargeId": 1,
+    "inventory": {
+      "platforms": 0,
+      "supports": 0,
+      "explosives": 0
+    },
+    "ladders": [
+      {
+        "x": 4,
+        "y": 4
+      },
+      {
+        "x": 4,
+        "y": 5
+      },
+      {
+        "x": 4,
+        "y": 6
+      },
+      {
+        "x": 4,
+        "y": 7
+      },
+      {
+        "x": 4,
+        "y": 8
+      },
+      {
+        "x": 4,
+        "y": 9
+      },
+      {
+        "x": 4,
+        "y": 10
+      },
+      {
+        "x": 4,
+        "y": 11
+      },
+      {
+        "x": 5,
+        "y": 12
+      },
+      {
+        "x": 5,
+        "y": 13
+      },
+      {
+        "x": 5,
+        "y": 14
+      }
+    ],
+    "ladderProcessedCells": [
+      {
+        "x": 4,
+        "y": 4
+      },
+      {
+        "x": 4,
+        "y": 5
+      },
+      {
+        "x": 4,
+        "y": 6
+      },
+      {
+        "x": 4,
+        "y": 7
+      },
+      {
+        "x": 4,
+        "y": 8
+      },
+      {
+        "x": 4,
+        "y": 9
+      },
+      {
+        "x": 4,
+        "y": 10
+      },
+      {
+        "x": 4,
+        "y": 11
+      },
+      {
+        "x": 5,
+        "y": 12
+      },
+      {
+        "x": 5,
+        "y": 13
+      },
+      {
+        "x": 5,
+        "y": 14
+      }
+    ],
+    "boulders": [
+      {
+        "id": "golden-depths-pocket-rock-0",
+        "position": {
+          "x": 192,
+          "y": 416
+        },
+        "velocityY": 0,
+        "falling": false,
+        "warningTicks": 0,
+        "fallDistance": 0,
+        "nextFallTick": 859
+      },
+      {
+        "id": "golden-depths-pocket-rock-1",
+        "position": {
+          "x": 192,
+          "y": 448
+        },
+        "velocityY": 0,
+        "falling": false,
+        "warningTicks": 0,
+        "fallDistance": 0,
+        "nextFallTick": 842
+      },
+      {
+        "id": "golden-depths-pocket-rock-2",
+        "position": {
+          "x": 224,
+          "y": 352
+        },
+        "velocityY": 0,
+        "falling": false,
+        "warningTicks": 0,
+        "fallDistance": 0
+      }
+    ],
+    "paused": false
+  }
+}

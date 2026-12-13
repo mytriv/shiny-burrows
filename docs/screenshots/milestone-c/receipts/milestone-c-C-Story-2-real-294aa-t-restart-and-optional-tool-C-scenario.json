@@ -1,0 +1,220 @@
+{
+  "index": 1,
+  "mode": "mouse",
+  "render": {
+    "engine": "Three.js r180",
+    "projection": "orthographic",
+    "cameraRotation": [
+      -0.3490658503988659,
+      0,
+      0
+    ],
+    "tileWidth": 72,
+    "tileHeight": 72,
+    "moleWidth": 19.061404496154843,
+    "moleHeight": 24.62906248132844,
+    "moleCenter": {
+      "x": 304,
+      "y": 352
+    },
+    "visualPosition": {
+      "x": 304,
+      "y": 336.53777842341765
+    },
+    "depth": 22,
+    "topSurfacePixels": 16.929997094620603,
+    "terrain": {
+      "tiles": 22,
+      "nuggets": 0,
+      "cracks": 6,
+      "stones": 77,
+      "pits": 44,
+      "fog": 366,
+      "hints": 0,
+      "rebuilds": 202,
+      "instances": 679
+    },
+    "particles": 0,
+    "pixelRatio": 1,
+    "drawCalls": 77,
+    "triangles": 21580,
+    "geometries": 17,
+    "textures": 3,
+    "renderMs": 0,
+    "frameMs": 16,
+    "contextLost": false
+  },
+  "state": {
+    "tick": 701,
+    "traversal": null,
+    "discovered": [
+      66846720,
+      268371966,
+      117442558,
+      117442304,
+      251662208,
+      234888960,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "player": {
+      "position": {
+        "x": 304,
+        "y": 352
+      },
+      "velocity": {
+        "x": 0,
+        "y": 0
+      },
+      "grounded": true,
+      "facing": -1,
+      "alive": true,
+      "climbing": false
+    },
+    "status": "playing",
+    "wallet": 74,
+    "pickaxePower": 1,
+    "levelGoldCollected": 50,
+    "spentCoins": 6,
+    "collectedLootIds": [
+      "amber-hollow-3-3",
+      "amber-hollow-10-10"
+    ],
+    "nextDigTick": 625,
+    "miningContact": null,
+    "platforms": [],
+    "ignoredPlatforms": [],
+    "supports": [
+      {
+        "x": 10,
+        "y": 10
+      }
+    ],
+    "explosives": [],
+    "selectedTool": "support",
+    "nextChargeId": 0,
+    "inventory": {
+      "platforms": 0,
+      "supports": 0,
+      "explosives": 0
+    },
+    "ladders": [
+      {
+        "x": 11,
+        "y": 10
+      },
+      {
+        "x": 11,
+        "y": 11
+      },
+      {
+        "x": 11,
+        "y": 12
+      },
+      {
+        "x": 11,
+        "y": 13
+      },
+      {
+        "x": 9,
+        "y": 4
+      },
+      {
+        "x": 9,
+        "y": 5
+      },
+      {
+        "x": 9,
+        "y": 6
+      },
+      {
+        "x": 9,
+        "y": 7
+      },
+      {
+        "x": 9,
+        "y": 8
+      },
+      {
+        "x": 9,
+        "y": 9
+      },
+      {
+        "x": 9,
+        "y": 10
+      }
+    ],
+    "ladderProcessedCells": [
+      {
+        "x": 9,
+        "y": 4
+      },
+      {
+        "x": 9,
+        "y": 5
+      },
+      {
+        "x": 9,
+        "y": 6
+      },
+      {
+        "x": 9,
+        "y": 7
+      },
+      {
+        "x": 9,
+        "y": 8
+      },
+      {
+        "x": 9,
+        "y": 9
+      },
+      {
+        "x": 9,
+        "y": 10
+      }
+    ],
+    "boulders": [
+      {
+        "id": "amber-hollow-pocket-rock-0",
+        "position": {
+          "x": 320,
+          "y": 288
+        },
+        "velocityY": 0,
+        "falling": false,
+        "warningTicks": 0,
+        "fallDistance": 0
+      },
+      {
+        "id": "amber-hollow-pocket-rock-1",
+        "position": {
+          "x": 384,
+          "y": 288
+        },
+        "velocityY": 0,
+        "falling": false,
+        "warningTicks": 0,
+        "fallDistance": 0
+      },
+      {
+        "id": "amber-hollow-pocket-rock-2",
+        "position": {
+          "x": 384,
+          "y": 256
+        },
+        "velocityY": 0,
+        "falling": false,
+        "warningTicks": 0,
+        "fallDistance": 0
+      }
+    ],
+    "paused": false
+  }
+}

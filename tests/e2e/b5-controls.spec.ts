@@ -1,12 +1,13 @@
 import {test,expect,type Page} from '@playwright/test';
 import type {GameState} from '../../src/core/model';
+import {stubPlayablesSdk} from './playables-sdk-route';
 test.setTimeout(45000);
 async function state(p:Page):Promise<GameState>{return JSON.parse(await p.locator('canvas').getAttribute('data-state')??'{}') as GameState;}
 async function advance(p:Page,n=1){await p.clock.runFor(1000/60*n+1);}
 async function until(p:Page,condition:(s:GameState)=>boolean){for(let i=0;i<400;i++){await advance(p);if(condition(await state(p)))return;}throw new Error('B.5 input route stuck');}
 for(const [mode,width,height] of [['keyboard',1920,1080],['mouse',844,390],['touch',390,844]] as const)test('B.5 deliberate single cells, mining release and smooth pose via '+mode,async({page,context},info)=>{
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',e=>{if(e.type()==='error')errors.push(e.text());});
- await page.setViewportSize({width,height});await page.clock.install({time:new Date('2026-10-24T00:00:00Z')});await page.clock.pauseAt(new Date('2026-10-24T00:00:01Z'));await page.goto('/');await until(page,s=>s.player.grounded);
+ await page.setViewportSize({width,height});await page.clock.install({time:new Date('2026-10-24T00:00:00Z')});await page.clock.pauseAt(new Date('2026-10-24T00:00:01Z'));await stubPlayablesSdk(page);await page.goto('/');await until(page,s=>s.player.grounded);
  const cdp=await context.newCDPSession(page);const label={left:'Move left',right:'Move right'};
  const hold=async(direction:'left'|'right')=>{if(mode==='keyboard'){await cdp.send('Input.dispatchKeyEvent',{type:'keyDown',code:direction==='left'?'KeyA':'KeyD',key:direction==='left'?'ф':'в'});return;}const b=await page.getByRole('button',{name:label[direction],exact:true}).boundingBox();if(!b)throw new Error('Missing button');const p={x:b.x+b.width/2,y:b.y+b.height/2};if(mode==='mouse'){await page.mouse.move(p.x,p.y);await page.mouse.down();}else await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:1,...p}]});};
  const release=async(direction:'left'|'right')=>{if(mode==='keyboard')await cdp.send('Input.dispatchKeyEvent',{type:'keyUp',code:direction==='left'?'KeyA':'KeyD',key:'changed-layout'});else if(mode==='mouse')await page.mouse.up();else await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});};

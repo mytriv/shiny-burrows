@@ -1,5 +1,7 @@
 # Bonanza-inspired overhaul — current scope and Milestone B plan
 
+Update2026-10-25: Milestone C is now authorized and implemented locally under `MILESTONE-C-REQUEST.md` and `MILESTONE-C.md`: original deterministic rocks/collapse, support and charge tools, revised optional Story challenges and temporal collision coordination. The latest implementation status records actual validation and remaining limitations. The A/B-only and C-deferred passages below describe historical scope; D–G remain future work.
+
 Update2026-10-23: Milestone B implementation is explicitly authorized by the subsequent `MILESTONE-B-REQUEST.md`; its pre-code design and implemented content are in `MILESTONE-B.md`. The original A-only scope and proposed B bullets below are historical planning context. Current verification and performance limitations are in the newest root `IMPLEMENTATION_STATUS.md` section. C–G remain unimplemented.
 
 2026-10-23. Authority: user's latest pasted “Bonanza-Inspired Gameplay Overhaul”. It supersedes the gameplay scope of `modernization-roadmap.md` and the four-direction mining rules in V3-G. The five analysis documents remain research evidence and historical audit, not a veto on this scope. Current delivery is **Milestone A only**; B–G are planned, not implemented.

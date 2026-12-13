@@ -1,6 +1,6 @@
 // QA-only scene: production renderer and unmodified Core; never included in the game build.
 import {ThreeWorld} from '../../src/presentation/three/ThreeWorld';
-import {cameraConfig} from '../../src/app/camera';
+import {cameraConfig,boundCamera} from '../../src/app/camera';
 import {createState} from '../../src/core/levels';
 import {stepGame} from '../../src/core/simulation';
 import {IDLE,type LevelDefinition,type Tile} from '../../src/core/model';
@@ -11,7 +11,10 @@ const level:LevelDefinition={id:'qa-visual',name:'Visual fixture',depth:0,width,
 const parent=document.querySelector<HTMLElement>('#game');if(!parent)throw new Error('Missing fixture host');
 const world=new ThreeWorld(parent,false);world.resize(800,640);let state=revealAll(createState(level)),previous=state;world.reset(state);
 const config=cameraConfig(800,640,width*32,height*32);
-function draw(){world.draw({state,previous,alpha:1,dt:1/60,paused:false,camera:{x:0,y:0},config});world.canvas.dataset.rock=JSON.stringify(state.boulders[0]);}
+// Local camera coverage is intentional in B.6; frame the complete rock descent,
+// mole and ore rather than assuming cameraConfig fits this entire QA map.
+const camera=boundCamera({x:16,y:56},config);
+function draw(){world.draw({state,previous,alpha:1,dt:1/60,paused:false,camera,config});world.canvas.dataset.rock=JSON.stringify(state.boulders[0]);world.canvas.dataset.view=JSON.stringify({...camera,zoom:config.zoom,width:config.viewWidth,height:config.viewHeight});}
 function advance(until:'warning'|'falling'|'impact'|'rest'){
  for(let i=0;i<(until==='rest'?15:200);i++){previous=state;const result=stepGame(state,IDLE);state=result.state;world.effects(result.events,state);draw();const rock=state.boulders[0];if(until==='warning'&&(rock?.warningTicks??0)>0)break;if(until==='falling'&&(rock?.velocityY??0)>120)break;if(until==='impact'&&result.events.some(e=>e.type==='BoulderImpact'))break;}
 }

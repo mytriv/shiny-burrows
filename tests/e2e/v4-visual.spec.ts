@@ -1,9 +1,10 @@
 import {test,expect,type Page} from '@playwright/test';
+import {stubPlayablesSdk} from './playables-sdk-route';
 import {writeFileSync} from 'node:fs';
 type Metrics={engine:string;projection:string;cameraRotation:number[];tileWidth:number;tileHeight:number;moleWidth:number;moleHeight:number;drawCalls:number;triangles:number;geometries:number;textures:number;renderMs:number;frameMs:number;particles:number;pixelRatio:number;terrain:{tiles:number;nuggets:number;cracks:number}};
 async function metrics(page:Page):Promise<Metrics>{return JSON.parse(await page.locator('#game canvas').getAttribute('data-render')??'{}') as Metrics;}
 const errors=new WeakMap<Page,string[]>();
-test.beforeEach(async({page})=>{const items:string[]=[];errors.set(page,items);page.on('pageerror',e=>items.push(e.message));page.on('console',e=>{if(e.type()==='error')items.push(e.text());});page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:4187/'))items.push(r.url());});});
+test.beforeEach(async({page})=>{const items:string[]=[];errors.set(page,items);await stubPlayablesSdk(page);page.on('pageerror',e=>items.push(e.message));page.on('console',e=>{if(e.type()==='error')items.push(e.text());});page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:')&&r.url()!=='https://www.youtube.com/game_api/v1')items.push(r.url());});});
 test.afterEach(async({page})=>expect(errors.get(page)).toEqual([]));
 for(const [width,height] of [[390,844],[844,390],[1920,1080]])test('v0.4 square world, bounded mole and rendering budget '+width+'x'+height,async({page},info)=>{
  await page.setViewportSize({width:width??390,height:height??844});await page.goto('/');await expect(page.locator('canvas')).toHaveCount(1);

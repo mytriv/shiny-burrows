@@ -1,0 +1,182 @@
+[
+  {
+    "animation": "dig-right",
+    "tick": 232,
+    "pose": {
+      "bodyY": 0,
+      "bodyAngle": -0.045,
+      "headY": 2.3,
+      "arms": [
+        -0.3,
+        1.6907963267948967
+      ],
+      "legs": [
+        0,
+        0
+      ],
+      "strikeAge": 0
+    }
+  },
+  {
+    "animation": "dig-right",
+    "tick": 234,
+    "pose": {
+      "bodyY": 0,
+      "bodyAngle": -0.0225,
+      "headY": 2.3,
+      "arms": [
+        -0.3,
+        1.6307963267948966
+      ],
+      "legs": [
+        0,
+        0
+      ],
+      "strikeAge": 2
+    }
+  },
+  {
+    "animation": "dig-right",
+    "tick": 237,
+    "pose": {
+      "bodyY": 0,
+      "bodyAngle": 0,
+      "headY": 2.3,
+      "arms": [
+        -0.3,
+        0.9212772739565676
+      ],
+      "legs": [
+        0,
+        0
+      ],
+      "strikeAge": 5
+    }
+  },
+  {
+    "animation": "dig-right",
+    "tick": 240,
+    "pose": {
+      "bodyY": 0,
+      "bodyAngle": 0,
+      "headY": 2.3,
+      "arms": [
+        -0.3,
+        1.1957963267948966
+      ],
+      "legs": [
+        0,
+        0
+      ],
+      "strikeAge": 8
+    }
+  },
+  {
+    "animation": "dig-right",
+    "tick": 244,
+    "pose": {
+      "bodyY": 0,
+      "bodyAngle": 0,
+      "headY": 2.3,
+      "arms": [
+        -0.3,
+        1.5707963267948966
+      ],
+      "legs": [
+        0,
+        0
+      ],
+      "strikeAge": 12
+    }
+  },
+  {
+    "animation": "dig-right",
+    "tick": 247,
+    "pose": {
+      "bodyY": 0,
+      "bodyAngle": 0.007821723252011544,
+      "headY": 2.3,
+      "arms": [
+        -0.3,
+        1.3830749687466195
+      ],
+      "legs": [
+        0,
+        0
+      ],
+      "strikeAge": 15
+    }
+  },
+  {
+    "animation": "dig-right",
+    "tick": 250,
+    "pose": {
+      "bodyY": 0,
+      "bodyAngle": 0.029389262614623657,
+      "headY": 2.3,
+      "arms": [
+        -0.3,
+        0.8654540240439288
+      ],
+      "legs": [
+        0,
+        0
+      ],
+      "strikeAge": 18
+    }
+  },
+  {
+    "animation": "dig-right",
+    "tick": 253,
+    "pose": {
+      "bodyY": 0,
+      "bodyAngle": 0.044550326209418394,
+      "headY": 2.3,
+      "arms": [
+        -0.3,
+        0.5015884977688552
+      ],
+      "legs": [
+        0,
+        0
+      ],
+      "strikeAge": 21
+    }
+  },
+  {
+    "animation": "dig-right",
+    "tick": 256,
+    "pose": {
+      "bodyY": 0,
+      "bodyAngle": -0.045,
+      "headY": 2.3,
+      "arms": [
+        -0.3,
+        1.6907963267948967
+      ],
+      "legs": [
+        0,
+        0
+      ],
+      "strikeAge": 0
+    }
+  },
+  {
+    "animation": "dig-right",
+    "tick": 258,
+    "pose": {
+      "bodyY": 0,
+      "bodyAngle": -0.0225,
+      "headY": 2.3,
+      "arms": [
+        -0.3,
+        1.6307963267948966
+      ],
+      "legs": [
+        0,
+        0
+      ],
+      "strikeAge": 2
+    }
+  }
+]

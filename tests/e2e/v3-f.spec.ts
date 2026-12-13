@@ -1,8 +1,9 @@
 import {test,expect,type Page,type CDPSession} from '@playwright/test';
 import type {GameState} from '../../src/core/model';
+import {stubPlayablesSdk} from './playables-sdk-route';
 test.setTimeout(30000);
 const errors=new WeakMap<Page,string[]>();
-test.beforeEach(async({page})=>{const failures:string[]=[];errors.set(page,failures);page.on('pageerror',e=>failures.push(e.message));page.on('console',e=>{if(e.type()==='error')failures.push(e.text());});page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:4187/'))failures.push('External '+r.url());});});
+test.beforeEach(async({page})=>{const failures:string[]=[];errors.set(page,failures);await stubPlayablesSdk(page);page.on('pageerror',e=>failures.push(e.message));page.on('console',e=>{if(e.type()==='error')failures.push(e.text());});page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:')&&r.url()!=='https://www.youtube.com/game_api/v1')failures.push('External '+r.url());});});
 test.afterEach(async({page})=>expect(errors.get(page)).toEqual([]));
 async function state(page:Page):Promise<GameState&{paused:boolean}>{return JSON.parse(await page.locator('canvas').getAttribute('data-state')??'{}') as GameState&{paused:boolean};}
 async function boot(page:Page){await page.goto('/');await expect.poll(async()=>(await state(page)).player?.grounded).toBe(true);}

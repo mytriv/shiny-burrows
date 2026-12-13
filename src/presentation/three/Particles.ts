@@ -1,5 +1,5 @@
 import { Color } from 'three';
-import type { GameEvent,GameState } from '../../core/model';
+import type { GameEvent,GameState,Vec2 } from '../../core/model';
 import {isDiscovered} from '../../core/discovery';
 import { Batch } from './Batch';
 import { Resources } from './geometry';
@@ -10,12 +10,17 @@ export class Particles {
     private items:Particle[]=[];
     constructor(r:Resources){this.batch=new Batch(r.sphere,r.matte('#ffffff'),VISUAL.particleLimit);}
     clear():void {this.items=[];this.batch.clear();this.batch.commit();}
-    emit(events:readonly GameEvent[],s:GameState,reduced:boolean):void {
+    emit(events:readonly GameEvent[],s:GameState,reduced:boolean,visibleFeet:Vec2=s.player.position):void {
         if(reduced)return;
         for(const e of events){
+            if(e.type==='Explosion'){
+                for(const cell of e.cells)if(isDiscovered(s,cell.y*s.level.width+cell.x))this.emit([{type:'TileDug',cell}],s,reduced,visibleFeet);
+                continue;
+            }
             if(e.type!=='TileHit'&&e.type!=='TileDug'&&e.type!=='TreasureCollected'&&e.type!=='BoulderImpact')continue;
+            if((e.type==='TileDug'||e.type==='TileHit')&&!isDiscovered(s,e.cell.y*s.level.width+e.cell.x))continue;
             if(e.type==='BoulderImpact'&&!isDiscovered(s,Math.floor(e.at.y/32)*s.level.width+Math.floor(e.at.x/32)))continue;
-            const gold=e.type==='TreasureCollected',impact=e.type==='BoulderImpact',center=gold?molePoint(s.player.position):impact?[e.at.x+16,-e.at.y,10] as const:cellPoint(e.cell,9);
+            const gold=e.type==='TreasureCollected',impact=e.type==='BoulderImpact',center=gold?molePoint(visibleFeet):impact?[e.at.x+16,-e.at.y,10] as const:cellPoint(e.cell,9);
             const p:readonly[number,number,number]=gold?[center[0],center[1]+34*SIN,34]:impact?[center[0],center[1]+10*SIN,10]:[Math.max(e.cell.x*32+1,Math.min((e.cell.x+1)*32-1,s.player.position.x)),-Math.max(e.cell.y*32+1,Math.min((e.cell.y+1)*32-1,s.player.position.y-13))+10*SIN,10];
             const tile=gold||impact?undefined:s.level.tiles[e.cell.y*s.level.width+e.cell.x];
             const color=new Color(gold?'#ffe7a1':impact||tile?.kind==='hard'||tile?.kind==='gravel'?'#b5a1b9':'#e3bd8a');

@@ -1,10 +1,11 @@
 import { route } from '../levels/v3-routes';
 import { test, expect, type Page, type CDPSession } from '@playwright/test';
 import type { GameState } from '../../src/core/model';
+import { stubPlayablesSdk } from './playables-sdk-route';
 test.setTimeout(150000);
 const failures = new WeakMap<Page, string[]>();
-test.beforeEach(async ({ page }) => { const errors: string[] = []; failures.set(page, errors); page.on('pageerror', e => errors.push(e.message)); page.on('console', e => { if (e.type() === 'error')
-    errors.push(e.text()); }); page.on('request', r => { if (!r.url().startsWith('http://127.0.0.1:4187/'))
+test.beforeEach(async ({ page }) => { const errors: string[] = []; failures.set(page, errors); await stubPlayablesSdk(page); page.on('pageerror', e => errors.push(e.message)); page.on('console', e => { if (e.type() === 'error')
+    errors.push(e.text()); }); page.on('request', r => { if (!r.url().startsWith('http://127.0.0.1:')&&r.url()!=='https://www.youtube.com/game_api/v1')
     errors.push('External: ' + r.url()); }); });
 test.afterEach(async ({ page }) => expect(failures.get(page)).toEqual([]));
 async function state(page: Page): Promise<GameState & {
@@ -51,7 +52,7 @@ test('V3-B real mobile directional input digs down then climbs; cancel releases 
     await page.setViewportSize({ width: 390, height: 844 });
     await boot(page);
     const t = new Touch(await context.newCDPSession(page), page);
-    await t.down(1, 'Climb down or drop');
+    await t.down(1, 'Dig or descend one cell');
     await expect.poll(async () => (await state(page)).player.position.y, { intervals: [16] }).toBeGreaterThanOrEqual(224);
     await t.cancel();
     await t.down(3, 'Climb up');
@@ -146,10 +147,10 @@ for (const [width, height] of [[390, 844], [844, 390], [1920, 1080]])
         expect(centered).toBeGreaterThanOrEqual(170);expect(centered).toBeLessThanOrEqual(182);
         await expect.poll(async()=>JSON.parse(await page.locator('canvas').getAttribute('data-input')??'{}').moveX as number).toBe(0);
         expect((await state(page)).player.position.y).toBe(128);
-        await t.tap('Climb down or drop');
+        await t.tap('Dig or descend one cell');
         await expect.poll(async () => (await state(page)).player.position.y, { intervals: [16] }).toBe(288);
         expect((await state(page)).ignoredPlatforms).toEqual([]);
-        await t.down(1, 'Climb down or drop');
+        await t.down(1, 'Dig or descend one cell');
         await expect.poll(async () => (await state(page)).player.position.y, { intervals: [16] }).toBeGreaterThanOrEqual(384);
         await t.cancel();
         await t.down(3, 'Climb up');
@@ -172,7 +173,7 @@ for (const [width, height] of [[390, 844], [844, 390], [1920, 1080]])
     });
 test('V3-E mouse Down auto-mining and real damaged-block regeneration', async ({ page }) => {
     await boot(page);
-    const at = await center(page, 'Climb down or drop');
+    const at = await center(page, 'Dig or descend one cell');
     await page.mouse.move(at.x, at.y);
     await page.mouse.down();
     await expect.poll(async () => (await state(page)).ladders.length, { intervals: [16] }).toBeGreaterThanOrEqual(4);

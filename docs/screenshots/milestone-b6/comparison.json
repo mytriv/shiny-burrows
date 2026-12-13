@@ -1,0 +1,362 @@
+[
+  {
+    "scene": "opening",
+    "viewport": "390×844",
+    "before": {
+      "median": 16.7,
+      "p95": 16.8,
+      "calls": 61,
+      "triangles": 12224,
+      "cpu": 0.59,
+      "tile": 59.2,
+      "pixelRatio": 1,
+      "instances": 482
+    },
+    "after": {
+      "median": 16.7,
+      "p95": 16.7,
+      "calls": 62,
+      "triangles": 12464,
+      "cpu": 0.68,
+      "tile": 72,
+      "pixelRatio": 1,
+      "instances": 476
+    }
+  },
+  {
+    "scene": "partial",
+    "viewport": "390×844",
+    "before": {
+      "median": 16.7,
+      "p95": 16.7,
+      "calls": 71,
+      "triangles": 16844,
+      "cpu": 0.69,
+      "tile": 59.2,
+      "pixelRatio": 1,
+      "instances": 625
+    },
+    "after": {
+      "median": 16.7,
+      "p95": 16.7,
+      "calls": 73,
+      "triangles": 18044,
+      "cpu": 0.75,
+      "tile": 72,
+      "pixelRatio": 1,
+      "instances": 595
+    }
+  },
+  {
+    "scene": "full",
+    "viewport": "390×844",
+    "before": {
+      "median": 33.4,
+      "p95": 50,
+      "calls": 75,
+      "triangles": 87064,
+      "cpu": 1.29,
+      "tile": 59.2,
+      "pixelRatio": 1,
+      "instances": 3862
+    },
+    "after": {
+      "median": 33.3,
+      "p95": 33.4,
+      "calls": 76,
+      "triangles": 107284,
+      "cpu": 1.31,
+      "tile": 72,
+      "pixelRatio": 1,
+      "instances": 3270
+    }
+  },
+  {
+    "scene": "opening",
+    "viewport": "844×390",
+    "before": {
+      "median": 16.7,
+      "p95": 16.7,
+      "calls": 60,
+      "triangles": 10688,
+      "cpu": 0.53,
+      "tile": 73.6,
+      "pixelRatio": 1,
+      "instances": 482
+    },
+    "after": {
+      "median": 16.7,
+      "p95": 16.7,
+      "calls": 61,
+      "triangles": 10928,
+      "cpu": 0.55,
+      "tile": 72,
+      "pixelRatio": 1,
+      "instances": 476
+    }
+  },
+  {
+    "scene": "partial",
+    "viewport": "844×390",
+    "before": {
+      "median": 16.7,
+      "p95": 16.8,
+      "calls": 66,
+      "triangles": 15968,
+      "cpu": 0.66,
+      "tile": 73.6,
+      "pixelRatio": 1,
+      "instances": 625
+    },
+    "after": {
+      "median": 16.7,
+      "p95": 16.7,
+      "calls": 68,
+      "triangles": 16988,
+      "cpu": 0.76,
+      "tile": 72,
+      "pixelRatio": 1,
+      "instances": 595
+    }
+  },
+  {
+    "scene": "full",
+    "viewport": "844×390",
+    "before": {
+      "median": 16.7,
+      "p95": 33.4,
+      "calls": 57,
+      "triangles": 56792,
+      "cpu": 1.14,
+      "tile": 73.6,
+      "pixelRatio": 1,
+      "instances": 3862
+    },
+    "after": {
+      "median": 16.7,
+      "p95": 33.4,
+      "calls": 63,
+      "triangles": 70048,
+      "cpu": 1.13,
+      "tile": 72,
+      "pixelRatio": 1,
+      "instances": 3270
+    }
+  },
+  {
+    "scene": "opening",
+    "viewport": "1920×1080",
+    "before": {
+      "median": 16.7,
+      "p95": 16.8,
+      "calls": 61,
+      "triangles": 12224,
+      "cpu": 0.6,
+      "tile": 128,
+      "pixelRatio": 0.61,
+      "instances": 482
+    },
+    "after": {
+      "median": 16.7,
+      "p95": 16.7,
+      "calls": 62,
+      "triangles": 12464,
+      "cpu": 0.63,
+      "tile": 168,
+      "pixelRatio": 0.5,
+      "instances": 476
+    }
+  },
+  {
+    "scene": "partial",
+    "viewport": "1920×1080",
+    "before": {
+      "median": 16.7,
+      "p95": 16.8,
+      "calls": 71,
+      "triangles": 16844,
+      "cpu": 0.74,
+      "tile": 128,
+      "pixelRatio": 0.61,
+      "instances": 625
+    },
+    "after": {
+      "median": 16.7,
+      "p95": 16.8,
+      "calls": 73,
+      "triangles": 18044,
+      "cpu": 0.8,
+      "tile": 168,
+      "pixelRatio": 0.5,
+      "instances": 595
+    }
+  },
+  {
+    "scene": "full",
+    "viewport": "1920×1080",
+    "before": {
+      "median": 33.3,
+      "p95": 33.4,
+      "calls": 67,
+      "triangles": 57856,
+      "cpu": 1.21,
+      "tile": 128,
+      "pixelRatio": 0.61,
+      "instances": 3862
+    },
+    "after": {
+      "median": 33.3,
+      "p95": 33.4,
+      "calls": 69,
+      "triangles": 71056,
+      "cpu": 1.2,
+      "tile": 168,
+      "pixelRatio": 0.5,
+      "instances": 3270
+    }
+  },
+  {
+    "scene": "opening",
+    "viewport": "1280×720",
+    "before": {
+      "median": 16.7,
+      "p95": 16.8,
+      "calls": 60,
+      "triangles": 10688,
+      "cpu": 0.61,
+      "tile": 128,
+      "pixelRatio": 0.79,
+      "instances": 482
+    },
+    "after": {
+      "median": 16.7,
+      "p95": 16.7,
+      "calls": 61,
+      "triangles": 10928,
+      "cpu": 0.6,
+      "tile": 112,
+      "pixelRatio": 0.81,
+      "instances": 476
+    }
+  },
+  {
+    "scene": "partial",
+    "viewport": "1280×720",
+    "before": {
+      "median": 16.7,
+      "p95": 16.8,
+      "calls": 69,
+      "triangles": 16664,
+      "cpu": 0.73,
+      "tile": 128,
+      "pixelRatio": 0.79,
+      "instances": 625
+    },
+    "after": {
+      "median": 16.7,
+      "p95": 16.8,
+      "calls": 72,
+      "triangles": 17936,
+      "cpu": 0.78,
+      "tile": 112,
+      "pixelRatio": 0.81,
+      "instances": 595
+    }
+  },
+  {
+    "scene": "full",
+    "viewport": "1280×720",
+    "before": {
+      "median": 33.3,
+      "p95": 33.4,
+      "calls": 67,
+      "triangles": 57856,
+      "cpu": 1.28,
+      "tile": 128,
+      "pixelRatio": 0.79,
+      "instances": 3862
+    },
+    "after": {
+      "median": 16.8,
+      "p95": 33.4,
+      "calls": 69,
+      "triangles": 71056,
+      "cpu": 1.19,
+      "tile": 112,
+      "pixelRatio": 0.81,
+      "instances": 3270
+    }
+  },
+  {
+    "scene": "opening",
+    "viewport": "768×1024",
+    "before": {
+      "median": 16.7,
+      "p95": 16.7,
+      "calls": 61,
+      "triangles": 12224,
+      "cpu": 0.58,
+      "tile": 73.6,
+      "pixelRatio": 0.82,
+      "instances": 482
+    },
+    "after": {
+      "median": 16.7,
+      "p95": 16.7,
+      "calls": 62,
+      "triangles": 12464,
+      "cpu": 0.62,
+      "tile": 136,
+      "pixelRatio": 0.82,
+      "instances": 476
+    }
+  },
+  {
+    "scene": "partial",
+    "viewport": "768×1024",
+    "before": {
+      "median": 16.7,
+      "p95": 33.3,
+      "calls": 71,
+      "triangles": 16844,
+      "cpu": 0.88,
+      "tile": 73.6,
+      "pixelRatio": 0.82,
+      "instances": 625
+    },
+    "after": {
+      "median": 16.7,
+      "p95": 16.7,
+      "calls": 73,
+      "triangles": 18044,
+      "cpu": 0.75,
+      "tile": 136,
+      "pixelRatio": 0.82,
+      "instances": 595
+    }
+  },
+  {
+    "scene": "full",
+    "viewport": "768×1024",
+    "before": {
+      "median": 49.9,
+      "p95": 50.1,
+      "calls": 75,
+      "triangles": 87064,
+      "cpu": 1.33,
+      "tile": 73.6,
+      "pixelRatio": 0.82,
+      "instances": 3862
+    },
+    "after": {
+      "median": 33.2,
+      "p95": 33.4,
+      "calls": 68,
+      "triangles": 70700,
+      "cpu": 1.21,
+      "tile": 136,
+      "pixelRatio": 0.82,
+      "instances": 3270
+    }
+  }
+]

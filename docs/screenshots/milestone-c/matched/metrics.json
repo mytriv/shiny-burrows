@@ -1,0 +1,920 @@
+[
+  {
+    "phase": "before",
+    "scene": "opening",
+    "width": 390,
+    "height": 844,
+    "median": 16.699999999999818,
+    "p95": 16.700000000000273,
+    "metrics": {
+      "engine": "Three.js r180",
+      "projection": "orthographic",
+      "cameraRotation": [
+        -0.3490658503988659,
+        0,
+        0
+      ],
+      "tileWidth": 72,
+      "tileHeight": 72,
+      "moleWidth": 19.061404496154843,
+      "moleHeight": 24.640285911108045,
+      "moleCenter": {
+        "x": 80,
+        "y": 128
+      },
+      "visualPosition": {
+        "x": 80,
+        "y": 112.53777842341765
+      },
+      "depth": 22,
+      "topSurfacePixels": 16.929997094620603,
+      "terrain": {
+        "tiles": 4,
+        "nuggets": 2,
+        "cracks": 0,
+        "stones": 13,
+        "pits": 6,
+        "fog": 422,
+        "hints": 0,
+        "rebuilds": 4,
+        "instances": 476
+      },
+      "particles": 0,
+      "pixelRatio": 1,
+      "drawCalls": 62,
+      "triangles": 12464,
+      "geometries": 10,
+      "textures": 3,
+      "renderMs": 1.0167630056855996,
+      "frameMs": 16.700000000000273,
+      "contextLost": false
+    }
+  },
+  {
+    "phase": "before",
+    "scene": "partial",
+    "width": 390,
+    "height": 844,
+    "median": 16.699999999999818,
+    "p95": 16.799999999999727,
+    "metrics": {
+      "engine": "Three.js r180",
+      "projection": "orthographic",
+      "cameraRotation": [
+        -0.3490658503988659,
+        0,
+        0
+      ],
+      "tileWidth": 72,
+      "tileHeight": 72,
+      "moleWidth": 19.061404496154843,
+      "moleHeight": 24.730738424546818,
+      "moleCenter": {
+        "x": 176,
+        "y": 192
+      },
+      "visualPosition": {
+        "x": 176,
+        "y": 179
+      },
+      "depth": 22,
+      "topSurfacePixels": 16.929997094620603,
+      "terrain": {
+        "tiles": 15,
+        "nuggets": 0,
+        "cracks": 0,
+        "stones": 46,
+        "pits": 30,
+        "fog": 391,
+        "hints": 4,
+        "rebuilds": 4,
+        "instances": 595
+      },
+      "particles": 0,
+      "pixelRatio": 1,
+      "drawCalls": 73,
+      "triangles": 18044,
+      "geometries": 12,
+      "textures": 2,
+      "renderMs": 1.1313953489325075,
+      "frameMs": 16.699999999999818,
+      "contextLost": false
+    }
+  },
+  {
+    "phase": "before",
+    "scene": "full",
+    "width": 390,
+    "height": 844,
+    "median": 33.30000000000018,
+    "p95": 33.40000000000009,
+    "metrics": {
+      "engine": "Three.js r180",
+      "projection": "orthographic",
+      "cameraRotation": [
+        -0.3490658503988659,
+        0,
+        0
+      ],
+      "tileWidth": 72,
+      "tileHeight": 72,
+      "moleWidth": 19.061404496154843,
+      "moleHeight": 24.640285911108045,
+      "moleCenter": {
+        "x": 80,
+        "y": 128
+      },
+      "visualPosition": {
+        "x": 80,
+        "y": 112.53777842341765
+      },
+      "depth": 22,
+      "topSurfacePixels": 16.929997094620603,
+      "terrain": {
+        "tiles": 304,
+        "nuggets": 20,
+        "cracks": 0,
+        "stones": 994,
+        "pits": 592,
+        "fog": 0,
+        "hints": 0,
+        "rebuilds": 4,
+        "instances": 3270
+      },
+      "particles": 0,
+      "pixelRatio": 1,
+      "drawCalls": 77,
+      "triangles": 107452,
+      "geometries": 12,
+      "textures": 3,
+      "renderMs": 1.1364238413655205,
+      "frameMs": 33.399999999999636,
+      "contextLost": false
+    }
+  },
+  {
+    "phase": "before",
+    "scene": "opening",
+    "width": 844,
+    "height": 390,
+    "median": 16.699999999999818,
+    "p95": 16.700000000000273,
+    "metrics": {
+      "engine": "Three.js r180",
+      "projection": "orthographic",
+      "cameraRotation": [
+        -0.3490658503988659,
+        0,
+        0
+      ],
+      "tileWidth": 72,
+      "tileHeight": 72,
+      "moleWidth": 19.061404496154843,
+      "moleHeight": 24.640285911108045,
+      "moleCenter": {
+        "x": 80,
+        "y": 128
+      },
+      "visualPosition": {
+        "x": 80,
+        "y": 112.53777842341765
+      },
+      "depth": 22,
+      "topSurfacePixels": 16.929997094620603,
+      "terrain": {
+        "tiles": 4,
+        "nuggets": 2,
+        "cracks": 0,
+        "stones": 13,
+        "pits": 6,
+        "fog": 422,
+        "hints": 0,
+        "rebuilds": 4,
+        "instances": 476
+      },
+      "particles": 0,
+      "pixelRatio": 1,
+      "drawCalls": 61,
+      "triangles": 10928,
+      "geometries": 10,
+      "textures": 3,
+      "renderMs": 0.9988439306616783,
+      "frameMs": 16.699999999999818,
+      "contextLost": false
+    }
+  },
+  {
+    "phase": "before",
+    "scene": "partial",
+    "width": 844,
+    "height": 390,
+    "median": 16.699999999999818,
+    "p95": 16.799999999999955,
+    "metrics": {
+      "engine": "Three.js r180",
+      "projection": "orthographic",
+      "cameraRotation": [
+        -0.3490658503988659,
+        0,
+        0
+      ],
+      "tileWidth": 72,
+      "tileHeight": 72,
+      "moleWidth": 19.061404496154843,
+      "moleHeight": 24.730738424546818,
+      "moleCenter": {
+        "x": 176,
+        "y": 192
+      },
+      "visualPosition": {
+        "x": 176,
+        "y": 179
+      },
+      "depth": 22,
+      "topSurfacePixels": 16.929997094620603,
+      "terrain": {
+        "tiles": 15,
+        "nuggets": 0,
+        "cracks": 0,
+        "stones": 46,
+        "pits": 30,
+        "fog": 391,
+        "hints": 4,
+        "rebuilds": 4,
+        "instances": 595
+      },
+      "particles": 0,
+      "pixelRatio": 1,
+      "drawCalls": 68,
+      "triangles": 16988,
+      "geometries": 12,
+      "textures": 2,
+      "renderMs": 1.094797688067993,
+      "frameMs": 16.59999999999991,
+      "contextLost": false
+    }
+  },
+  {
+    "phase": "before",
+    "scene": "full",
+    "width": 844,
+    "height": 390,
+    "median": 16.699999999999818,
+    "p95": 33.40000000000009,
+    "metrics": {
+      "engine": "Three.js r180",
+      "projection": "orthographic",
+      "cameraRotation": [
+        -0.3490658503988659,
+        0,
+        0
+      ],
+      "tileWidth": 72,
+      "tileHeight": 72,
+      "moleWidth": 19.061404496154843,
+      "moleHeight": 24.640285911108045,
+      "moleCenter": {
+        "x": 80,
+        "y": 128
+      },
+      "visualPosition": {
+        "x": 80,
+        "y": 112.53777842341765
+      },
+      "depth": 22,
+      "topSurfacePixels": 16.929997094620603,
+      "terrain": {
+        "tiles": 304,
+        "nuggets": 20,
+        "cracks": 0,
+        "stones": 994,
+        "pits": 592,
+        "fog": 0,
+        "hints": 0,
+        "rebuilds": 4,
+        "instances": 3270
+      },
+      "particles": 0,
+      "pixelRatio": 1,
+      "drawCalls": 68,
+      "triangles": 70888,
+      "geometries": 13,
+      "textures": 3,
+      "renderMs": 1.0260606062683193,
+      "frameMs": 16.699999999999818,
+      "contextLost": false
+    }
+  },
+  {
+    "phase": "before",
+    "scene": "opening",
+    "width": 1920,
+    "height": 1080,
+    "median": 16.699999999999818,
+    "p95": 16.800000000000182,
+    "metrics": {
+      "engine": "Three.js r180",
+      "projection": "orthographic",
+      "cameraRotation": [
+        -0.3490658503988659,
+        0,
+        0
+      ],
+      "tileWidth": 168,
+      "tileHeight": 168,
+      "moleWidth": 19.061404496154843,
+      "moleHeight": 24.640285911108045,
+      "moleCenter": {
+        "x": 80,
+        "y": 128
+      },
+      "visualPosition": {
+        "x": 80,
+        "y": 112.53777842341765
+      },
+      "depth": 22,
+      "topSurfacePixels": 39.503326554114736,
+      "terrain": {
+        "tiles": 4,
+        "nuggets": 2,
+        "cracks": 0,
+        "stones": 13,
+        "pits": 6,
+        "fog": 422,
+        "hints": 0,
+        "rebuilds": 4,
+        "instances": 476
+      },
+      "particles": 0,
+      "pixelRatio": 0.4978344628389027,
+      "drawCalls": 62,
+      "triangles": 12464,
+      "geometries": 10,
+      "textures": 3,
+      "renderMs": 1.0443786984452834,
+      "frameMs": 16.59999999999991,
+      "contextLost": false
+    }
+  },
+  {
+    "phase": "before",
+    "scene": "partial",
+    "width": 1920,
+    "height": 1080,
+    "median": 16.699999999999818,
+    "p95": 16.799999999999727,
+    "metrics": {
+      "engine": "Three.js r180",
+      "projection": "orthographic",
+      "cameraRotation": [
+        -0.3490658503988659,
+        0,
+        0
+      ],
+      "tileWidth": 168,
+      "tileHeight": 168,
+      "moleWidth": 19.061404496154843,
+      "moleHeight": 24.730738424546818,
+      "moleCenter": {
+        "x": 176,
+        "y": 192
+      },
+      "visualPosition": {
+        "x": 176,
+        "y": 179
+      },
+      "depth": 22,
+      "topSurfacePixels": 39.503326554114736,
+      "terrain": {
+        "tiles": 15,
+        "nuggets": 0,
+        "cracks": 0,
+        "stones": 46,
+        "pits": 30,
+        "fog": 391,
+        "hints": 4,
+        "rebuilds": 4,
+        "instances": 595
+      },
+      "particles": 0,
+      "pixelRatio": 0.4978344628389027,
+      "drawCalls": 73,
+      "triangles": 18044,
+      "geometries": 12,
+      "textures": 2,
+      "renderMs": 1.1775862062885158,
+      "frameMs": 16.700000000000273,
+      "contextLost": false
+    }
+  },
+  {
+    "phase": "before",
+    "scene": "full",
+    "width": 1920,
+    "height": 1080,
+    "median": 16.700000000000273,
+    "p95": 33.40000000000009,
+    "metrics": {
+      "engine": "Three.js r180",
+      "projection": "orthographic",
+      "cameraRotation": [
+        -0.3490658503988659,
+        0,
+        0
+      ],
+      "tileWidth": 168,
+      "tileHeight": 168,
+      "moleWidth": 19.061404496154843,
+      "moleHeight": 24.640285911108045,
+      "moleCenter": {
+        "x": 80,
+        "y": 128
+      },
+      "visualPosition": {
+        "x": 80,
+        "y": 112.53777842341765
+      },
+      "depth": 22,
+      "topSurfacePixels": 39.503326554114736,
+      "terrain": {
+        "tiles": 304,
+        "nuggets": 20,
+        "cracks": 0,
+        "stones": 994,
+        "pits": 592,
+        "fog": 0,
+        "hints": 0,
+        "rebuilds": 4,
+        "instances": 3270
+      },
+      "particles": 0,
+      "pixelRatio": 0.4978344628389027,
+      "drawCalls": 70,
+      "triangles": 71224,
+      "geometries": 13,
+      "textures": 3,
+      "renderMs": 1.0477707009691342,
+      "frameMs": 33.30000000000018,
+      "contextLost": false
+    }
+  },
+  {
+    "phase": "after",
+    "scene": "opening",
+    "width": 390,
+    "height": 844,
+    "median": 16.699999999999818,
+    "p95": 16.799999999999727,
+    "metrics": {
+      "engine": "Three.js r180",
+      "projection": "orthographic",
+      "cameraRotation": [
+        -0.3490658503988659,
+        0,
+        0
+      ],
+      "tileWidth": 72,
+      "tileHeight": 72,
+      "moleWidth": 19.061404496154843,
+      "moleHeight": 24.640285911108045,
+      "moleCenter": {
+        "x": 80,
+        "y": 128
+      },
+      "visualPosition": {
+        "x": 80,
+        "y": 112.53777842341765
+      },
+      "depth": 22,
+      "topSurfacePixels": 16.929997094620603,
+      "terrain": {
+        "tiles": 4,
+        "nuggets": 2,
+        "cracks": 0,
+        "stones": 13,
+        "pits": 6,
+        "fog": 422,
+        "hints": 0,
+        "rebuilds": 4,
+        "instances": 476
+      },
+      "particles": 0,
+      "pixelRatio": 1,
+      "drawCalls": 62,
+      "triangles": 12464,
+      "geometries": 10,
+      "textures": 3,
+      "renderMs": 1.039644970652267,
+      "frameMs": 16.700000000000273,
+      "contextLost": false
+    }
+  },
+  {
+    "phase": "after",
+    "scene": "partial",
+    "width": 390,
+    "height": 844,
+    "median": 16.699999999999818,
+    "p95": 16.700000000000273,
+    "metrics": {
+      "engine": "Three.js r180",
+      "projection": "orthographic",
+      "cameraRotation": [
+        -0.3490658503988659,
+        0,
+        0
+      ],
+      "tileWidth": 72,
+      "tileHeight": 72,
+      "moleWidth": 19.061404496154843,
+      "moleHeight": 24.730738424546818,
+      "moleCenter": {
+        "x": 176,
+        "y": 192
+      },
+      "visualPosition": {
+        "x": 176,
+        "y": 179
+      },
+      "depth": 22,
+      "topSurfacePixels": 16.929997094620603,
+      "terrain": {
+        "tiles": 15,
+        "nuggets": 0,
+        "cracks": 0,
+        "stones": 46,
+        "pits": 30,
+        "fog": 391,
+        "hints": 4,
+        "rebuilds": 4,
+        "instances": 595
+      },
+      "particles": 0,
+      "pixelRatio": 1,
+      "drawCalls": 73,
+      "triangles": 18044,
+      "geometries": 12,
+      "textures": 2,
+      "renderMs": 1.1758823528885842,
+      "frameMs": 16.59999999999991,
+      "contextLost": false
+    }
+  },
+  {
+    "phase": "after",
+    "scene": "full",
+    "width": 390,
+    "height": 844,
+    "median": 33.30000000000018,
+    "p95": 33.40000000000009,
+    "metrics": {
+      "engine": "Three.js r180",
+      "projection": "orthographic",
+      "cameraRotation": [
+        -0.3490658503988659,
+        0,
+        0
+      ],
+      "tileWidth": 72,
+      "tileHeight": 72,
+      "moleWidth": 19.061404496154843,
+      "moleHeight": 24.640285911108045,
+      "moleCenter": {
+        "x": 80,
+        "y": 128
+      },
+      "visualPosition": {
+        "x": 80,
+        "y": 112.53777842341765
+      },
+      "depth": 22,
+      "topSurfacePixels": 16.929997094620603,
+      "terrain": {
+        "tiles": 304,
+        "nuggets": 20,
+        "cracks": 0,
+        "stones": 994,
+        "pits": 592,
+        "fog": 0,
+        "hints": 0,
+        "rebuilds": 4,
+        "instances": 3270
+      },
+      "particles": 0,
+      "pixelRatio": 1,
+      "drawCalls": 77,
+      "triangles": 107452,
+      "geometries": 12,
+      "textures": 3,
+      "renderMs": 1.081333333402872,
+      "frameMs": 33.399999999999636,
+      "contextLost": false
+    }
+  },
+  {
+    "phase": "after",
+    "scene": "opening",
+    "width": 844,
+    "height": 390,
+    "median": 16.699999999999818,
+    "p95": 16.700000000000273,
+    "metrics": {
+      "engine": "Three.js r180",
+      "projection": "orthographic",
+      "cameraRotation": [
+        -0.3490658503988659,
+        0,
+        0
+      ],
+      "tileWidth": 72,
+      "tileHeight": 72,
+      "moleWidth": 19.061404496154843,
+      "moleHeight": 24.640285911108045,
+      "moleCenter": {
+        "x": 80,
+        "y": 128
+      },
+      "visualPosition": {
+        "x": 80,
+        "y": 112.53777842341765
+      },
+      "depth": 22,
+      "topSurfacePixels": 16.929997094620603,
+      "terrain": {
+        "tiles": 4,
+        "nuggets": 2,
+        "cracks": 0,
+        "stones": 13,
+        "pits": 6,
+        "fog": 422,
+        "hints": 0,
+        "rebuilds": 4,
+        "instances": 476
+      },
+      "particles": 0,
+      "pixelRatio": 1,
+      "drawCalls": 61,
+      "triangles": 10928,
+      "geometries": 10,
+      "textures": 3,
+      "renderMs": 0.9836257307937271,
+      "frameMs": 16.699999999999818,
+      "contextLost": false
+    }
+  },
+  {
+    "phase": "after",
+    "scene": "partial",
+    "width": 844,
+    "height": 390,
+    "median": 16.699999999999818,
+    "p95": 16.799999999999955,
+    "metrics": {
+      "engine": "Three.js r180",
+      "projection": "orthographic",
+      "cameraRotation": [
+        -0.3490658503988659,
+        0,
+        0
+      ],
+      "tileWidth": 72,
+      "tileHeight": 72,
+      "moleWidth": 19.061404496154843,
+      "moleHeight": 24.730738424546818,
+      "moleCenter": {
+        "x": 176,
+        "y": 192
+      },
+      "visualPosition": {
+        "x": 176,
+        "y": 179
+      },
+      "depth": 22,
+      "topSurfacePixels": 16.929997094620603,
+      "terrain": {
+        "tiles": 15,
+        "nuggets": 0,
+        "cracks": 0,
+        "stones": 46,
+        "pits": 30,
+        "fog": 391,
+        "hints": 4,
+        "rebuilds": 4,
+        "instances": 595
+      },
+      "particles": 0,
+      "pixelRatio": 1,
+      "drawCalls": 68,
+      "triangles": 16988,
+      "geometries": 12,
+      "textures": 2,
+      "renderMs": 1.1129411763128112,
+      "frameMs": 16.699999999999818,
+      "contextLost": false
+    }
+  },
+  {
+    "phase": "after",
+    "scene": "full",
+    "width": 844,
+    "height": 390,
+    "median": 16.699999999999818,
+    "p95": 33.399999999999864,
+    "metrics": {
+      "engine": "Three.js r180",
+      "projection": "orthographic",
+      "cameraRotation": [
+        -0.3490658503988659,
+        0,
+        0
+      ],
+      "tileWidth": 72,
+      "tileHeight": 72,
+      "moleWidth": 19.061404496154843,
+      "moleHeight": 24.640285911108045,
+      "moleCenter": {
+        "x": 80,
+        "y": 128
+      },
+      "visualPosition": {
+        "x": 80,
+        "y": 112.53777842341765
+      },
+      "depth": 22,
+      "topSurfacePixels": 16.929997094620603,
+      "terrain": {
+        "tiles": 304,
+        "nuggets": 20,
+        "cracks": 0,
+        "stones": 994,
+        "pits": 592,
+        "fog": 0,
+        "hints": 0,
+        "rebuilds": 4,
+        "instances": 3270
+      },
+      "particles": 0,
+      "pixelRatio": 1,
+      "drawCalls": 68,
+      "triangles": 70888,
+      "geometries": 13,
+      "textures": 3,
+      "renderMs": 0.9975609755734118,
+      "frameMs": 33.29999999999973,
+      "contextLost": false
+    }
+  },
+  {
+    "phase": "after",
+    "scene": "opening",
+    "width": 1920,
+    "height": 1080,
+    "median": 16.699999999999818,
+    "p95": 16.799999999999955,
+    "metrics": {
+      "engine": "Three.js r180",
+      "projection": "orthographic",
+      "cameraRotation": [
+        -0.3490658503988659,
+        0,
+        0
+      ],
+      "tileWidth": 168,
+      "tileHeight": 168,
+      "moleWidth": 19.061404496154843,
+      "moleHeight": 24.640285911108045,
+      "moleCenter": {
+        "x": 80,
+        "y": 128
+      },
+      "visualPosition": {
+        "x": 80,
+        "y": 112.53777842341765
+      },
+      "depth": 22,
+      "topSurfacePixels": 39.503326554114736,
+      "terrain": {
+        "tiles": 4,
+        "nuggets": 2,
+        "cracks": 0,
+        "stones": 13,
+        "pits": 6,
+        "fog": 422,
+        "hints": 0,
+        "rebuilds": 4,
+        "instances": 476
+      },
+      "particles": 0,
+      "pixelRatio": 0.4978344628389027,
+      "drawCalls": 62,
+      "triangles": 12464,
+      "geometries": 10,
+      "textures": 3,
+      "renderMs": 0.9917159763401782,
+      "frameMs": 16.699999999999818,
+      "contextLost": false
+    }
+  },
+  {
+    "phase": "after",
+    "scene": "partial",
+    "width": 1920,
+    "height": 1080,
+    "median": 16.699999999999818,
+    "p95": 16.700000000000273,
+    "metrics": {
+      "engine": "Three.js r180",
+      "projection": "orthographic",
+      "cameraRotation": [
+        -0.3490658503988659,
+        0,
+        0
+      ],
+      "tileWidth": 168,
+      "tileHeight": 168,
+      "moleWidth": 19.061404496154843,
+      "moleHeight": 24.730738424546818,
+      "moleCenter": {
+        "x": 176,
+        "y": 192
+      },
+      "visualPosition": {
+        "x": 176,
+        "y": 179
+      },
+      "depth": 22,
+      "topSurfacePixels": 39.503326554114736,
+      "terrain": {
+        "tiles": 15,
+        "nuggets": 0,
+        "cracks": 0,
+        "stones": 46,
+        "pits": 30,
+        "fog": 391,
+        "hints": 4,
+        "rebuilds": 4,
+        "instances": 595
+      },
+      "particles": 0,
+      "pixelRatio": 0.4978344628389027,
+      "drawCalls": 73,
+      "triangles": 18044,
+      "geometries": 12,
+      "textures": 2,
+      "renderMs": 1.1637426901020502,
+      "frameMs": 16.59999999999991,
+      "contextLost": false
+    }
+  },
+  {
+    "phase": "after",
+    "scene": "full",
+    "width": 1920,
+    "height": 1080,
+    "median": 33.200000000000045,
+    "p95": 33.40000000000009,
+    "metrics": {
+      "engine": "Three.js r180",
+      "projection": "orthographic",
+      "cameraRotation": [
+        -0.3490658503988659,
+        0,
+        0
+      ],
+      "tileWidth": 168,
+      "tileHeight": 168,
+      "moleWidth": 19.061404496154843,
+      "moleHeight": 24.640285911108045,
+      "moleCenter": {
+        "x": 80,
+        "y": 128
+      },
+      "visualPosition": {
+        "x": 80,
+        "y": 112.53777842341765
+      },
+      "depth": 22,
+      "topSurfacePixels": 39.503326554114736,
+      "terrain": {
+        "tiles": 304,
+        "nuggets": 20,
+        "cracks": 0,
+        "stones": 994,
+        "pits": 592,
+        "fog": 0,
+        "hints": 0,
+        "rebuilds": 4,
+        "instances": 3270
+      },
+      "particles": 0,
+      "pixelRatio": 0.4978344628389027,
+      "drawCalls": 70,
+      "triangles": 71224,
+      "geometries": 13,
+      "textures": 3,
+      "renderMs": 1.0738853504703303,
+      "frameMs": 33.399999999999636,
+      "contextLost": false
+    }
+  }
+]

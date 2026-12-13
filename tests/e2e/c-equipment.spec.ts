@@ -1,0 +1,17 @@
+import {test,expect} from '@playwright/test';
+import {stubPlayablesSdk} from './playables-sdk-route';
+test('C equipment physical codes, independent multitouch, rejection and compact targets',async({page,context})=>{
+ await page.setViewportSize({width:390,height:844});await page.clock.install({time:new Date('2026-10-25T00:00:00Z')});await page.clock.pauseAt(new Date('2026-10-25T00:00:01Z'));await stubPlayablesSdk(page);await page.goto('/');
+ const state=async()=>JSON.parse(await page.locator('canvas').getAttribute('data-state')??'{}'),advance=async(n=2)=>page.clock.runFor(n*1000/60+1);for(let i=0;i<100;i++){await advance();if((await state()).player?.grounded)break;}
+ await page.keyboard.down('ArrowRight');for(let i=0;i<100&&(await state()).wallet!==10;i++)await advance();await page.keyboard.up('ArrowRight');await advance(14);expect((await state()).wallet).toBe(10);
+ await page.evaluate(()=>window.dispatchEvent(new KeyboardEvent('keydown',{key:'й',code:'KeyQ',bubbles:true})));await advance();expect((await state()).selectedTool).toBe('support');await page.evaluate(()=>window.dispatchEvent(new KeyboardEvent('keyup',{key:'q',code:'KeyQ',bubbles:true})));
+ const cdp=await context.newCDPSession(page),points=new Map<number,{id:number;x:number;y:number}>();
+ const down=async(id:number,name:string)=>{const b=await page.getByRole('button',{name,exact:true}).boundingBox();if(!b)throw Error(name);points.set(id,{id,x:b.x+b.width/2,y:b.y+b.height/2});await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[...points.values()]});};
+ const up=async(id:number)=>{const ended=points.get(id);points.delete(id);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:ended?[ended]:[]});};
+ await down(1,'Move right');await advance(1);await down(2,'Choose equipment · Support');await up(2);await advance(1);expect(JSON.parse(await page.locator('canvas').getAttribute('data-input')??'{}').moveX).toBe(1);
+ await down(2,'Π Support');await up(2);await advance(1);await down(2,'Buy support 6');await up(2);await advance(1);expect((await state()).inventory.supports).toBe(1);expect((await state()).wallet).toBe(4);expect(JSON.parse(await page.locator('canvas').getAttribute('data-input')??'{}').moveX).toBe(1);
+ await up(1);await advance(14);await page.keyboard.down('ArrowDown');for(let i=0;i<100&&(await state()).player.position.y<160;i++)await advance();await page.keyboard.up('ArrowDown');await advance(14);const before=await state();await page.evaluate(()=>{window.dispatchEvent(new KeyboardEvent('keydown',{key:'а',code:'KeyF',bubbles:true}));window.dispatchEvent(new KeyboardEvent('keyup',{key:'f',code:'KeyF',bubbles:true}));});await advance();const after=await state();
+ // The bank's empty shaft has no floor anchor. A rejected placement must retain the kit.
+ expect(after.inventory.supports).toBe(before.inventory.supports);expect(after.wallet).toBe(before.wallet);expect(after.supports).toEqual(before.supports);await expect(page.locator('#feedback')).toContainText(/floor|occupied|step/);
+ await page.getByRole('button',{name:'Choose equipment · Support',exact:true}).click();await advance();const buttons=await page.locator('button:visible').evaluateAll(items=>items.map(e=>{const b=e.getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height};}));for(const b of buttons){expect(b.w).toBeGreaterThanOrEqual(44);expect(b.h).toBeGreaterThanOrEqual(44);expect(b.x).toBeGreaterThanOrEqual(0);expect(b.x+b.w).toBeLessThanOrEqual(390);expect(b.y+b.h).toBeLessThanOrEqual(844);}
+});

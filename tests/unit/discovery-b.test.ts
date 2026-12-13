@@ -4,13 +4,15 @@ import {discover,isDiscovered} from '../../src/core/discovery';
 import {depositTier,goldHintAt,DEPOSIT_NUGGETS} from '../../src/core/deposits';
 import {IDLE,type GameState,type InputIntent,type Tile} from '../../src/core/model';
 import {stepGame} from '../../src/core/simulation';
+import {ladderTops,sameCell} from '../../src/core/ladders';
+import {playerCell} from '../../src/core/traversal';
 import {adventureLevels,firstBurrow} from '../../src/content/levels/first-burrow';
 import {GameController} from '../../src/app/GameController';
 import {DT} from '../../src/core/constants';
 import {TerrainView} from '../../src/presentation/three/TerrainView';
 import {ObjectsView} from '../../src/presentation/three/ObjectsView';
-import {Resources} from '../../src/presentation/three/geometry';
-import {InstancedMesh,Matrix4,Vector3} from 'three';
+import {Resources,TERRAIN_COLORS} from '../../src/presentation/three/geometry';
+import {Color,InstancedMesh,Matrix4,Vector3} from 'three';
 import {revealAll} from '../fixtures/discovery';
 function fixture():GameState {
  const w=9,h=9,tiles:Tile[]=Array.from({length:w*h},(_,i)=>({kind:i%w===0||i%w===8||Math.floor(i/w)===8?'bedrock':'soil'}));
@@ -86,6 +88,12 @@ it('fog uses complete square cells at the approved front plane and never covers 
  for(const fog of fogs)for(let i=0;i<fog.count;i++){const m=new Matrix4(),p=new Vector3(),scale=new Vector3();fog.getMatrixAt(i,m);p.setFromMatrixPosition(m);scale.setFromMatrixScale(m);expect(scale.x).toBe(32);expect(scale.y).toBe(32);expect(p.z).toBe(0);expect(isDiscovered(s,Math.floor(-p.y/32)*9+Math.floor(p.x/32))).toBe(false);}
  v.dispose();r.dispose();
 });
+it('fog tint is substantially darker than revealed soil',()=>{
+ const r=new Resources(),v=new TerrainView(r),s=fixture();v.sync(s);const fog=v.root.children.find(c=>c.name==='undiscovered-cells') as InstancedMesh|undefined;if(!fog)throw new Error('Missing fog layer');
+ const hidden=new Color();fog.getColorAt(0,hidden);const soil=new Color(TERRAIN_COLORS.soil);
+ const luminance=(c:Color)=>.2126*c.r+.7152*c.g+.0722*c.b;
+ expect(luminance(hidden)).toBeLessThan(luminance(soil)*.25);v.dispose();r.dispose();
+});
 it('a body spanning four empty cells and its immediate collision hazard remain visible',()=>{
  const base=fixture(),tiles=base.tiles.slice();for(const i of [31,32,40,41,42])tiles[i]={kind:'empty'};
  const s=discover({...base,tiles,player:{...base.player,position:{x:159.5,y:132}},boulders:[{id:'near',position:{x:192,y:128},falling:false,warningTicks:0,velocityY:0}]});
@@ -99,11 +107,11 @@ it('idle, camera-independent draws and equivalent state cause zero rebuilds; one
  v.dispose();r.dispose();
 });
 function drive(s:GameState,input:Partial<InputIntent>,reached:(s:GameState)=>boolean):GameState {
- for(let i=0;i<4000;i++){if(reached(s))return s;s=tick(s,input).state;if(s.status!=='playing')throw new Error('Optional route ended unexpectedly');}throw new Error('Optional route stuck '+JSON.stringify(s.player));
+ for(let i=0;i<4000;i++){if(reached(s))return s;let action=input;if(input.climbY===1){const cell=playerCell(s),below={x:cell.x,y:cell.y+1};action={...input,downPressed:ladderTops(s).some(rung=>sameCell(rung,below))||s.platforms.some(tile=>sameCell(tile,below))};}s=tick(s,action).state;if(s.status!=='playing')throw new Error('Optional route ended unexpectedly');}throw new Error('Optional route stuck '+JSON.stringify(s.player));
 }
 for(const side of [-1,1] as const)it(`First Burrow ${side} optional fork is accessible and returns to the surface at all powers`,()=>{
  for(const power of [1,2,3]){
-  let s=createState(firstBurrow,0,power);s=drive(s,{moveX:1},s=>s.player.position.x>=175);s=drive(s,{},s=>s.player.position.y===288);
+  let s=createState(firstBurrow,0,power);s=drive(s,{moveX:1},s=>s.player.position.x>=175);s=drive(s,{climbY:1},s=>s.player.position.y===288);
   s=drive(s,{climbY:-1},s=>s.player.position.y<=224);s=tick(s).state;const ladders=s.ladders;
   const id=side<0?'first-burrow-3-6':'first-burrow-7-6';s=drive(s,{moveX:side},s=>s.collectedLootIds.includes(id));
   expect(s.ladders).toEqual(ladders);expect(s.levelGoldCollected).toBe(side<0?24:32);
@@ -116,8 +124,10 @@ for(const [index,x,y] of [[1,10,10],[2,7,12]] as const)it(`level ${index} valuab
  for(const power of [1,2,3]){
   const level=adventureLevels[index];let s=createState(level,0,power);const approach=index===1?176:368;
   s=drive(s,{moveX:1},s=>s.player.position.x>=approach-1);s=drive(s,{climbY:1},s=>s.player.position.y>=288&&s.player.grounded);
-  const target=x*32+16,sign=target<s.player.position.x?-1:1;s=drive(s,{moveX:sign},s=>Math.abs(s.player.position.x-target)<2);const start=s.tick,id=level.id+'-'+x+'-'+y;
-  s=drive(s,{climbY:1},s=>s.collectedLootIds.includes(id));costs.push(s.tick-start);expect(isDiscovered(s,y*16+x)).toBe(true);
+  // C adds a supported rock above these optional veins. Approach from the safe
+  // side shaft, preserving free access, every power and the original reward IDs.
+  const side=index===1?-1:1,target=(x+side)*32+16,sign=target<s.player.position.x?-1:1;s=drive(s,{moveX:sign},s=>Math.abs(s.player.position.x-target)<2);const start=s.tick,id=level.id+'-'+x+'-'+y;
+  s=drive(s,{climbY:1},s=>s.player.position.y>=(y+1)*32);s=drive(s,{moveX:-side as -1|1,climbY:1},s=>s.collectedLootIds.includes(id));costs.push(s.tick-start);expect(isDiscovered(s,y*16+x)).toBe(true);
   s=drive(s,{climbY:-1},s=>s.player.position.y<=288.01);expect(s.player.alive).toBe(true);
  }
  expect(costs[2]).toBeLessThan(costs[0]??0);

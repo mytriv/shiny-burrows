@@ -1,5 +1,7 @@
 import { IDLE, type GameState, type InputIntent } from '../../src/core/model';
 import { stepGame } from '../../src/core/simulation';
+import { ladderTops, sameCell } from '../../src/core/ladders';
+import { playerCell } from '../../src/core/traversal';
 export type RouteAction = Readonly<{
     kind: 'walk' | 'down' | 'buy' | 'place';
     value: number;
@@ -29,9 +31,18 @@ export function solve(initial: GameState, index: number, paid = false): GameStat
             const reached = action.kind === 'walk' ? (sign < 0 ? s.player.position.x <= action.value + 1 : s.player.position.x >= action.value - 1) : s.player.position.y >= action.value - .01 && s.player.grounded;
             if (reached || s.status === 'won')
                 break;
-            tick(action.kind === 'walk' ? { moveX: sign } : { climbY: 1 });
+            if (action.kind === 'walk') tick({ moveX: sign });
+            else {
+                const cell = playerCell(s), below = { x: cell.x, y: cell.y + 1 };
+                const ladderLip = ladderTops(s).some(rung => sameCell(rung, below));
+                const platform = s.platforms.some(tile => sameCell(tile, below));
+                // Route drivers release and tap Down when a shaft first opens,
+                // then hold it only after the mole is attached to the ladder.
+                const freshDescent = ladderLip || platform;
+                tick({ climbY: 1, downPressed: freshDescent });
+            }
             if (s.status === 'failed' || guard === 2999)
-                throw new Error('Route stuck ' + index + ' ' + JSON.stringify(action) + ' ' + JSON.stringify(s.player));
+                throw new Error('Route stuck ' + index + ' ' + JSON.stringify(action) + ' ' + JSON.stringify({ player: s.player, cell: playerCell(s), traversal: s.traversal, ladders: s.ladders, platforms: s.platforms, below: s.tiles[(playerCell(s).y + 1) * s.level.width + playerCell(s).x] }));
         }
     }
     return s;

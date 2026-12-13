@@ -1,9 +1,10 @@
 import {test,expect,type Page,type CDPSession} from '@playwright/test';
 import type {GameState,InputIntent} from '../../src/core/model';
+import {stubPlayablesSdk} from './playables-sdk-route';
 test.setTimeout(120000);
 async function state(page:Page):Promise<GameState>{return JSON.parse(await page.locator('canvas').getAttribute('data-state')??'{}') as GameState;}
 async function advance(page:Page,count=1){await page.clock.runFor(count*1000/60+1);}
-async function until(page:Page,predicate:(s:GameState)=>boolean|Promise<boolean>){for(let i=0;i<700;i++){await advance(page);const s=await state(page);if(s.player&&await predicate(s))return;}throw new Error('Hotfix route did not reach target');}
+async function until(page:Page,predicate:(s:GameState)=>boolean|Promise<boolean>){for(let i=0;i<1400;i++){await page.clock.runFor(8);const s=await state(page);if(s.player&&await predicate(s))return;}throw new Error('Hotfix route did not reach target');}
 class Directions {
  private fingers=new Map<number,{id:number;x:number;y:number}>();
  constructor(private page:Page,private mode:'keyboard'|'mouse'|'touch',private cdp:CDPSession){}
@@ -24,10 +25,10 @@ for(const [mode,width,height] of [['keyboard',1920,1080],['mouse',844,390],['tou
  await page.setViewportSize({width,height});await page.clock.install({time:new Date('2026-01-01T00:00:00Z')});await page.clock.pauseAt(new Date('2026-01-01T00:00:01Z'));
  const cdp=await context.newCDPSession(page);
  for(const direction of ['left','right'] as const){
-  await page.goto('/');await until(page,s=>s.player.grounded);
+  await stubPlayablesSdk(page);await page.goto('/');await until(page,s=>s.player.grounded);
   const d=new Directions(page,mode,cdp);await d.down('right');await until(page,s=>s.player.position.x>=175);await d.up('right');await until(page,s=>s.player.position.y===288);
-  await d.down('up');await until(page,s=>s.player.position.y<=192);await d.up('up');await advance(page);
-  const before=await state(page);expect(before.player.climbing).toBe(true);expect(before.player.position.y).toBe(192);
+  await d.down('up');await until(page,s=>s.player.position.y<=224);await d.up('up');await advance(page);
+  const before=await state(page);expect(before.player.climbing).toBe(true);expect(before.player.position.y).toBe(224);
   if(mode==='touch')await d.down('up',1);
   await d.down(direction,mode==='touch'?2:1);await until(page,s=>s.miningContact?.direction===direction&&s.nextDigTick>before.nextDigTick);
   const hit=await state(page);expect(hit.player.position.y).toBe(before.player.position.y);expect(hit.player.climbing).toBe(true);expect(hit.player.velocity.y).toBe(0);

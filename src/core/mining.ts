@@ -2,6 +2,7 @@ import { BALANCE } from './config';
 import {traversing,playerCell} from './traversal';
 import type { GameState, InputIntent, Rejection, StepResult, Vec2, GameEvent, DigDirection } from './model';
 import { cellBox, overlaps, playerBox, worldToCell } from './world';
+import { addLadders, openShaftBelow } from './ladders';
 const UP_REACH = 8.01;
 export function miningDirection(input: InputIntent): Exclude<DigDirection, 'up'> | null {
     if(input.moveX) return input.moveX < 0 ? 'left' : 'right';
@@ -40,6 +41,23 @@ export function claimLoot(state: GameState, id: string, value: number): StepResu
         return { state, events: [] };
     return { state: { ...state, collectedLootIds: [...state.collectedLootIds, id], wallet: state.wallet + value, levelGoldCollected: state.levelGoldCollected + value }, events: [{ type: 'TreasureCollected', id, value }] };
 }
+/** Shared authoritative excavation/reward path for claws and bounded tool effects. */
+export function excavate(state:GameState,cell:Vec2):StepResult {
+    const index=cell.y*state.level.width+cell.x,tile=state.tiles[index];
+    if(cell.x<0||cell.y<0||cell.x>=state.level.width||cell.y>=state.level.height||!tile?.maxIntegrity)return {state,events:[]};
+    const tiles=state.tiles.slice();tiles[index]={kind:'empty'};let next:GameState={...state,tiles};
+    const events:StepResult['events'][number][]=[{type:'TileDug',cell}];
+    if(tile.lootId){const r=claimLoot(next,tile.lootId,tile.lootValue??0);next=r.state;events.push(...r.events);}
+    // Ladder any newly opened vertical hole immediately. This includes the cell
+    // directly under the mole and a side opening whose next cell is already air.
+    const player=playerCell(state),below={x:cell.x,y:cell.y+1};
+    const beneath=below.y<state.level.height?next.tiles[below.y*state.level.width+below.x]:undefined;
+    const unsupportedHole=beneath?.kind==='empty'&&!next.platforms.some(p=>p.x===below.x&&p.y===below.y);
+    if((cell.x===player.x&&cell.y===player.y+1)||unsupportedHole){
+        const r=addLadders(next,openShaftBelow(next,cell));next=r.state;events.push(...r.events);
+    }
+    return {state:next,events};
+}
 export function regenerate(state: GameState): StepResult {
     const events: GameEvent[] = [];
     const tiles = state.tiles.map((t, i) => {
@@ -65,16 +83,11 @@ export function dig(state: GameState, input: InputIntent): StepResult {
     // Even the strongest pickaxe must leave a visible first-hit correction window.
     const remaining = gold && current === max ? base : Math.max(current === base ? 1 : 0, current - state.pickaxePower);
     const tiles = state.tiles.slice();
-    tiles[index] = remaining ? { ...tile, currentIntegrity: remaining, lastHitTick: state.tick } : { kind: 'empty' };
+    tiles[index] = remaining ? { ...tile, currentIntegrity: remaining, lastHitTick: state.tick } : tile;
     let next: GameState = { ...state, tiles, nextDigTick: state.tick + BALANCE.digTicks };
     const events: GameEvent[] = [{ type: 'TileHit', cell, integrity: remaining, maxIntegrity: max, damage: current - remaining, crackStage: Math.ceil((1 - remaining / max) * 3) }];
     if (!remaining) {
-        events.push({ type: 'TileDug', cell });
-        if (tile.lootId) {
-            const r = claimLoot(next, tile.lootId, tile.lootValue ?? 0);
-            next = r.state;
-            events.push(...r.events);
-        }
+        const r=excavate(next,cell);next=r.state;events.push(...r.events);
     }
     return { state: next, events };
 }

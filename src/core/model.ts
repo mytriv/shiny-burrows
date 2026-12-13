@@ -28,6 +28,7 @@ export type Boulder = Readonly<{
     fallDistance?: number;
     nextFallTick?: number;
     fallFrom?: Vec2;
+    fallTo?: Vec2;
 }>;
 export type LevelDefinition = Readonly<{
     id: string;
@@ -46,6 +47,7 @@ export type LevelDefinition = Readonly<{
         cell: Vec2;
     }>[];
     goldHints?: readonly Readonly<{cell: Vec2; depositId: string}>[];
+    initialLadders?: readonly Vec2[];
 }>;
 export type PlayerState = Readonly<{
     position: Vec2;
@@ -56,6 +58,8 @@ export type PlayerState = Readonly<{
     climbing: boolean;
 }>;
 export type DigDirection = 'left' | 'right' | 'up' | 'down';
+export type ToolKind = 'platform' | 'support' | 'explosive';
+export type Charge = Readonly<{id:string;cell:Vec2;detonateTick:number}>;
 export type GameState = Readonly<{
     tick: number;
     /** Row-major packed unsigned 32-bit discovery words; JSON serializable. */
@@ -74,8 +78,14 @@ export type GameState = Readonly<{
     platforms: readonly Vec2[];
     ignoredPlatforms: readonly Vec2[];
     boulders: readonly Boulder[];
+    supports?: readonly Vec2[];
+    explosives?: readonly Charge[];
+    selectedTool?: ToolKind;
+    nextChargeId?: number;
     inventory: Readonly<{
         platforms: number;
+        supports?: number;
+        explosives?: number;
     }>;
     ladders: readonly Vec2[];
     ladderProcessedCells: readonly Vec2[];
@@ -87,10 +97,19 @@ export type InputIntent = Readonly<{
     downPressed?: boolean;
     placePlatformPressed?: boolean;
     buyPlatformPressed?: boolean;
+    selectTool?: ToolKind;
+    buyToolPressed?: boolean;
+    placeToolPressed?: boolean;
 }>;
 export const IDLE: InputIntent = { moveX: 0, climbY: 0 };
-export type Rejection = 'outOfRange' | 'indestructible' | 'cooldown' | 'playerOverlap' | 'outOfBounds' | 'notGrounded' | 'occupied' | 'insufficientFunds' | 'noPlatform';
+export type Rejection = 'outOfRange' | 'indestructible' | 'cooldown' | 'playerOverlap' | 'outOfBounds' | 'notGrounded' | 'occupied' | 'insufficientFunds' | 'noPlatform' | 'noKit' | 'busy' | 'noAnchor';
 export type GameEvent = Readonly<{
+    type:'ToolBought';tool:ToolKind;cost:number;
+}> | Readonly<{
+    type:'SupportPlaced' | 'SupportDestroyed';cell:Vec2;
+}> | Readonly<{
+    type:'ChargePlaced' | 'Explosion';id:string;cell:Vec2;cells:readonly Vec2[];
+}> | Readonly<{
     type: 'Landed' | 'PlayerFell' | 'LevelWon' | 'QuotaReached';
 }> | Readonly<{
     type: 'PlatformBought';

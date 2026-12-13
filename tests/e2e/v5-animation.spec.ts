@@ -1,9 +1,10 @@
 import {test,expect,type Page,type TestInfo} from '@playwright/test';
+import {stubPlayablesSdk} from './playables-sdk-route';
 import {writeFileSync} from 'node:fs';
 import type {GameState} from '../../src/core/model';
 test.setTimeout(60000);
 const errors=new WeakMap<Page,string[]>();
-test.beforeEach(async({page})=>{const items:string[]=[];errors.set(page,items);page.on('pageerror',e=>items.push(e.message));page.on('console',e=>{if(e.type()==='error')items.push(e.text());});});
+test.beforeEach(async({page})=>{const items:string[]=[];errors.set(page,items);await stubPlayablesSdk(page);page.on('pageerror',e=>items.push(e.message));page.on('console',e=>{if(e.type()==='error')items.push(e.text());});});
 test.afterEach(async({page})=>expect(errors.get(page)).toEqual([]));
 async function state(page:Page):Promise<GameState>{return JSON.parse(await page.locator('canvas').getAttribute('data-state')??'{}') as GameState;}
 async function until(page:Page,predicate:()=>Promise<boolean>,limit=600){for(let i=0;i<limit;i++){await page.clock.runFor(17);if(await predicate())return;}throw new Error('Clock-stepped gameplay route did not reach its target');}

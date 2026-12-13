@@ -1,0 +1,452 @@
+{
+  "authored": [
+    {
+      "scene": "opening",
+      "viewport": "390×844",
+      "before": {
+        "median": 16.7,
+        "p95": 16.7,
+        "calls": 62,
+        "triangles": 12464,
+        "cpu": 0.56
+      },
+      "after": {
+        "median": 16.7,
+        "p95": 16.8,
+        "calls": 62,
+        "triangles": 12464,
+        "cpu": 0.52
+      }
+    },
+    {
+      "scene": "partial",
+      "viewport": "390×844",
+      "before": {
+        "median": 16.7,
+        "p95": 16.7,
+        "calls": 73,
+        "triangles": 18044,
+        "cpu": 0.61
+      },
+      "after": {
+        "median": 16.7,
+        "p95": 16.7,
+        "calls": 74,
+        "triangles": 17764,
+        "cpu": 0.66
+      }
+    },
+    {
+      "scene": "full",
+      "viewport": "390×844",
+      "before": {
+        "median": 33.3,
+        "p95": 33.4,
+        "calls": 76,
+        "triangles": 107284,
+        "cpu": 1.13
+      },
+      "after": {
+        "median": 33.3,
+        "p95": 33.4,
+        "calls": 76,
+        "triangles": 106588,
+        "cpu": 1.15
+      }
+    },
+    {
+      "scene": "opening",
+      "viewport": "844×390",
+      "before": {
+        "median": 16.7,
+        "p95": 16.7,
+        "calls": 61,
+        "triangles": 10928,
+        "cpu": 0.52
+      },
+      "after": {
+        "median": 16.7,
+        "p95": 16.7,
+        "calls": 61,
+        "triangles": 10928,
+        "cpu": 0.53
+      }
+    },
+    {
+      "scene": "partial",
+      "viewport": "844×390",
+      "before": {
+        "median": 16.7,
+        "p95": 16.7,
+        "calls": 68,
+        "triangles": 16988,
+        "cpu": 0.63
+      },
+      "after": {
+        "median": 16.7,
+        "p95": 16.8,
+        "calls": 69,
+        "triangles": 16708,
+        "cpu": 0.7
+      }
+    },
+    {
+      "scene": "full",
+      "viewport": "844×390",
+      "before": {
+        "median": 16.7,
+        "p95": 33.4,
+        "calls": 63,
+        "triangles": 70048,
+        "cpu": 1.08
+      },
+      "after": {
+        "median": 16.7,
+        "p95": 33.4,
+        "calls": 63,
+        "triangles": 69352,
+        "cpu": 1.05
+      }
+    },
+    {
+      "scene": "opening",
+      "viewport": "1920×1080",
+      "before": {
+        "median": 16.7,
+        "p95": 16.8,
+        "calls": 62,
+        "triangles": 12464,
+        "cpu": 0.61
+      },
+      "after": {
+        "median": 16.7,
+        "p95": 16.7,
+        "calls": 62,
+        "triangles": 12464,
+        "cpu": 0.57
+      }
+    },
+    {
+      "scene": "partial",
+      "viewport": "1920×1080",
+      "before": {
+        "median": 16.7,
+        "p95": 16.7,
+        "calls": 73,
+        "triangles": 18044,
+        "cpu": 0.79
+      },
+      "after": {
+        "median": 16.7,
+        "p95": 16.7,
+        "calls": 74,
+        "triangles": 17764,
+        "cpu": 0.84
+      }
+    },
+    {
+      "scene": "full",
+      "viewport": "1920×1080",
+      "before": {
+        "median": 33.3,
+        "p95": 33.4,
+        "calls": 69,
+        "triangles": 71056,
+        "cpu": 1.14
+      },
+      "after": {
+        "median": 16.7,
+        "p95": 33.4,
+        "calls": 69,
+        "triangles": 70360,
+        "cpu": 1.1
+      }
+    }
+  ],
+  "control": [
+    {
+      "scene": "opening",
+      "viewport": "390×844",
+      "before": 16.7,
+      "after": 16.7,
+      "p95Before": 16.7,
+      "p95After": 16.8,
+      "calls": 62,
+      "triangles": 12464,
+      "cpuBefore": 1.02,
+      "cpuAfter": 1.04
+    },
+    {
+      "scene": "partial",
+      "viewport": "390×844",
+      "before": 16.7,
+      "after": 16.7,
+      "p95Before": 16.8,
+      "p95After": 16.7,
+      "calls": 73,
+      "triangles": 18044,
+      "cpuBefore": 1.13,
+      "cpuAfter": 1.18
+    },
+    {
+      "scene": "full",
+      "viewport": "390×844",
+      "before": 33.3,
+      "after": 33.3,
+      "p95Before": 33.4,
+      "p95After": 33.4,
+      "calls": 77,
+      "triangles": 107452,
+      "cpuBefore": 1.14,
+      "cpuAfter": 1.08
+    },
+    {
+      "scene": "opening",
+      "viewport": "844×390",
+      "before": 16.7,
+      "after": 16.7,
+      "p95Before": 16.7,
+      "p95After": 16.7,
+      "calls": 61,
+      "triangles": 10928,
+      "cpuBefore": 1,
+      "cpuAfter": 0.98
+    },
+    {
+      "scene": "partial",
+      "viewport": "844×390",
+      "before": 16.7,
+      "after": 16.7,
+      "p95Before": 16.8,
+      "p95After": 16.8,
+      "calls": 68,
+      "triangles": 16988,
+      "cpuBefore": 1.09,
+      "cpuAfter": 1.11
+    },
+    {
+      "scene": "full",
+      "viewport": "844×390",
+      "before": 16.7,
+      "after": 16.7,
+      "p95Before": 33.4,
+      "p95After": 33.4,
+      "calls": 68,
+      "triangles": 70888,
+      "cpuBefore": 1.03,
+      "cpuAfter": 1
+    },
+    {
+      "scene": "opening",
+      "viewport": "1920×1080",
+      "before": 16.7,
+      "after": 16.7,
+      "p95Before": 16.8,
+      "p95After": 16.8,
+      "calls": 62,
+      "triangles": 12464,
+      "cpuBefore": 1.04,
+      "cpuAfter": 0.99
+    },
+    {
+      "scene": "partial",
+      "viewport": "1920×1080",
+      "before": 16.7,
+      "after": 16.7,
+      "p95Before": 16.8,
+      "p95After": 16.7,
+      "calls": 73,
+      "triangles": 18044,
+      "cpuBefore": 1.18,
+      "cpuAfter": 1.16
+    },
+    {
+      "scene": "full",
+      "viewport": "1920×1080",
+      "before": 16.7,
+      "after": 33.2,
+      "p95Before": 33.4,
+      "p95After": 33.4,
+      "calls": 70,
+      "triangles": 71224,
+      "cpuBefore": 1.05,
+      "cpuAfter": 1.07
+    }
+  ],
+  "stress": [
+    {
+      "width": 390,
+      "height": 844,
+      "median": 16.699999999999818,
+      "p95": 33.30000000000018,
+      "maxCalls": 26,
+      "maxTriangles": 40772,
+      "maxParticles": 48,
+      "metrics": {
+        "engine": "Three.js r180",
+        "projection": "orthographic",
+        "cameraRotation": [
+          -0.3490658503988659,
+          0,
+          0
+        ],
+        "tileWidth": 72,
+        "tileHeight": 72,
+        "moleWidth": 19.06140449615485,
+        "moleHeight": 24.806599999999996,
+        "moleCenter": {
+          "x": 48,
+          "y": 352
+        },
+        "visualPosition": {
+          "x": 48,
+          "y": 339
+        },
+        "depth": 22,
+        "topSurfacePixels": 16.929997094620603,
+        "terrain": {
+          "tiles": 80,
+          "nuggets": 0,
+          "cracks": 138,
+          "stones": 312,
+          "pits": 160,
+          "fog": 0,
+          "hints": 0,
+          "rebuilds": 26,
+          "instances": 1132
+        },
+        "particles": 0,
+        "pixelRatio": 1,
+        "drawCalls": 26,
+        "triangles": 35820,
+        "geometries": 10,
+        "textures": 2,
+        "renderMs": 0.5000000029802323,
+        "frameMs": 16.69999999999891,
+        "contextLost": false
+      },
+      "final": {
+        "tick": 240,
+        "explosions": 3,
+        "collapses": 3,
+        "status": "playing"
+      }
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "median": 16.699999999999818,
+      "p95": 16.799999999999727,
+      "maxCalls": 26,
+      "maxTriangles": 40872,
+      "maxParticles": 48,
+      "metrics": {
+        "engine": "Three.js r180",
+        "projection": "orthographic",
+        "cameraRotation": [
+          -0.3490658503988659,
+          0,
+          0
+        ],
+        "tileWidth": 72,
+        "tileHeight": 72,
+        "moleWidth": 19.06140449615485,
+        "moleHeight": 24.806599999999996,
+        "moleCenter": {
+          "x": 48,
+          "y": 352
+        },
+        "visualPosition": {
+          "x": 48,
+          "y": 339
+        },
+        "depth": 22,
+        "topSurfacePixels": 16.929997094620603,
+        "terrain": {
+          "tiles": 80,
+          "nuggets": 0,
+          "cracks": 138,
+          "stones": 312,
+          "pits": 160,
+          "fog": 0,
+          "hints": 0,
+          "rebuilds": 26,
+          "instances": 1132
+        },
+        "particles": 0,
+        "pixelRatio": 1,
+        "drawCalls": 26,
+        "triangles": 35820,
+        "geometries": 10,
+        "textures": 2,
+        "renderMs": 0.5,
+        "frameMs": 16.700000000000728,
+        "contextLost": false
+      },
+      "final": {
+        "tick": 240,
+        "explosions": 3,
+        "collapses": 3,
+        "status": "playing"
+      }
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "median": 16.699999999999818,
+      "p95": 33.40000000000009,
+      "maxCalls": 26,
+      "maxTriangles": 40872,
+      "maxParticles": 48,
+      "metrics": {
+        "engine": "Three.js r180",
+        "projection": "orthographic",
+        "cameraRotation": [
+          -0.3490658503988659,
+          0,
+          0
+        ],
+        "tileWidth": 184,
+        "tileHeight": 184,
+        "moleWidth": 19.06140449615485,
+        "moleHeight": 24.806599999999996,
+        "moleCenter": {
+          "x": 48,
+          "y": 352
+        },
+        "visualPosition": {
+          "x": 48,
+          "y": 339
+        },
+        "depth": 22,
+        "topSurfacePixels": 43.26554813069709,
+        "terrain": {
+          "tiles": 80,
+          "nuggets": 0,
+          "cracks": 138,
+          "stones": 312,
+          "pits": 160,
+          "fog": 0,
+          "hints": 0,
+          "rebuilds": 26,
+          "instances": 1132
+        },
+        "particles": 0,
+        "pixelRatio": 0.4501765037910124,
+        "drawCalls": 26,
+        "triangles": 35820,
+        "geometries": 10,
+        "textures": 2,
+        "renderMs": 0.6000000014901161,
+        "frameMs": 16.700000000000728,
+        "contextLost": false
+      },
+      "final": {
+        "tick": 240,
+        "explosions": 3,
+        "collapses": 3,
+        "status": "playing"
+      }
+    }
+  ]
+}
