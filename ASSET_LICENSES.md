@@ -1,10 +1,10 @@
 # Assets and third-party notices
 
-Active v0.6.1 models, materials and effects are original local procedural geometry in src/presentation/three: seeded sculpted terrain/embedded stones/pits, continuous shallow soil pockets, articulated mole, claw animation poses, embedded faceted gold, wood ladders/platforms, irregular spherical boulders and a functional exit marker. Legacy bonus overlays use gold instead of crystal decoration. Nugget and claw HUD icons are original inline SVG. Three.js's MIT-licensed RoundedBoxGeometry supplies rounded box primitives. No third-party models, images, fonts or recorded audio. GameAudio synthesizes original short tones locally with Web Audio after user interaction. UI uses CSS and system fonts. No AI-generated bitmap art or runtime external network assets. Previous presentation lives in archive/v0.5-migration and is not bundled. QA contact sheets arrange captured browser frames without generating or substituting artwork.
+The four local PNGs in `public/art` were generated with OpenAI image generation for Shiny Burrows from the player's supplied December 2026 cartoon reference. The reference itself is not shipped. The gameplay assets are the surface panorama, the earth material atlas, the items atlas and the mole pose sheet. Sprite rectangles live in `src/presentation/three/Art.ts`. The game uses no assets from the Bonanza JAR.
 
-Three tiny shared data textures are generated locally: 96×96 clay color, 96×96 clay normal and 32×32 radial gold illumination. The helmet/lamp is cosmetic original geometry. `StyleReference.png` and `StyleReference2.png` are user-supplied art-direction references; neither is bundled or sampled into runtime assets. The v0.6.1 isolated browser fixture is bundled in memory only by the test runner and is not shipped as an extra game scene.
+Three.js supplies WebGL rendering and MIT-licensed RoundedBoxGeometry. The game draws terrain transitions and damage, creates particle effects and synthesizes short sounds locally. The controls use CSS, inline SVG and system fonts.
 
-Bundled application libraries:
+Bundled application libraries
 
 | Library | Version | License | Included notice |
 | --- | --- | --- | --- |

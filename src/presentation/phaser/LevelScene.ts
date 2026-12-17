@@ -29,8 +29,8 @@ export class LevelScene extends Phaser.Scene {
     private hostReady = false;
     private hostStartupStarted = false;
     private hostResumeUserPaused = false;
-    private menuOpen = true;
-    private localSettling = true;
+    private menuOpen = false;
+
     private cloudWritesAllowed = false;
     private saveTimer: number | undefined;
     private saveQueue: Promise<void> = Promise.resolve();
@@ -46,9 +46,7 @@ export class LevelScene extends Phaser.Scene {
         if (!parent) throw new Error('Missing game container');
         this.main = parent.closest('main');
         const loading = document.querySelector<HTMLElement>('#loading');
-        const menu = document.querySelector<HTMLElement>('#main-menu');
-        if (menu) menu.hidden = false;
-        if (this.main) this.main.dataset.screen = 'menu';
+        if (this.main) this.main.dataset.screen = 'playing';
         if (this.host.active) {
             document.documentElement.classList.add('playables');
             if (loading) loading.hidden = false;
@@ -71,7 +69,7 @@ export class LevelScene extends Phaser.Scene {
         const layout = () => {
             const rect = parent.getBoundingClientRect(), level = this.controller.level;
             this.world?.resize(Math.floor(rect.width), Math.floor(rect.height));
-            this.cameraSettings = cameraConfig(rect.width, rect.height, level.width * 32, level.height * 32);
+            this.cameraSettings = cameraConfig(rect.width, rect.height, level.width * 32, level.height * 32, !!level.surfaceArt);
             this.cameraPosition = boundCamera(this.cameraPosition, this.cameraSettings);
         };
         const observer = new ResizeObserver(layout);
@@ -89,7 +87,7 @@ export class LevelScene extends Phaser.Scene {
             this.cameraPosition = { x: 0, y: 0 };
             layout();
         };
-        const retry = () => { this.controller.restart(); reset(); this.requestCloudSave(); };
+        const retry = () => { this.controller.restart(); this.startGame(false); reset(); this.requestCloudSave(); };
         this.controls = new BrowserInput(
             () => this.pauseFromInput(),
             retry,
@@ -124,8 +122,8 @@ export class LevelScene extends Phaser.Scene {
             if (dialog?.open) dialog.close();
             finishSettings();
         };
-        const openSettings = (keepMenu = false) => {
-            if (!keepMenu && this.menuOpen) this.startGame(false);
+        const openSettings = () => {
+            if (this.menuOpen) this.startGame(false);
             resumeAfterSettings = !this.controller.paused && !this.userPaused;
             this.userPaused = true;
             this.controls?.clear();
@@ -133,8 +131,6 @@ export class LevelScene extends Phaser.Scene {
             dialog?.showModal();
         };
         document.querySelector('#settings-button')?.addEventListener('click', () => openSettings(), options);
-        document.querySelector('#menu-options')?.addEventListener('click', () => openSettings(true), options);
-        document.querySelector('#menu-help')?.addEventListener('click', () => openSettings(true), options);
         document.querySelector('#menu-play')?.addEventListener('click', () => this.startGame(false), options);
         document.querySelector<HTMLInputElement>('#large-controls')?.addEventListener('change', event => {
             this.main?.classList.toggle('large-controls', (event.currentTarget as HTMLInputElement).checked);
@@ -190,10 +186,6 @@ export class LevelScene extends Phaser.Scene {
         const input = this.controls.read();
         this.controller.queue(input);
         const events = this.controller.advance(delta / 1000);
-        if (!this.host.active && this.localSettling && this.controller.state.player.grounded) {
-            this.localSettling = false;
-            if (this.menuOpen) this.controller.pause(true);
-        }
         const state = this.controller.state, old = this.controller.previous;
         const alpha = state.status === 'failed' ? 0 : state.status === 'playing' && !this.controller.paused ? this.controller.alpha : 1;
         this.world.effects(events, state);
@@ -207,7 +199,7 @@ export class LevelScene extends Phaser.Scene {
 
         const pose = playerPose(state, alpha);
         if (state.traversal?.kind === 'walk') this.travelFacing = state.player.facing;
-        this.cameraPosition = followCamera(this.cameraPosition, pose, this.travelFacing, state.player.velocity.y > 40, this.cameraSettings, delta / 1000, this.reduced);
+        this.cameraPosition = followCamera(this.cameraPosition, pose, this.travelFacing, state.traversal?.kind === 'fall', this.cameraSettings, delta / 1000, this.reduced);
         this.world.draw({ state, previous: old, alpha, dt: delta / 1000, paused: this.controller.paused, camera: this.cameraPosition, config: this.cameraSettings });
         this.hud.draw(this.controller, this.time.now);
         if (state.status === 'failed' && !this.deathPresented) {
@@ -231,16 +223,24 @@ export class LevelScene extends Phaser.Scene {
     }
 
     private pauseFromInput(): void {
-        if (this.menuOpen || (this.host.active && !this.hostReady)) return;
+        if (this.host.active && !this.hostReady) return;
+        if (this.menuOpen) { this.startGame(false); return; }
+        if (this.controller.state.status !== 'playing') return;
         this.controller.pause();
         this.userPaused = this.controller.paused;
-        if (this.userPaused) void this.flushCloudSave();
+        if (this.userPaused) {
+            this.menuOpen = true;
+            const menu = document.querySelector<HTMLElement>('#main-menu');
+            if (menu) menu.hidden = false;
+            if (this.main) this.main.dataset.screen = 'menu';
+            void this.flushCloudSave();
+        }
     }
 
     private startGame(preserveInput: boolean): void {
-        if (this.hostPaused || (this.host.active && !this.hostReady)) return;
+        if (this.hostPaused || (this.host.active && !this.hostReady) || (!this.menuOpen && !this.userPaused)) return;
         this.menuOpen = false;
-        this.localSettling = false;
+
         const menu = document.querySelector<HTMLElement>('#main-menu');
         if (menu) menu.hidden = true;
         if (this.main) this.main.dataset.screen = 'playing';
@@ -290,10 +290,12 @@ export class LevelScene extends Phaser.Scene {
                 this.controller.restore(saved.session.campaign, saved.session.state);
                 this.cloudWritesAllowed = true;
                 migrated = saved.kind === 'migrated';
-                const play = document.querySelector<HTMLButtonElement>('#menu-play');
-                if (play && resume) play.innerHTML = 'Continue burrow <span aria-hidden="true">›</span>';
-                const progress = document.querySelector<HTMLElement>('#menu-progress');
-                if (progress) progress.textContent = resume ? 'Your saved adventure is ready' : 'First Burrow · A gentle first dig';
+                if (resume && saved.session.state.status === 'playing') {
+                    this.menuOpen = true;
+                    const menu = document.querySelector<HTMLElement>('#main-menu');
+                    if (menu) menu.hidden = false;
+                    if (this.main) this.main.dataset.screen = 'menu';
+                }
                 this.world?.reset(this.controller.state);
                 this.hud.reset();
                 this.travelFacing = 1;
@@ -308,7 +310,7 @@ export class LevelScene extends Phaser.Scene {
 
         this.hostReady = true;
         this.controller.pause(true);
-        this.localSettling = false;
+
         if (loading) loading.hidden = true;
         if (this.main) this.main.inert = this.hostPaused;
         this.controls?.setEnabled(!this.hostPaused);

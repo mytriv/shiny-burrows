@@ -1,5 +1,23 @@
 # Implementation status
 
+## Fog and tile joins — 2026-12-17
+
+Removed the ten-row visibility exception and the starting-row ore override. Unexplored cells share one opaque dark material regardless of their contents. Coins, diamonds, bags, chests and their light effects appear only in discovered cells. The former spawn coin moved to the left end of the first long tunnel with its original save ID. Materials wrap across patch edges, ledge highlights fade into continuous soil, and corner shading follows tunnel and fog boundaries.
+
+All 239 tests passed, including visibility checks for each mine and a discovery and collection sequence. TypeScript, ESLint and Vite production build passed with the existing bundle-size warning. The integrated browser showed no bonus pickups at spawn or after restart. Digging and descending revealed nearby treasure while more distant rooms stayed hidden.
+
+## Cartoon mine redesign — 2026-12-17
+
+The game opens directly in First Burrow. Pause opens the menu with options, instructions, depth, claw level and restart. Spendable gold is on the left. The chest fraction and stars measure gold found against the level goal. Coins, blue and violet gems, bags and chests are optional pickups worth 1, 3, 4 and 6 gold respectively. First Burrow has two side chambers and a second ladder shaft. Main route rewards and traversal timings are unchanged.
+
+The four local sheets under public/art are loaded before Phaser starts. Three.js renders the poses, terrain patches and props with the orthographic camera. The entire underground map uses Core discovery, including the starting tunnel. Only the surface illustration is independent of exploration. Damaged faces, exposed ledges and inside corners update when cells change. The existing fixed-step Core handles collision, ladders, boulders and rewards.
+
+- Hold A/D or left/right to walk and mine. Hold S or Down to dig and descend. W or Up climbs existing ladders. Release to stop after the committed cell. The four screen arrows support the same actions.
+- Tools opens selection, buying and placement. Q cycles, G buys, F places. B and E buy and place platforms directly. Escape pauses or resumes. R restarts.
+- Vitest passed 239 tests in 31 files. TypeScript, ESLint and the production build passed. Vite reported a large JavaScript chunk of 2.06 MB before gzip. The four PNGs total about 6.54 MB.
+- Tested in the integrated browser at 1280 × 720, 390 × 844 and 844 × 390. Verified horizontal gold mining, a coin pickup, the pause menu, restart, digging into a tunnel, ladder grip, reaching 22 m, exit clearance and equipment panel visibility. Added coverage for collecting and restoring caches, the second shaft and exit clearance.
+- No external browser automation, hardware touch testing or YouTube host certification in this pass. Earlier Chromium frame-time failures remain unverified. Older browser assertions target the previous UI and renderer. Existing saved attempts retain their saved tile layout until restart.
+
 ## Controlled descent and active shaft ladders — 2026-12-13
 
 - The Core keeps the mole on canonical grid cells and commits walking/climbing one adjacent cell per fixed traversal. Player gravity is disabled: idle input, interrupted mining, and walking into unsupported space cannot pull the mole into a hole. Boulder falling remains a separate hazard simulation.

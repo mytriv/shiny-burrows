@@ -39,7 +39,11 @@ export class BrowserInput {
                 e.preventDefault(); button.setPointerCapture(e.pointerId);
                 this.pointers.set(e.pointerId, action); button.classList.add('held');
                 if (action === 'down') this.down = true;
-                if (action === 'platform') {if(this.selected==='platform')this.place=true;else this.toolPlace=true;}
+                if (action === 'platform') {
+                    if(this.selected==='platform')this.place=true;else this.toolPlace=true;
+                    if(menu)menu.hidden=true;
+                    document.querySelector('#equipment-select')?.setAttribute('aria-expanded','false');
+                }
                 if (action === 'buy') {if(this.selected==='platform')this.buy=true;else this.toolBuy=true;}
             }, options);
             const release = (e: PointerEvent) => {
@@ -57,7 +61,7 @@ export class BrowserInput {
             button.addEventListener('click',e=>{if(this.enabled&&e.detail===0&&!button.disabled)action(button);},options);
         });
         activate('#equipment-select',()=>{if(menu){menu.hidden=!menu.hidden;document.querySelector('#equipment-select')?.setAttribute('aria-expanded',String(!menu.hidden));}});
-        activate('[data-tool]',button=>{this.selected=button.dataset.tool as ToolKind;if(menu)menu.hidden=true;document.querySelector('#equipment-select')?.setAttribute('aria-expanded','false');});
+        activate('[data-tool]',button=>{this.selected=button.dataset.tool as ToolKind;});
         document.querySelector('#pause')?.addEventListener('click', () => { if(this.enabled){this.clear();onPause();} }, options);
         document.querySelector('#restart')?.addEventListener('click', () => { if(this.enabled){this.clear();onRestart();} }, options);
     }

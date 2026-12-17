@@ -17,6 +17,7 @@ export type Overlay = Readonly<{
     id: string;
     cell: Vec2;
     kind: 'gem' | 'exit';
+    appearance?: 'coin' | 'blue' | 'violet' | 'chest' | 'bag';
     value: number;
 }>;
 export type Boulder = Readonly<{
@@ -47,6 +48,7 @@ export type LevelDefinition = Readonly<{
         cell: Vec2;
     }>[];
     goldHints?: readonly Readonly<{cell: Vec2; depositId: string}>[];
+    surfaceArt?: boolean;
     initialLadders?: readonly Vec2[];
 }>;
 export type PlayerState = Readonly<{

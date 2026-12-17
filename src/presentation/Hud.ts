@@ -17,44 +17,42 @@ export function exitLockMessage(state:GameState):string|null {
 export class Hud {
     private feedbackUntil=0;
     private failureKind:'rock'|'fall'|null=null;
-    private introPosition:{x:number;y:number}|undefined;
-    private introActive=true;
     private text(selector:string,value:string):void{const el=document.querySelector(selector);if(el&&el.textContent!==value)el.textContent=value;}
-    reset():void{this.feedbackUntil=0;this.failureKind=null;this.introPosition=undefined;this.introActive=true;}
+    reset():void{this.feedbackUntil=0;this.failureKind=null;}
     events(events:readonly GameEvent[],now:number):void {
         const urgent=(e:GameEvent)=>['BoulderReleased','SupportDestroyed','Explosion','PlayerCrushed'].includes(e.type);
         for(const e of [...events.filter(e=>!urgent(e)),...events.filter(urgent)]){
             if(e.type==='PlayerCrushed')this.failureKind='rock';
             if(e.type==='PlayerFell')this.failureKind='fall';
             const reasons={outOfRange:'Choose an adjacent cell',indestructible:'Solid rock',cooldown:'Wait for the next strike',playerOverlap:'Keep the cell clear',outOfBounds:'Outside the mine',notGrounded:'Stand still or grip a ladder',occupied:'That cell is occupied',insufficientFunds:'Not enough gold',noPlatform:'Buy a platform first',noKit:'Buy a kit first',busy:'Finish this step first',noAnchor:'Support needs a solid floor'};
-            const message=e.type==='ActionRejected'?reasons[e.reason]:e.type==='ToolBought'?'One '+e.tool+' kit ready.':e.type==='SupportPlaced'?'Arch braces this cell and its ceiling.':e.type==='SupportDestroyed'?'Support removed · Watch the ceiling!':e.type==='ChargePlaced'?'Charge set · Cross marked · Two-second fuse':e.type==='Explosion'?'Cross cleared · Buried gold preserved':e.type==='PlayerCrushed'?'Rock impact · Try the mine again':e.type==='TreasureCollected'?'+'+e.value+' gold!':e.type==='SolidBlocked'?'Solid rock · Choose another direction':e.type==='PlatformBought'?'One platform ready to place.':e.type==='PlatformPlaced'?'Platform built. Hold Down to descend one ladder cell at a time.':e.type==='BoulderReleased'?'Rumble! Rock shaking — move clear!':e.type==='QuotaReached'?'Gold goal reached! Find the green exit.':null;
-            if(message){this.text('#feedback',message);this.feedbackUntil=now+2200;this.introActive=false;}
+            const message=e.type==='ActionRejected'?reasons[e.reason]:e.type==='ToolBought'?'One '+e.tool+' kit ready.':e.type==='SupportPlaced'?'Arch braces this cell and its ceiling.':e.type==='SupportDestroyed'?'Support removed · Watch the ceiling!':e.type==='ChargePlaced'?'Charge set · Cross marked · Two-second fuse':e.type==='Explosion'?'Cross cleared · Buried gold preserved':e.type==='PlayerCrushed'?'Rock impact · Try the mine again':e.type==='TreasureCollected'?'+'+e.value+' gold!':e.type==='SolidBlocked'?'Solid rock · Choose another direction':e.type==='PlatformBought'?'One platform ready to place.':e.type==='PlatformPlaced'?'Platform built. Hold Down to descend one ladder cell at a time.':e.type==='BoulderReleased'?'Rumble! Rock shaking — move clear!':e.type==='QuotaReached'?'Gold goal reached! Find the glowing door.':null;
+            if(message){this.text('#feedback',message);this.feedbackUntil=now+2200;}
         }
     }
     draw(controller:GameController,now:number):void {
         const s=controller.state,campaign=controller.campaign,playing=s.status==='playing'&&!controller.paused;
-        if(!this.introPosition)this.introPosition={...s.player.position};
-        else if(s.player.position.x!==this.introPosition.x||s.player.position.y!==this.introPosition.y||s.levelGoldCollected>0)this.introActive=false;
         this.text('#stats','◆ '+s.levelGoldCollected+'/'+s.level.treasureQuota+' gold   ● '+s.wallet+' coins   ✦ Claws '+s.pickaxePower+'   ▰ '+s.inventory.platforms+'   ↓ '+(s.level.depth+Math.max(0,Math.floor(s.player.position.y/32)-4))+'m');
         const tool=s.selectedTool??'platform',price=toolPrice(tool),name=tool==='platform'?'Platform':tool==='support'?'Support':'Charge';
-        this.text('#level-name',s.level.name);this.text('#wallet',String(s.wallet));this.text('#power',String(s.pickaxePower));this.text('#inventory',String(kitCount(s,tool)));this.text('#tool-price',price+' gold');
+        this.text('#level-name','Level '+((campaign?.levelIndex??0)+1));
+        this.text('#menu-progress',s.level.name);
+        document.querySelectorAll('.stars i').forEach((el,i)=>el.classList.toggle('earned',s.levelGoldCollected*3>=(i+1)*s.level.treasureQuota));this.text('#wallet',String(s.wallet));this.text('#power',String(s.pickaxePower));this.text('#inventory',String(kitCount(s,tool)));this.text('#tool-price',price+' gold');
         const place=document.querySelector<HTMLButtonElement>('[data-action=platform]'),buy=document.querySelector<HTMLButtonElement>('[data-action=buy]'),select=document.querySelector<HTMLButtonElement>('#equipment-select');
         const reason=tool==='platform'?validatePlatform(s):tool==='support'?validateSupport(s):validateCharge(s);
         if(place){place.setAttribute('aria-label',tool==='platform'?'Platform':'Place '+name.toLowerCase());place.title=reason==='occupied'?'Blocked here · choose an empty nearby cell':reason==='notGrounded'?'Stand on solid ground to place':reason==='noAnchor'?'Choose a cell with a solid floor':reason??'Place '+name;place.dataset.selectedTool=tool;place.setAttribute('aria-invalid',String(!!reason));}
         if(buy){buy.setAttribute('aria-label',tool==='platform'?'Buy ▰ 5':'Buy '+name.toLowerCase()+' '+price);buy.dataset.selectedTool=tool;}
         if(select){select.setAttribute('aria-label','Choose equipment · '+name);select.title=name+' selected · Q to cycle';}
-        this.text('#tool-name',name);this.text('#tool-symbol',tool==='platform'?'▰':tool==='support'?'Π':'●');
+        this.text('#tool-name',tool==='platform'?'Tools':name);
         document.querySelectorAll<HTMLElement>('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tool===tool)));
         const depth=s.level.depth+Math.max(0,Math.floor(s.player.position.y/32)-4);const depthElement=document.querySelector<HTMLElement>('#depth');if(depthElement&&depthElement.dataset.value!==String(depth)){depthElement.innerHTML=depth+'<span>m</span>';depthElement.dataset.value=String(depth);}
-        this.text('#goal-label',s.levelGoldCollected+' / '+s.level.treasureQuota);const progress=document.querySelector<HTMLProgressElement>('#goal');if(progress){if(progress.max!==s.level.treasureQuota)progress.max=s.level.treasureQuota;if(progress.value!==s.levelGoldCollected)progress.value=s.levelGoldCollected;}
+        this.text('#goal-label',s.levelGoldCollected+'/'+s.level.treasureQuota);
         const disabled=(action:string,value:boolean)=>{const b=document.querySelector<HTMLButtonElement>('[data-action="'+action+'"]');if(b&&b.disabled!==value)b.disabled=value;};
         const ladder=ladderAt(s);disabled('up',!playing);disabled('down',!playing||(!ladder&&!s.player.grounded));
         // Keep placement tappable when a kit is available: the Core rejection
         // explains why a spot is invalid instead of leaving a silent dead button.
         disabled('platform',!playing||kitCount(s,tool)<1);disabled('buy',!playing||s.wallet<price);
-        if(controller.paused)this.text('#feedback','Paused · Pause or Esc to resume');
+        if(controller.paused){this.feedbackUntil=0;this.text('#feedback','Paused · Pause or Esc to resume');}
         else if(s.status==='failed')this.text('#feedback',this.failureKind==='rock'?'Rock impact · Try the mine again':'You reached the bottom · Try the mine again');
-        else if(now>=this.feedbackUntil)this.text('#feedback',exitLockMessage(s)??(this.introActive?'Walk one cell at a time · Hold Down to dig and descend · Up climbs':s.levelGoldCollected>=s.level.treasureQuota?'Gold goal reached · Green exit below':s.platforms.some(p=>platformSupports(s,p))?'Down to descend through platform':''));
+        else if(now>=this.feedbackUntil)this.text('#feedback',exitLockMessage(s)??(s.levelGoldCollected>=s.level.treasureQuota && depth<s.level.depth+s.level.height-6?'Find the glowing door':s.platforms.some(p=>platformSupports(s,p))?'Down to descend through platform':''));
         const station=document.querySelector<HTMLElement>('#station');if(station)station.hidden=!campaign||campaign.phase==='playing';
         if(campaign){
             const isFinal=campaign.phase==='finished',nextLevel=adventureLevels[campaign.levelIndex+1];

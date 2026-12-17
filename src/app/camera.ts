@@ -10,12 +10,16 @@ export type CameraConfig = Readonly<{
 }>;
 /** Local coverage, not whole-mine fitting. Uniform quarter-step zoom keeps XY square. */
 export const CAMERA_FRAMING = { minColumns:5, maxColumns:11, minRows:3.5, minZoom:1.5, maxZoom:6, zoomStep:.25 } as const;
-export function cameraConfig(width: number, height: number, worldWidth: number, worldHeight: number): CameraConfig {
+export function cameraConfig(width: number, height: number, worldWidth: number, worldHeight: number, surface = false): CameraConfig {
     width = Math.max(1, width);
     height = Math.max(1, height);
-    const f=CAMERA_FRAMING,columns=Math.max(f.minColumns,Math.min(f.maxColumns,width/height*5.5));
+    const f=CAMERA_FRAMING;
+    const columns = surface ? Math.max(5.8,Math.min(16,width/height*8.9)) :
+        Math.max(f.minColumns, Math.min(f.maxColumns,width/height*5.5));
     const desired=Math.min(width/(columns*32),height/(f.minRows*32),f.maxZoom);
-    const zoom = Math.max(Math.floor(Math.max(f.minZoom,desired)/f.zoomStep)*f.zoomStep,width/worldWidth,height/worldHeight);
+    const zoom = Math.max((surface ? Math.round : Math.floor)(Math.max(f.minZoom,desired)/f.zoomStep)*f.zoomStep,width/worldWidth,height/worldHeight);
+    // Two non-playable rows below the bedrock keep both exits clear of touch controls.
+    if (surface) worldHeight += 64;
     return { width, height, worldWidth, worldHeight, zoom, viewWidth: width / zoom, viewHeight: height / zoom };
 }
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
@@ -28,4 +32,3 @@ export function followCamera(previous: Vec2, player: Vec2, facing: number, falli
     return boundCamera({ x: clamp(smooth.x, player.x - c.viewWidth * 0.76, player.x - c.viewWidth * 0.24), y: clamp(smooth.y, player.y - c.viewHeight * 0.70, player.y - c.viewHeight * 0.18) }, c);
 }
 export function screenToWorld(screen: Vec2, camera: Vec2, config: Pick<CameraConfig, 'zoom'>): Vec2 { return { x: camera.x + screen.x / config.zoom, y: camera.y + screen.y / config.zoom }; }
-
