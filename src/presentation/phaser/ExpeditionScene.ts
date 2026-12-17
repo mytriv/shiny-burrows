@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { challenge, mines, journal, enter, finish, tick, stars, capacity, price, tile, depot, use, buy, sense, type Mine } from '../../core/expedition';
 import { decode, encode, type Book } from '../../platform/expeditionSave';
 import { ExpeditionView } from '../three/ExpeditionView';
+import type { LanternGallery } from '../three/LanternGallery';
 import { YouTubePlayables } from '../../platform/youtube-playables';
 import './expedition.css';
 const el = (id: string) => document.getElementById(id) as HTMLElement;
@@ -24,12 +25,14 @@ const keys: Record<string, string> = {
 };
 
 export class ExpeditionScene extends Phaser.Scene {
+    protected gallery?: LanternGallery;
     private book: Book = { version: 1, j: journal(), s: null };
     private mine = mines[0] as Mine;
     private view?: ExpeditionView;
     private panel = 'boot';
     private pad = new Map<string, string>();
     private tap = '';
+    private touch: { id:number; x:number; y:number; dragged:boolean } | undefined;
     private acc = 0;
     private audible = true;
     private audio?: AudioContext;
@@ -39,32 +42,43 @@ export class ExpeditionScene extends Phaser.Scene {
     private ready = false;
     private cloud = '';
     private saving = Promise.resolve();
+    private pendingReady = false;
     create() {
+        const arrows = this.gallery ? '' : directions.map((d,i)=>button(d,['◀','▲','▼','▶'][i]??'')).join('');
         document.body.innerHTML = `<div id="rush"><div id="meters"></div><div id="shaft"></div><div id="news"></div>
- <div id="pad">${directions.map((d, i) => button(d, ['◀', '▲', '▼', '▶'][i] ?? '')).join('')}${button('tools', 'Kits')}${button('shop', 'Shop')}${button('map', 'Map')}${button('pause', 'Ⅱ')}</div>
+ <div id="pad">${arrows}${button('tools', 'Kits')}${button('shop', 'Shop')}${button('map', 'Map')}${button('pause', 'Ⅱ')}</div>
  <div id="shade"><div id="card">Unpacking expedition…</div></div></div>`;
-        for (const [i, name] of ['Left', 'Up', 'Down', 'Right', 'Equipment', 'Shop', 'Map', 'Pause'].entries()) {
+        for (const [i, name] of ['Left', 'Up', 'Down', 'Right', 'Equipment', 'Shop', 'Map', 'Pause'].slice(this.gallery?4:0).entries()) {
             el('pad').children[i]?.setAttribute('aria-label', name);
         }
-        this.view = new ExpeditionView(el('shaft'));
+        if (this.gallery) {
+            el('rush').classList.add('gallery');
+            el('shaft').insertAdjacentHTML('beforeend','<div id="stick" hidden aria-hidden="true"><i></i></div>');
+            this.bindSteering();
+        }
+        this.view = new ExpeditionView(el('shaft'),this.gallery);
         const clear = () => {
+            this.resetTouch();
             this.pad.clear();
             this.tap = '';
         };
+        const keyId = (e:KeyboardEvent) => e.code || e.key.toLowerCase();
         window.addEventListener('keydown', e => {
-            const cmd = keys[e.key.toLowerCase()];
+            if (this.suspended) return;
+            const cmd = keys[/^Key[AWSD]$/.test(e.code) ? e.code.slice(3).toLowerCase() : e.key.toLowerCase()];
             if (!cmd || e.repeat)
                 return;
             if (directions.includes(cmd) && !this.panel) {
-                this.pad.set(e.key, cmd);
+                this.pad.set(keyId(e), cmd);
                 this.tap = cmd;
                 e.preventDefault();
             }
             else if (!directions.includes(cmd))
                 this.command(cmd);
         });
-        window.addEventListener('keyup', e => this.pad.delete(e.key));
+        window.addEventListener('keyup', e => this.pad.delete(keyId(e)),true);
         window.addEventListener('pointerdown', e => {
+            if (this.suspended) return;
             if (!this.audio && this.audible && this.host.audioEnabled)
                 this.audio = new AudioContext();
             if (this.host.audioEnabled && this.audio?.state === 'suspended')
@@ -80,6 +94,7 @@ export class ExpeditionScene extends Phaser.Scene {
         for (const event of ['pointerup', 'pointercancel', 'lostpointercapture'])
             window.addEventListener(event, e => this.pad.delete(String((e as PointerEvent).pointerId)));
         document.addEventListener('click', e => {
+            if (this.suspended) return;
             const cmd = (e.target as Element).closest('button')?.dataset.cmd;
             if (cmd && !directions.includes(cmd))
                 this.command(cmd);
@@ -97,18 +112,85 @@ export class ExpeditionScene extends Phaser.Scene {
             this.save();
         };
         el('shaft').querySelector('canvas')?.addEventListener('webglcontextlost', pause);
-        window.addEventListener('blur', pause);
-        window.addEventListener('pagehide', () => this.save());
+        if (!this.host.active) {
+            window.addEventListener('blur', pause);
+            window.addEventListener('pagehide', () => this.save());
+        }
         this.host.onPause(() => {
             this.suspended = true;
-            pause();
+            this.resetTouch();
+            // Stop holds, but keep a tap already accepted before the next fixed step.
+            this.pad.clear();
+            el('rush').inert = true;
+            void this.audio?.suspend();
+            this.game.loop.sleep();
         });
-        this.host.onResume(() => { this.suspended = false; });
+        this.host.onResume(() => {
+            this.suspended = false;
+            el('rush').inert = false;
+            this.game.loop.wake();
+            if (this.host.audioEnabled) void this.audio?.resume();
+            if (this.pendingReady) this.openBook();
+        });
         this.host.onAudioEnabledChange(v => {
             if (!v && this.audio)
                 void this.audio.suspend();
+            else if (v && !this.suspended) void this.audio?.resume();
         });
         void this.loadBook();
+    }
+    private resetTouch() {
+        if (!this.touch) return;
+        this.touch = undefined;
+        this.pad.delete('stick');
+        el('stick').hidden = true;
+    }
+    private bindSteering() {
+        const shaft=el('shaft'),stick=el('stick');
+        const direction=(dx:number,dy:number)=>Math.abs(dx)>Math.abs(dy)
+            ? dx<0?'left':'right' : dy<0?'up':'down';
+        shaft.addEventListener('contextmenu',e=>e.preventDefault());
+        shaft.addEventListener('pointerdown',e=>{
+            if (this.suspended||this.panel||this.touch||e.button!==0||!e.isPrimary) return;
+            this.touch={id:e.pointerId,x:e.clientX,y:e.clientY,dragged:false};
+            shaft.setPointerCapture(e.pointerId);
+        });
+        shaft.addEventListener('pointermove',e=>{
+            const t=this.touch;
+            if (!t||e.pointerId!==t.id) return;
+            const dx=e.clientX-t.x,dy=e.clientY-t.y,len=Math.hypot(dx,dy);
+            if (len<(t.dragged?9:15)) {
+                if (t.dragged) {
+                    this.pad.delete('stick');
+                    this.tap='';
+                    stick.hidden=true;
+                }
+                return;
+            }
+            t.dragged=true;
+            const d=direction(dx,dy);
+            if(this.pad.get('stick')!==d){
+                this.tap=d;
+                this.pad.set('stick',d);
+            }
+            stick.hidden=false;
+            stick.style.left=t.x+'px';
+            stick.style.top=t.y+'px';
+            stick.style.transform='translate(-50%,-50%) rotate('+Math.atan2(dy,dx)+'rad)';
+        });
+        shaft.addEventListener('pointerup',e=>{
+            const t=this.touch,s=this.book.s,m=this.mine;
+            if(!t||t.id!==e.pointerId)return;
+            this.resetTouch();
+            if(t.dragged||!s||this.panel||this.suspended)return;
+            const p=this.view?.cell(m,e.clientX,e.clientY)??-1;
+            if(p>=0&&p!==s.at)this.tap=direction(p%m.w-s.at%m.w,Math.floor(p/m.w)-Math.floor(s.at/m.w));
+        });
+        const cancel=(e:PointerEvent)=>{
+            if(e.pointerId===this.touch?.id){this.resetTouch();this.tap=''}
+        };
+        shaft.addEventListener('lostpointercapture',cancel);
+        shaft.addEventListener('pointercancel',cancel);
     }
     private async loadBook() {
         this.host.firstFrameReady();
@@ -132,11 +214,16 @@ export class ExpeditionScene extends Phaser.Scene {
         catch {
             this.ready = false;
         }
-        this.host.gameReady();
+        if (this.suspended) this.pendingReady = true;
+        else this.openBook();
+    }
+    private openBook() {
+        this.pendingReady = false;
         const s = this.book.s;
         if (s)
             this.mine = mines.find(m => m.id === s.id) ?? this.mine;
         this.show(s ? s.ended ? 'result' : s.supply ? 'shop' : 'pause' : 'levels');
+        this.host.gameReady();
     }
     private save() {
         if (!this.ready)
@@ -278,6 +365,7 @@ export class ExpeditionScene extends Phaser.Scene {
     }
     private show(mode: string) {
         this.panel = mode;
+        this.resetTouch();
         this.pad.clear();
         this.tap = '';
         this.last = '';
@@ -293,7 +381,7 @@ export class ExpeditionScene extends Phaser.Scene {
         if (!this.ready)
             html += '<p>Save unavailable. Progress is session only.</p>';
         if (mode === 'levels') {
-            html += '<h1>Expedition</h1><p>' + j.stars.reduce((a, b) => a + b, 0) + ' stars　·　' + j.totems.length + '/6 totems</p>';
+            html += '<h1>Expedition' + (this.gallery ? ' 3D' : '') + '</h1><p>' + j.stars.reduce((a, b) => a + b, 0) + ' stars　·　' + j.totems.length + '/6 totems</p>';
             for (const zone of new Set(mines.filter(v => v.menu).map(v => v.zone))) {
                 html += '<h3>' + zone + '</h3><div class="choices">';
                 for (const l of mines.filter(v => v.menu && v.zone === zone)) {
@@ -320,10 +408,13 @@ export class ExpeditionScene extends Phaser.Scene {
                 if (mode === 'result')
                     html += '<p>' + (stars(m, s) ? 'Mine cleared' : 'Below the first milestone') + '</p>' + button('restart', 'Play again') + button('levels', 'Mine map');
                 else {
-                    html += '<p>Hold arrows or WASD to walk and excavate. Mine veins from beside them, then take your pack to BANK on the surface. Kits break red stone. Brace shaking tunnels. Finish from Pause after earning a star.</p><p>Green gas slows you down. Ice carries you across tunnels. Watch the warning bars and leave the blast zone. A thief takes one chunk. A red burrower costs 10 stamina.</p>';
+                    const steering = this.gallery
+                        ? 'Tap beside your mole for one action. Drag and hold to keep moving or digging. Release to stop. You can also use WASD or arrows.'
+                        : 'Hold arrows or WASD to walk and excavate.';
+                    html += '<p>'+steering+' Mine veins from beside them, then take your pack to BANK on the surface. Kits break red stone. Brace shaking tunnels. Finish from Pause after earning a star.</p><p>Green gas slows you down. Ice carries you across tunnels. Watch the warning bars and leave the blast zone. A thief takes one chunk. A red burrower costs 10 stamina.</p>';
                     html += button('resume', mode === 'brief' ? 'Enter mine' : 'Resume');
                     if (mode === 'pause')
-                        html += button('finish', stars(m, s) ? 'Finish mine' : 'End attempt') + button('restart', 'Retry') + button('sound', this.audible ? 'Mute' : 'Sound on') + button('classic', 'Classic burrows');
+                        html += button('finish', stars(m, s) ? 'Finish mine' : 'End attempt') + button('restart', 'Retry') + (this.host.active ? '' : button('sound', this.audible ? 'Mute' : 'Sound on')) + button('classic', 'Classic burrows');
                 }
             }
             else {
@@ -360,7 +451,8 @@ export class ExpeditionScene extends Phaser.Scene {
             while (this.acc >= 1000 / 60 && !this.panel) {
                 this.acc -= 1000 / 60;
                 const d = this.tap || [...this.pad.values()].at(-1) || '';
-                if (!s.left)
+                // tick can finish an action and accept the next input on the same step.
+                if (s.left <= 1)
                     this.tap = '';
                 const energy = s.energy, old = s.money, bag = s.bag, action = s.action, fuses = s.fuses.length;
                 tick(m, s, j, [-1, -m.w, m.w, 1][directions.indexOf(d)] ?? 0);

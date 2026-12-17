@@ -2,9 +2,19 @@
 
 Choose **Expedition** on the mode menu, open **Pause → Gold Rush · Expedition** in Classic or append `?expedition` to the game URL. The scene loads on demand. Neither mode imports the Java archive or original game art at runtime.
 
+## Expedition 3D
+
+Select **Expedition 3D** or use `?expedition=3d`. Both versions run the same Phaser scene, simulation, economy, level data, timer and save codec. To switch views between sessions, pause, choose **Mode menu**, then choose the other Expedition entry. Restarting or finishing a run affects both versions.
+
+Tap next to the mole for a single action. Drag anywhere on the mine to reveal the floating thumbstick. Hold away from the starting point to keep walking or digging, change direction by steering, and release or return to center to stop after the current action. Ice still carries the mole until the slide ends. These gestures also work with a mouse.
+
+The [gallery](../src/presentation/three/LanternGallery.ts) draws visible cells as batches of instanced meshes and uses the [same mole model](../src/presentation/three/LanternMole.ts) as Lantern Hollow. Its fixed orthographic view preserves the grid and fog. The landscape, mine, gas and overview are rendered with geometry. The 3D game does not load the Classic PNG sheets. Text, warning highlights and controls remain screen overlays. Map targeting stays in the original coordinate system. The 3D demo's orbit and zoom controls are only in the demo.
+
+For Playables, the host controls pause, resume, mute and cloud storage. The standalone preview uses local storage. [Browser coverage](../tests/e2e/expedition-3d.spec.ts) compares both saves at the same tick during excavation, checks restoration across views and simulates host controls. The [geometry test](../tests/levels/lantern-gallery.test.ts) checks mesh transforms and verifies the renderer leaves all 42 mine states untouched. It does not measure phone GPU performance. Live YouTube testing and certification remain outstanding.
+
 ## How to play
 
-* Pick a mine. Move with arrows, WASD, or the four touch buttons. Tap for an action or hold to repeat. Dig sideways or down. Once a cell is open, move again to enter it. Vertical connections gain ladder rungs. Resources can also be worked from below.
+* Pick a mine. Use arrows or WASD in either mode, the four touch buttons in 2D, or direct touch in 3D. Tap for an action or hold to repeat. Dig sideways or down. Once a cell is open, move again to enter it. Vertical connections gain ladder rungs. Resources can also be worked from below.
 * Carry gold back to the surface bank. Gems and rescue awards go directly to the wallet. The pack holds 15 chunks initially. Returning early can protect a haul, but the journey costs stamina. Spending money can lower your current star rating.
 * Press **B** at the bank for supplies or rest. Underground caches pause play until closed. Take what you want before leaving. Press **I** to choose a kit. Horizontal charges choose their direction from nearby walls. Red rock requires explosives. Dark bedrock blocks them. Use a support in an unstable tunnel or leave before the roof falls.
 * **M** toggles the overview. Tap the map to close it or aim a depth map. Glitter marks a lead. More exclamation marks after the mine name suggest more nearby ore. Green gas slows movement. Ice forces a slide. A wandering thief can take carried gold. The red burrower drains stamina. Step toward an actor to strike it. Reach an SOS cell to rescue its miner.
@@ -52,7 +62,7 @@ npm run typecheck
 npm run lint
 npm test
 npm run build
-npm run test:browser -- expedition.spec.ts youtube-playables.spec.ts
+npm run test:browser -- expedition.spec.ts expedition-3d.spec.ts mode-menu.spec.ts youtube-playables.spec.ts
 ```
 
 The [route test](../tests/levels/expedition.test.ts) checks all records and plays the 31 menu entries, including the two separate challenges. The planner can see through fog. It issues directional inputs, buys kits, closes supply menus, uses tools and waits for actions. It checks milestones, rescues, depth, return, totems, unlocks and save decoding. It does not prove three-star solutions, human difficulty or equivalence to a running MIDlet. [Unit tests](../tests/unit/expedition.test.ts) isolate interactions and deterministic restoration. [Browser tests](../tests/e2e/expedition.spec.ts) exercise a mining and banking trip, replay, mode switching, touch controls, reload, trading restrictions and host storage. Chrome touch emulation is the mobile check. Physical-device performance and the live Playables host remain unverified.

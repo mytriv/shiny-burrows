@@ -1,5 +1,6 @@
 import { CanvasTexture, LinearFilter, Mesh, MeshBasicMaterial, OrthographicCamera, PlaneGeometry, Scene, SRGBColorSpace, WebGLRenderer } from 'three';
 import { images, items, poses } from './Art';
+import type { LanternGallery } from './LanternGallery';
 import { tile, depot, barrier, passage, type Mine, type Run } from '../../core/expedition';
 
 export class ExpeditionView {
@@ -13,12 +14,13 @@ export class ExpeditionView {
     private ox = 0;
     private oy = 0;
     private size = 64;
-    constructor(private host: HTMLElement) {
+    constructor(private host: HTMLElement, private gallery?: LanternGallery) {
         this.map.colorSpace = SRGBColorSpace;
         this.map.generateMipmaps = false;
         this.map.minFilter = LinearFilter;
         this.camera.position.z = 2;
-        this.scene.add(new Mesh(new PlaneGeometry(2, 2), new MeshBasicMaterial({ map: this.map })));
+        this.scene.add(new Mesh(new PlaneGeometry(2, 2), new MeshBasicMaterial({ map: this.map, transparent: !!gallery, depthTest: false })));
+        this.gpu.domElement.dataset.view = gallery ? '3d' : '2d';
         host.append(this.gpu.domElement);
     }
     cell(m: Mine, x: number, y: number) {
@@ -50,8 +52,22 @@ export class ExpeditionView {
         const bound = (v: number, span: number, world: number) => span >= world ? (world - span) / 2 : Math.min(world - span, Math.max(0, v + .5 - span / 2));
         const ox = this.ox = bound(px, W / z, m.w), oy = this.oy = bound(py, H / z, m.h);
         c.setTransform(1, 0, 0, 1, 0, 0);
-        c.fillStyle = '#1b1019';
-        c.fillRect(0, 0, W, H);
+        const gallery = this.gallery;
+        if (gallery) {
+            c.clearRect(0, 0, W, H);
+            const letterbox = ox < 0 || oy < 0;
+            if (letterbox) {
+                this.gpu.setClearColor(0x201425);
+                this.gpu.clear();
+                this.gpu.setScissor(Math.round(-ox*z), Math.round(H-(m.h-oy)*z), Math.round(m.w*z), Math.round(m.h*z));
+                this.gpu.setScissorTest(true);
+            }
+            gallery.render(this.gpu,m,s,ox,oy,W/z,H/z,px,py,overview);
+            if (letterbox) this.gpu.setScissorTest(false);
+        } else {
+            c.fillStyle = '#1b1019';
+            c.fillRect(0, 0, W, H);
+        }
         c.setTransform(z / 64, 0, 0, z / 64, -ox * z, -oy * z);
         const stamp = (key: keyof typeof items, x: number, y: number, d = 46) => c.drawImage(images.items, items[key][0], items[key][1], items[key][2], items[key][3], x - d / 2, y - d / 2, d, d);
         const rect = (color: string, x: number, y: number, a: number, b: number) => {
@@ -74,7 +90,17 @@ export class ExpeditionView {
             c.fillText(text, x, y);
         };
         const pulse = Math.sin(s.tick * .13);
-        c.drawImage(images.surface, 0, 0, m.w * 64, 256);
+        const glow = (x:number,y:number,r:number,light:string) => {
+            const gradient=c.createRadialGradient(x,y,0,x,y,r);
+            gradient.addColorStop(0,light);
+            gradient.addColorStop(1,'transparent');
+            c.save();
+            c.globalCompositeOperation='lighter';
+            c.fillStyle=gradient;
+            c.fillRect(x-r,y-r,2*r,2*r);
+            c.restore();
+        };
+        if (!gallery) c.drawImage(images.surface, 0, 0, m.w * 64, 256);
         for (let y = Math.max(0, Math.floor(oy)); y < Math.min(m.h, oy + H / z); y++)
             for (let x = Math.max(0, Math.floor(ox)); x < Math.min(m.w, ox + W / z); x++) {
                 const p = y * m.w + x, t = tile(s, p), X = x * 64, Y = y * 64;
@@ -82,7 +108,29 @@ export class ExpeditionView {
                     continue;
                 c.save();
                 c.translate(X, Y);
-                if (y === 3) {
+                if (gallery) {
+                    if (y > 3 && s.fog[p] !== 2) {
+                        if (s.glint[p]) label('✦',32,40,s.glint[p]===1?'#ffd776':'#89e9ef',17+4*pulse);
+                        c.restore();
+                        continue;
+                    }
+                    if (depot(t) && !depot(tile(s,p-1))) label('BANK',44,-18,'#ffde72',18);
+                    if (s.ore[p]) {
+                        glow(32,32,41,'#ffb90044');
+                        const flare=Math.sin(s.tick*.064+p);
+                        if(flare>.6)label('✦',20,29,'#fff8b6',18*flare);
+                        label(String(s.ore[p]),46,55,'#ffdc62',18);
+                    }
+                    if (t===39 || t===40) glow(32,34,41,t===39?'#00ecff99':'#d965ff99');
+                    if (t===51) glow(32,32,58+5*pulse,'#ff520077');
+                    if (s.brace[p]) glow(32,15,37,'#ffaf4288');
+                    if (passage(t) && y>3 && p%7===1 && !s.rung[p]) glow(22,16,34,'#ff933eaa');
+                    if (barrier(t)) label('✸',32,41,'#ff9473',23);
+                    if (t===54) label('❄',32,41,'#e1fdff',28);
+                    if (t>=48 && t<=50) label(t===49?'★':t===48?'?':'+',32,42);
+                    if (s.lost.includes(p)) label('SOS',32,17,'#ffacac',16);
+                }
+                else if (y === 3) {
                     if (depot(t)) {
                         rect('#63352c', 0, -8, 65, 72);
                         for (let i = 0; i < 5; i++)
@@ -153,23 +201,23 @@ export class ExpeditionView {
                         label(t === 49 ? '★' : t === 48 ? '?' : '+', 33, 40);
                     }
                 }
-                if (s.rung[p])
+                if (!gallery && s.rung[p])
                     stamp('ladder', 32, 32, 64);
-                if (s.brace[p]) {
+                if (!gallery && s.brace[p]) {
                     rect('#cd8451', 4, 0, 6, 64);
                     rect('#cd8451', 54, 0, 6, 64);
                     rect('#efb36c', 0, 0, 64, 9);
                     circle('#ffe262', 32, 13, 5);
                 }
-                if (s.gas[p])
+                if (!gallery && s.gas[p])
                     for (let a = 0; a < 3; a++)
                         circle('#97ed7590', 15 + 17 * a, 31 + pulse * 7, 16);
-                if (s.lost.includes(p)) {
+                if (!gallery && s.lost.includes(p)) {
                     c.drawImage(images.mole, ...poses.idle, 11, 18, 42, 42);
                     label('SOS', 32, 19, '#ffacac', 17);
                 }
                 const actor = s.actors.find(a => a.at === p);
-                if (actor) {
+                if (!gallery && actor) {
                     const burrowing = actor.kind === 1;
                     c.save();
                     c.translate(0, pulse * 3);
@@ -196,6 +244,16 @@ export class ExpeditionView {
                         rect('#2e1726', 10 + k * 15, 18 + k * 6, 5, 24);
                 c.restore();
             }
+        if (gallery && py>3) {
+            // Motes stay within revealed air so they cannot signal hidden ore.
+            for(let i=0;i<18;i++){
+                const u=px+.5+1.9*Math.sin(i*7.2+s.tick*.003);
+                const v=py+.5+1.6*Math.cos(i*13.9+s.tick*.009);
+                const p=Math.floor(u)+Math.floor(v)*m.w;
+                if(u>=0&&u<m.w&&v>=4&&s.fog[p]===2&&passage(tile(s,p)))
+                    circle('#ffe686a8',u*64,v*64,1+.65*Math.sin(i+s.tick*.05));
+            }
+        }
         if (s.fuses.length || s.warnings.length) {
             for (const w of [...s.fuses, ...s.warnings]) {
                 const x = w.at % m.w * 64, y = Math.floor(w.at / m.w) * 64;
@@ -207,11 +265,14 @@ export class ExpeditionView {
         c.save();
         c.translate(px * 64 + 32, py * 64 + 32);
         c.scale(s.face, 1);
-        c.drawImage(images.mole, poses[pose][0], poses[pose][1], poses[pose][2], poses[pose][3], -31, -31, 62, 62);
+        if (gallery) glow(52,-12,28,'#ffbf5390');
+        if (!gallery) c.drawImage(images.mole, poses[pose][0], poses[pose][1], poses[pose][2], poses[pose][3], -31, -31, 62, 62);
         c.restore();
-        if (overview)
+        if (overview && !gallery)
             circle('#ffea44', px * 64 + 32, py * 64 + 32, 29);
         this.map.needsUpdate = true;
+        this.gpu.autoClear = !gallery;
         this.gpu.render(this.scene, this.camera);
+        this.gpu.autoClear = true;
     }
 }

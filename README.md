@@ -1,10 +1,10 @@
 # Shiny Burrows — Milestone C
 
-Choose **Classic**, **Expedition** or **3D Demo** on the start screen. Use **Mode menu** to return. See [Expedition controls and verification](docs/EXPEDITION.md).
+Choose **Classic**, **Expedition**, **Expedition 3D** or **3D Demo** on the start screen. Use **Mode menu** to return. The two Expedition options share a campaign and active save. See [Expedition controls and verification](docs/EXPEDITION.md).
 
 [Play Shiny Burrows](https://mytriv.github.io/shiny-burrows/) · [GitHub repository](https://github.com/mytriv/shiny-burrows)
 
-Direct links use `?classic`, `?expedition` and `lantern-hollow.html`. The 3D demo is an interactive visual preview.
+Direct links use `?classic`, `?expedition`, `?expedition=3d` and `lantern-hollow.html`. Expedition 3D uses a fixed gameplay camera. The separate 3D demo allows free inspection of Lantern Hollow.
 
 GitHub Pages builds and publishes `main` automatically after unit tests, typecheck, lint and production build. Deployment details: [GITHUB-PAGES](docs/GITHUB-PAGES.md).
 

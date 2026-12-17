@@ -1,7 +1,7 @@
 body:has(#lobby) { margin:0; background:#371c23 }
 #lobby {
   position:fixed; inset:0; display:flex; flex-direction:column; align-items:center;
-  justify-content:safe center; overflow:auto; gap:clamp(24px,6vh,60px);
+  justify-content:safe center; overflow:auto; gap:clamp(20px,4vh,48px);
   padding:clamp(22px,6vh,64px) 12px; color:#fff6d8;
   font:900 20px/1.1 "Trebuchet MS",system-ui,sans-serif;
   background:linear-gradient(#34182a33,#31132280),url('/art/surface.png') center bottom/cover no-repeat;
@@ -22,6 +22,7 @@ body:has(#lobby) { margin:0; background:#371c23 }
   font-size:clamp(20px,6vw,29px); text-shadow:0 2px #321419; transition:transform .15s;
 }
 #lobby a:first-child {background:linear-gradient(#8db73f,#42762c)}
+#lobby a:nth-child(3) {background:linear-gradient(#238b94,#15505c)}
 #lobby a:last-child {background:linear-gradient(#585280,#373153)}
 #lobby a:hover,#lobby a:focus-visible {transform:translateY(-3px);outline:3px solid #ffe18d}
 #lobby a:active {transform:translateY(3px)}
@@ -29,7 +30,9 @@ body:has(#lobby) { margin:0; background:#371c23 }
 #lobby a:after {content:"";margin-left:auto;border:9px solid transparent;border-left:13px solid #ffe196;border-right:0}
 #lobby i {flex:none;width:clamp(54px,min(20vw,10vh),86px);aspect-ratio:1;background:url('/art/mole.png') 6% 4%/355% no-repeat;filter:drop-shadow(0 3px 2px #32121780)}
 #lobby a:nth-child(2) i {background:url('/art/items.png') .6% 43%/311% no-repeat}
-#lobby a:last-child i {background:url('../docs/lantern-hollow.png') 44% 51%/290% no-repeat;border-radius:50%;box-shadow:0 0 0 2px #f4bb66}
+#lobby a:nth-child(3) i,#lobby a:last-child i {background:url('../docs/lantern-hollow.png') 44% 51%/290% no-repeat;border-radius:50%;box-shadow:0 0 0 2px #f4bb66}
+#lobby a:last-child i {background-position:66% 56%}
+@media(max-height:700px){#lobby {padding-block:14px}#lobby nav{gap:11px}#lobby i{width:54px}#lobby h1{font-size:min(12vw,10vh)}}
 @media(min-width:660px) and (max-height:520px) {
   #lobby {flex-direction:row;gap:5vw}
   #lobby h1 {font-size:7vw}

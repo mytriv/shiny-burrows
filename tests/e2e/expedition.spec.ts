@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { stubPlayablesSdk } from './playables-sdk-route';
-test('Digging: excavate the right seam, bank six chunks and replay', async ({ page }) => {
+for (const mode of ['expedition', 'expedition=3d']) test(mode + ' digs the right seam, banks six chunks and replays', async ({ page }) => {
     test.setTimeout(90000);
-    await page.goto('/?expedition');
+    await page.goto('/?' + mode);
     const press = async (id: string) => page.locator('[data-cmd="' + id + '"]').tap();
     await press('level0');
     await press('resume');
