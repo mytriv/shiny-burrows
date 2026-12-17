@@ -16,7 +16,7 @@ export class ExpeditionView {
     private ox = 0;
     private oy = 0;
     private size = 64;
-    constructor(private host: HTMLElement, private gallery?: LanternGallery) {
+    constructor(private host: HTMLElement, private gallery?: LanternGallery, private everyTick = false) {
         this.gpu = new WebGLRenderer({ antialias: !!gallery, powerPreference: 'low-power' });
         this.map.colorSpace = SRGBColorSpace;
         this.map.generateMipmaps = false;
@@ -39,7 +39,7 @@ export class ExpeditionView {
         if (!w || !h)
             return;
         const scale = Math.min(devicePixelRatio, this.gallery ? 2 : 1.6, Math.sqrt((this.gallery ? 1600000 : 1000000) / (w * h))), W = Math.floor(w * scale), H = Math.floor(h * scale);
-        const key = [W, H, s.id, s.tick >> 1, overview, s.supply, s.brace[s.at], s.kits.join()].join('/');
+        const key = [W, H, s.id, this.everyTick ? s.tick : s.tick >> 1, overview, s.supply, s.brace[s.at], s.kits.join()].join('/');
         if (this.key === key)
             return;
         this.key = key;

@@ -150,3 +150,20 @@ test('FPS counts rendered frames and can be toggled from both menus', async ({pa
     await expect(page.locator('#fps')).toBeVisible();
     await expect(page.locator('#fps')).toHaveText(/^[1-9]\d* FPS$/);
 });
+test('60 FPS test reports active gameplay only and keeps normal settings', async ({page}) => {
+    await page.goto('/?expedition=3d&fps=60');
+    const tap = (cmd:string) => page.locator('[data-cmd="'+cmd+'"]').tap();
+    await expect(page.locator('#frame-report')).toContainText('60 FPS test');
+    await tap('level0');
+    await tap('resume');
+    await expect(page.locator('#fps')).toHaveText(/^[1-9]\d* FPS$/);
+    await tap('pause');
+    const report = page.locator('#frame-report');
+    await expect(report).toContainText('FPS average');
+    const text = await report.innerText();
+    await tap('fps');
+    expect(await report.innerText()).toBe(text);
+    await page.goto('/?expedition=3d');
+    await expect(page.locator('[data-cmd=fps]')).toHaveText('FPS: On');
+    await expect(report).toHaveCount(0);
+});
