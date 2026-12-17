@@ -34,6 +34,9 @@ export class ExpeditionScene extends Phaser.Scene {
     private tap = '';
     private touch: { id:number; x:number; y:number; dragged:boolean } | undefined;
     private acc = 0;
+    private fpsEnabled = true;
+    private sampleStart = 0;
+    private sampleFrames = 0;
     private audible = true;
     private audio?: AudioContext;
     private host = new YouTubePlayables();
@@ -44,8 +47,11 @@ export class ExpeditionScene extends Phaser.Scene {
     private saving = Promise.resolve();
     private pendingReady = false;
     create() {
+        try {
+            if (!this.host.active) this.fpsEnabled = localStorage.getItem('expedition-fps') !== 'off';
+        } catch { /* Storage is optional. */ }
         const arrows = this.gallery ? '' : directions.map((d,i)=>button(d,['◀','▲','▼','▶'][i]??'')).join('');
-        document.body.innerHTML = `<div id="rush"><div id="meters"></div><div id="shaft"></div><div id="news"></div>
+        document.body.innerHTML = `<div id="rush"><div id="meters"></div><div id="shaft"><span id="fps" hidden></span></div><div id="news"></div>
  <div id="pad">${arrows}${button('tools', 'Kits')}${button('shop', 'Shop')}${button('map', 'Map')}${button('pause', 'Ⅱ')}</div>
  <div id="shade"><div id="card">Unpacking expedition…</div></div></div>`;
         for (const [i, name] of ['Left', 'Up', 'Down', 'Right', 'Equipment', 'Shop', 'Map', 'Pause'].slice(this.gallery?4:0).entries()) {
@@ -272,6 +278,14 @@ export class ExpeditionScene extends Phaser.Scene {
         if (this.panel === 'boot' || this.suspended)
             return;
         const { s, j } = this.book, m = this.mine;
+        if (cmd === 'fps') {
+            this.fpsEnabled = !this.fpsEnabled;
+            try {
+                if (!this.host.active) localStorage.setItem('expedition-fps', this.fpsEnabled ? 'on' : 'off');
+            } catch { /* Keep the setting for this session. */ }
+            this.show(this.panel);
+            return;
+        }
         if (cmd === 'classic' || cmd === 'menu') {
             this.save();
             void this.saving.then(() => location.assign(cmd === 'classic' ? '?classic' : './'));
@@ -372,6 +386,10 @@ export class ExpeditionScene extends Phaser.Scene {
         const { s, j } = this.book, m = this.mine;
         const shade = el('shade');
         shade.hidden = !mode || mode === 'aim' || mode === 'overview';
+        el('fps').hidden = !shade.hidden || !this.fpsEnabled;
+        el('fps').textContent = '– FPS';
+        this.sampleStart = performance.now();
+        this.sampleFrames = this.view?.frames ?? 0;
         if (shade.hidden)
             return;
         if (s)
@@ -380,6 +398,8 @@ export class ExpeditionScene extends Phaser.Scene {
         let html = '<small>SHINY BURROWS　/　GOLD RUSH</small>';
         if (!this.ready)
             html += '<p>Save unavailable. Progress is session only.</p>';
+        if (mode === 'levels' || mode === 'pause')
+            html += button('fps', this.fpsEnabled ? 'FPS: On' : 'FPS: Off');
         if (mode === 'levels') {
             html += '<h1>Expedition' + (this.gallery ? ' 3D' : '') + '</h1><p>' + j.stars.reduce((a, b) => a + b, 0) + ' stars　·　' + j.totems.length + '/6 totems</p>';
             for (const zone of new Set(mines.filter(v => v.menu).map(v => v.zone))) {
@@ -474,6 +494,15 @@ export class ExpeditionScene extends Phaser.Scene {
         }
         if (!this.panel || this.panel === 'aim' || this.panel === 'overview')
             this.view?.draw(m, s, !!this.panel);
+        // Count completed draws, excluding cached frames and simulation catch-up ticks.
+        if (this.fpsEnabled && this.view && !el('fps').hidden) {
+            const now = performance.now(), elapsed = now - this.sampleStart;
+            if (elapsed >= 500) {
+                el('fps').textContent = Math.round((this.view.frames - this.sampleFrames) * 1000 / elapsed) + ' FPS';
+                this.sampleStart = now;
+                this.sampleFrames = this.view.frames;
+            }
+        }
         const state = [s.at, s.energy, s.bag, s.money, s.turn, s.notice, this.panel, s.tick < s.notice, this.ready].join(',');
         if (this.last === state)
             return;

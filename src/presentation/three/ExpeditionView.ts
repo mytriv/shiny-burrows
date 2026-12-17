@@ -1,20 +1,23 @@
 import { CanvasTexture, LinearFilter, Mesh, MeshBasicMaterial, OrthographicCamera, PlaneGeometry, Scene, SRGBColorSpace, WebGLRenderer } from 'three';
+import { drawFractures } from './Fractures';
 import { images, items, poses } from './Art';
 import type { LanternGallery } from './LanternGallery';
 import { tile, depot, barrier, passage, type Mine, type Run } from '../../core/expedition';
 
 export class ExpeditionView {
-    private gpu = new WebGLRenderer({ antialias: false, powerPreference: 'low-power' });
+    private gpu: WebGLRenderer;
     private scene = new Scene();
     private camera = new OrthographicCamera(-1, 1, 1, -1, .1, 10);
     private sheet = document.createElement('canvas');
     private map = new CanvasTexture(this.sheet);
     private ctx = this.sheet.getContext('2d');
+    frames = 0;
     private key = '';
     private ox = 0;
     private oy = 0;
     private size = 64;
     constructor(private host: HTMLElement, private gallery?: LanternGallery) {
+        this.gpu = new WebGLRenderer({ antialias: !!gallery, powerPreference: 'low-power' });
         this.map.colorSpace = SRGBColorSpace;
         this.map.generateMipmaps = false;
         this.map.minFilter = LinearFilter;
@@ -35,7 +38,7 @@ export class ExpeditionView {
         const w = this.host.clientWidth, h = this.host.clientHeight;
         if (!w || !h)
             return;
-        const scale = Math.min(devicePixelRatio, 1.6, Math.sqrt(1000000 / (w * h))), W = Math.floor(w * scale), H = Math.floor(h * scale);
+        const scale = Math.min(devicePixelRatio, this.gallery ? 2 : 1.6, Math.sqrt((this.gallery ? 1600000 : 1000000) / (w * h))), W = Math.floor(w * scale), H = Math.floor(h * scale);
         const key = [W, H, s.id, s.tick >> 1, overview, s.supply, s.brace[s.at], s.kits.join()].join('/');
         if (this.key === key)
             return;
@@ -239,9 +242,7 @@ export class ExpeditionView {
                     rect('#ff70277a', 0, 0, 64, 64);
                 if (s.fuses.some(a => a.area.includes(p) && a.due - s.tick < 10))
                     circle('#ffda79af', 32, 32, 28 + pulse * 5);
-                if (s.target === p && s.damage)
-                    for (let k = 0; k < s.damage; k++)
-                        rect('#2e1726', 10 + k * 15, 18 + k * 6, 5, 24);
+                if (s.target === p && s.action === 'dig') drawFractures(c, s);
                 c.restore();
             }
         if (gallery && py>3) {
@@ -273,6 +274,7 @@ export class ExpeditionView {
         this.map.needsUpdate = true;
         this.gpu.autoClear = !gallery;
         this.gpu.render(this.scene, this.camera);
+        this.frames++;
         this.gpu.autoClear = true;
     }
 }

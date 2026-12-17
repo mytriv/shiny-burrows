@@ -137,3 +137,16 @@ test('3D host readiness, pause, resize, map and cloud save', async ({ page }) =>
     expect(JSON.parse(saved.expedition).s.at).toBe(51);
     expect(await page.evaluate(() => localStorage.length)).toBe(0);
 });
+test('FPS counts rendered frames and can be toggled from both menus', async ({page}) => {
+    await page.goto('/?expedition=3d');
+    const tap = (cmd:string) => page.locator('[data-cmd="'+cmd+'"]').tap();
+    await tap('fps');
+    await tap('level0');
+    await tap('resume');
+    await expect(page.locator('#fps')).toBeHidden();
+    await tap('pause');
+    await tap('fps');
+    await tap('resume');
+    await expect(page.locator('#fps')).toBeVisible();
+    await expect(page.locator('#fps')).toHaveText(/^[1-9]\d* FPS$/);
+});
