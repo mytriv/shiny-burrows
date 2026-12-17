@@ -35,11 +35,6 @@ export class ExpeditionScene extends Phaser.Scene {
     private touch: { id:number; x:number; y:number; dragged:boolean } | undefined;
     private acc = 0;
     private fpsEnabled = true;
-    private test60 = false;
-    private previousDraw = 0;
-    private measuredMs = 0;
-    private intervals = 0;
-    private slowIntervals = 0;
     private sampleStart = 0;
     private sampleFrames = 0;
     private audible = true;
@@ -55,8 +50,6 @@ export class ExpeditionScene extends Phaser.Scene {
         try {
             if (!this.host.active) this.fpsEnabled = localStorage.getItem('expedition-fps') !== 'off';
         } catch { /* Storage is optional. */ }
-        this.test60 = !!this.gallery && new URLSearchParams(location.search).get('fps') === '60';
-        if (this.test60) this.fpsEnabled = true;
         const arrows = this.gallery ? '' : directions.map((d,i)=>button(d,['◀','▲','▼','▶'][i]??'')).join('');
         document.body.innerHTML = `<div id="rush"><div id="meters"></div><div id="shaft"><span id="fps" hidden></span></div><div id="news"></div>
  <div id="pad">${arrows}${button('tools', 'Kits')}${button('shop', 'Shop')}${button('map', 'Map')}${button('pause', 'Ⅱ')}</div>
@@ -69,7 +62,7 @@ export class ExpeditionScene extends Phaser.Scene {
             el('shaft').insertAdjacentHTML('beforeend','<div id="stick" hidden aria-hidden="true"><i></i></div>');
             this.bindSteering();
         }
-        this.view = new ExpeditionView(el('shaft'), this.gallery, this.test60);
+        this.view = new ExpeditionView(el('shaft'),this.gallery);
         const clear = () => {
             this.resetTouch();
             this.pad.clear();
@@ -141,7 +134,6 @@ export class ExpeditionScene extends Phaser.Scene {
         this.host.onResume(() => {
             this.suspended = false;
             el('rush').inert = false;
-            this.previousDraw = 0;
             this.game.loop.wake();
             if (this.host.audioEnabled) void this.audio?.resume();
             if (this.pendingReady) this.openBook();
@@ -289,7 +281,7 @@ export class ExpeditionScene extends Phaser.Scene {
         if (cmd === 'fps') {
             this.fpsEnabled = !this.fpsEnabled;
             try {
-                if (!this.test60 && !this.host.active) localStorage.setItem('expedition-fps', this.fpsEnabled ? 'on' : 'off');
+                if (!this.host.active) localStorage.setItem('expedition-fps', this.fpsEnabled ? 'on' : 'off');
             } catch { /* Keep the setting for this session. */ }
             this.show(this.panel);
             return;
@@ -396,7 +388,6 @@ export class ExpeditionScene extends Phaser.Scene {
         shade.hidden = !mode || mode === 'aim' || mode === 'overview';
         el('fps').hidden = !shade.hidden || !this.fpsEnabled;
         el('fps').textContent = '– FPS';
-        this.previousDraw = 0;
         this.sampleStart = performance.now();
         this.sampleFrames = this.view?.frames ?? 0;
         if (shade.hidden)
@@ -407,13 +398,6 @@ export class ExpeditionScene extends Phaser.Scene {
         let html = '<small>SHINY BURROWS　/　GOLD RUSH</small>';
         if (!this.ready)
             html += '<p>Save unavailable. Progress is session only.</p>';
-        if (this.test60 && ['levels', 'brief', 'pause', 'result'].includes(mode)) {
-            const report = this.intervals
-                ? (this.measuredMs / 1000).toFixed(1) + 's · ' + (1000 * this.intervals / this.measuredMs).toFixed(1)
-                    + ' FPS average · ' + (100 * this.slowIntervals / this.intervals).toFixed(1) + '% of frames over 25 ms'
-                : 'Play for 30 seconds, then pause to see your results.';
-            html += '<p id="frame-report"><b>60 FPS test</b><br>' + report + '</p>';
-        }
         if (mode === 'levels' || mode === 'pause')
             html += button('fps', this.fpsEnabled ? 'FPS: On' : 'FPS: Off');
         if (mode === 'levels') {
@@ -508,21 +492,8 @@ export class ExpeditionScene extends Phaser.Scene {
                     this.save();
             }
         }
-        if (this.view && (!this.panel || this.panel === 'aim' || this.panel === 'overview')) {
-            const before = this.view.frames;
-            this.view.draw(m, s, !!this.panel);
-            // Measure actual draw intervals during gameplay. Menus and pauses break the sample.
-            if (this.test60 && !this.panel && before !== this.view.frames) {
-                const now = performance.now();
-                if (this.previousDraw) {
-                    const gap = now - this.previousDraw;
-                    this.measuredMs += gap;
-                    this.intervals++;
-                    if (gap > 25) this.slowIntervals++;
-                }
-                this.previousDraw = now;
-            }
-        }
+        if (!this.panel || this.panel === 'aim' || this.panel === 'overview')
+            this.view?.draw(m, s, !!this.panel);
         // Count completed draws, excluding cached frames and simulation catch-up ticks.
         if (this.fpsEnabled && this.view && !el('fps').hidden) {
             const now = performance.now(), elapsed = now - this.sampleStart;

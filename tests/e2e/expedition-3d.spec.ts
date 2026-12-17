@@ -150,20 +150,17 @@ test('FPS counts rendered frames and can be toggled from both menus', async ({pa
     await expect(page.locator('#fps')).toBeVisible();
     await expect(page.locator('#fps')).toHaveText(/^[1-9]\d* FPS$/);
 });
-test('60 FPS test reports active gameplay only and keeps normal settings', async ({page}) => {
+
+test('retired 60 FPS link uses the normal draw cadence', async ({page}) => {
+    await page.clock.install({time:new Date('2026-10-24T00:00:00Z')});
+    await page.clock.pauseAt(new Date('2026-10-24T00:00:01Z'));
     await page.goto('/?expedition=3d&fps=60');
-    const tap = (cmd:string) => page.locator('[data-cmd="'+cmd+'"]').tap();
-    await expect(page.locator('#frame-report')).toContainText('60 FPS test');
-    await tap('level0');
-    await tap('resume');
-    await expect(page.locator('#fps')).toHaveText(/^[1-9]\d* FPS$/);
-    await tap('pause');
-    const report = page.locator('#frame-report');
-    await expect(report).toContainText('FPS average');
-    const text = await report.innerText();
-    await tap('fps');
-    expect(await report.innerText()).toBe(text);
-    await page.goto('/?expedition=3d');
-    await expect(page.locator('[data-cmd=fps]')).toHaveText('FPS: On');
-    await expect(report).toHaveCount(0);
+    await page.clock.runFor(250);
+    for (const id of ['level0','resume']) await page.locator('[data-cmd="'+id+'"]').dispatchEvent('click');
+    await page.clock.runFor(1200);
+    const fps = parseInt(await page.locator('#fps').innerText());
+    expect(fps).toBeGreaterThanOrEqual(28);
+    expect(fps).toBeLessThanOrEqual(32);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#frame-report')).toHaveCount(0);
 });

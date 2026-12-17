@@ -84,8 +84,11 @@ export class LanternGallery {
         sun.position.set(-4, 8, 6);
         const rim = new T.DirectionalLight(0x9deaff, 2.4);
         rim.position.set(1, 4, -5);
-        this.scene.add(this.sky, sun, rim, this.lamp, new T.HemisphereLight(0xffe6ee, 0xcd8296, 1.28));
+        this.scene.add(this.sky, sun, rim, new T.HemisphereLight(0xffe6ee, 0xcd8296, 1.28));
         this.hero.mole.scale.setScalar(.374);
+        // Keep the light just ahead of the lens as the mole turns, climbs and swings.
+        this.hero.helmet.add(this.lamp);
+        this.lamp.position.set(0, .253, 1.65);
         const disc = new T.Mesh(new T.CircleGeometry(.42, 24), new T.MeshBasicMaterial({ color: 0x1d0d20, transparent: true, opacity: .45, depthWrite: false }));
         disc.scale.set(2.42, .55, 1);
         disc.position.set(0, .01, -.16);
@@ -356,7 +359,6 @@ export class LanternGallery {
             const step = moving ? (i ? 1 : -1) * cycle : 0;
             foot.position.set(0, Math.max(0, step) * .16, step * .2);
         });
-        this.lamp.position.set(px + .48 * s.face, -py + .28, .97);
         this.lamp.intensity = py < 4 ? .55 : 2.4 + swing * .65;
         gpu.render(this.scene, cam);
     }

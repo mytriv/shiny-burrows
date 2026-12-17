@@ -1,0 +1,14 @@
+{
+  "id": "./",
+  "name": "Shiny Burrows",
+  "short_name": "Shiny Burrows",
+  "start_url": "./?expedition=3d",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#271420",
+  "theme_color": "#271420",
+  "icons": [
+    {"src":"icon-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"icon-512.png","sizes":"512x512","type":"image/png"}
+  ]
+}

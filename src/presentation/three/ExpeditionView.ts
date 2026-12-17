@@ -16,7 +16,7 @@ export class ExpeditionView {
     private ox = 0;
     private oy = 0;
     private size = 64;
-    constructor(private host: HTMLElement, private gallery?: LanternGallery, private everyTick = false) {
+    constructor(private host: HTMLElement, private gallery?: LanternGallery) {
         this.gpu = new WebGLRenderer({ antialias: !!gallery, powerPreference: 'low-power' });
         this.map.colorSpace = SRGBColorSpace;
         this.map.generateMipmaps = false;
@@ -39,7 +39,7 @@ export class ExpeditionView {
         if (!w || !h)
             return;
         const scale = Math.min(devicePixelRatio, this.gallery ? 2 : 1.6, Math.sqrt((this.gallery ? 1600000 : 1000000) / (w * h))), W = Math.floor(w * scale), H = Math.floor(h * scale);
-        const key = [W, H, s.id, this.everyTick ? s.tick : s.tick >> 1, overview, s.supply, s.brace[s.at], s.kits.join()].join('/');
+        const key = [W, H, s.id, s.tick >> 1, overview, s.supply, s.brace[s.at], s.kits.join()].join('/');
         if (this.key === key)
             return;
         this.key = key;
@@ -122,7 +122,6 @@ export class ExpeditionView {
                         glow(32,32,41,'#ffb90044');
                         const flare=Math.sin(s.tick*.064+p);
                         if(flare>.6)label('✦',20,29,'#fff8b6',18*flare);
-                        label(String(s.ore[p]),46,55,'#ffdc62',18);
                     }
                     if (t===39 || t===40) glow(32,34,41,t===39?'#00ecff99':'#d965ff99');
                     if (t===51) glow(32,32,58+5*pulse,'#ff520077');
@@ -195,7 +194,6 @@ export class ExpeditionView {
                     }
                     if (s.ore[p]) {
                         stamp('ore', 32, 31, 37 + Math.min(23, Number(s.ore[p]) * 2));
-                        label(String(s.ore[p]), 47, 57, '#ffdc62', 18);
                     }
                     if (t === 39 || t === 40)
                         stamp(t === 39 ? 'blue' : 'violet', 32, 31, t === 39 ? 36 : 50);
@@ -266,7 +264,6 @@ export class ExpeditionView {
         c.save();
         c.translate(px * 64 + 32, py * 64 + 32);
         c.scale(s.face, 1);
-        if (gallery) glow(52,-12,28,'#ffbf5390');
         if (!gallery) c.drawImage(images.mole, poses[pose][0], poses[pose][1], poses[pose][2], poses[pose][3], -31, -31, 62, 62);
         c.restore();
         if (overview && !gallery)
