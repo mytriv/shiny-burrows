@@ -6,7 +6,7 @@ const failures=new WeakMap<Page,string[]>();
 test.beforeEach(async({page})=>{const errors:string[]=[];failures.set(page,errors);await stubPlayablesSdk(page);page.on('pageerror',e=>errors.push(e.message));page.on('console',e=>{if(e.type()==='error')errors.push(e.text());});page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:')&&r.url()!=='https://www.youtube.com/game_api/v1')errors.push(r.url());});});
 test.afterEach(async({page})=>expect(failures.get(page)).toEqual([]));
 async function state(page:Page):Promise<GameState>{return JSON.parse(await page.locator('canvas').getAttribute('data-state')??'{}') as GameState;}
-async function boot(page:Page){await page.goto('/');await expect.poll(async()=>(await state(page)).player?.grounded).toBe(true);await expect(page.locator('[data-action=dig]')).toHaveCount(0);}
+async function boot(page:Page){await page.goto('/?classic');await expect.poll(async()=>(await state(page)).player?.grounded).toBe(true);await expect(page.locator('[data-action=dig]')).toHaveCount(0);}
 async function center(page:Page,name:string){const b=await page.getByRole('button',{name,exact:true}).boundingBox();if(!b)throw new Error(name);return {x:b.x+b.width/2,y:b.y+b.height/2};}
 class DirectionDriver {
  private points=new Map<number,{id:number;x:number;y:number}>();
@@ -45,7 +45,7 @@ for(const [width,height,mode] of [[390,844,'touch'],[844,390,'mouse'],[1920,1080
 
 test('A: leaving a ladder sideways in a supported chamber never backfills the adjacent column',async({page},info)=>{
  await page.setViewportSize({width:390,height:844});
- await page.clock.install({time:new Date('2026-01-01T00:00:00Z')});await page.clock.pauseAt(new Date('2026-01-01T00:00:01Z'));await page.goto('/');
+ await page.clock.install({time:new Date('2026-01-01T00:00:00Z')});await page.clock.pauseAt(new Date('2026-01-01T00:00:01Z'));await page.goto('/?classic');
  const until=async(predicate:(s:GameState)=>boolean)=>{for(let i=0;i<900;i++){await page.clock.runFor(17);const s=await state(page);if(s.player&&predicate(s))return;}throw new Error('A route did not reach target');};
  await until(s=>s.player.grounded);await page.keyboard.down('d');await until(s=>s.player.position.x>=175);await page.keyboard.up('d');
  await page.keyboard.down('s');await until(s=>s.player.position.y===288);await page.keyboard.up('s');await page.keyboard.down('s');await until(s=>s.player.position.y===480);await page.keyboard.up('s');

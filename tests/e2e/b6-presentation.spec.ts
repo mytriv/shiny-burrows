@@ -7,7 +7,7 @@ async function state(page:Page):Promise<GameState>{return JSON.parse(await page.
 async function data(page:Page,name:string){return JSON.parse(await page.locator('canvas').getAttribute('data-'+name)??'{}');}
 async function advance(page:Page,n=1){await page.clock.runFor(n*1000/60+1);}
 async function until(page:Page,predicate:(s:GameState)=>boolean){for(let i=0;i<700;i++){await advance(page);if(predicate(await state(page)))return;}throw new Error('B6 route stuck');}
-async function boot(page:Page,width:number,height:number){await page.setViewportSize({width,height});await page.clock.install({time:new Date('2026-10-24T00:00:00Z')});await page.clock.pauseAt(new Date('2026-10-24T00:00:01Z'));await stubPlayablesSdk(page);await page.goto('/');await until(page,s=>s.player.grounded);await advance(page,90);}
+async function boot(page:Page,width:number,height:number){await page.setViewportSize({width,height});await page.clock.install({time:new Date('2026-10-24T00:00:00Z')});await page.clock.pauseAt(new Date('2026-10-24T00:00:01Z'));await stubPlayablesSdk(page);await page.goto('/?classic');await until(page,s=>s.player.grounded);await advance(page,90);}
 for(const [width,height] of sizes)test(`B6 prominent square world and usable controls ${width}x${height}`,async({page},info)=>{
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));await boot(page,width,height);
  const main=await page.locator('main').boundingBox(),canvas=await page.locator('canvas').boundingBox(),m=await data(page,'render');

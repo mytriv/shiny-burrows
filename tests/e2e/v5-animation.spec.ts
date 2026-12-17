@@ -11,7 +11,7 @@ async function until(page:Page,predicate:()=>Promise<boolean>,limit=600){for(let
 async function boot(page:Page,manual=false){
  await page.setViewportSize({width:844,height:390});
  if(manual){await page.clock.install({time:new Date('2026-01-01T00:00:00Z')});await page.clock.pauseAt(new Date('2026-01-01T00:00:01Z'));}else await page.clock.install();
- await page.goto('/');
+ await page.goto('/?classic');
  if(manual)await until(page,async()=>(await state(page)).player?.grounded===true);else await expect.poll(async()=>(await state(page)).player?.grounded).toBe(true);
 }
 async function walk(page:Page,x:number){const key=(await state(page)).player.position.x<x?'d':'a';await page.keyboard.down(key);await until(page,async()=>key==='d'?(await state(page)).player.position.x>=x:(await state(page)).player.position.x<=x);await page.keyboard.up(key);}

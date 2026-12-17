@@ -1,8 +1,10 @@
 # Shiny Burrows — Milestone C
 
-[Published B.5 snapshot](https://mytriv.github.io/shiny-burrows/) · [GitHub repository](https://github.com/mytriv/shiny-burrows)
+Choose **Classic**, **Expedition** or **3D Demo** on the start screen. Use **Mode menu** to return. See [Expedition controls and verification](docs/EXPEDITION.md).
 
-The current local build opens on a mobile-friendly title screen. Choose **Start digging** (or **Continue burrow** when Playables cloud progress is available), then use Options for sound effects, larger touch controls and the control guide. Portrait and landscape layouts use the same responsive HUD and thumb controls.
+[Play Shiny Burrows](https://mytriv.github.io/shiny-burrows/) · [GitHub repository](https://github.com/mytriv/shiny-burrows)
+
+Direct links use `?classic`, `?expedition` and `lantern-hollow.html`. The 3D demo is an interactive visual preview.
 
 GitHub Pages builds and publishes `main` automatically after unit tests, typecheck, lint and production build. Deployment details: [GITHUB-PAGES](docs/GITHUB-PAGES.md).
 

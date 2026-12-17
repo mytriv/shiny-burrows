@@ -39,7 +39,7 @@ async function pocket(page:Page,c:Controls,index:number){
  await c.side(side,index===2);await until(page,s=>s.collectedLootIds.includes(id),1);await c.release();return side;
 }
 for(const [index,mode,width,height] of [[0,'keyboard',1920,1080],[1,'mouse',844,390],[2,'touch',390,844]] as const)test(`C Story ${index+1}: real ${mode} hazard, temporal contact, restart and optional tool`,async({page,context},info)=>{
- const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',e=>{if(e.type()==='error')errors.push(e.text());});await page.setViewportSize({width,height});await page.clock.install({time:new Date('2026-10-25T00:00:00Z')});await page.clock.pauseAt(new Date('2026-10-25T00:00:01Z'));await stubPlayablesSdk(page);await page.goto('/');await until(page,s=>s.player.grounded);await previousLevels(page,index);
+ const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',e=>{if(e.type()==='error')errors.push(e.text());});await page.setViewportSize({width,height});await page.clock.install({time:new Date('2026-10-25T00:00:00Z')});await page.clock.pauseAt(new Date('2026-10-25T00:00:01Z'));await stubPlayablesSdk(page);await page.goto('/?classic');await until(page,s=>s.player.grounded);await previousLevels(page,index);
  const entry=await state(page),c=new Controls(page,mode,await context.newCDPSession(page)),side=await pocket(page,c,index);
  expect((await state(page)).boulders.some(b=>b.warningTicks>0)).toBe(true);await page.screenshot({path:info.outputPath('C-warning.png')});
  await c.side(side,index===2);await until(page,s=>s.status==='failed',1);await c.release();

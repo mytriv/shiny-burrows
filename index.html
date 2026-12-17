@@ -1,6 +1,17 @@
 <!doctype html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"><title>Shiny Burrows</title><script src="https://www.youtube.com/game_api/v1"></script></head>
-<body><main>
+<body>
+<template id="chooser">
+ <section id="lobby" aria-labelledby="game-title">
+  <h1 id="game-title"><span>Shiny</span> Burrows</h1>
+  <nav aria-label="Choose a mode">
+   <a href="?classic"><i aria-hidden="true"></i><span>Classic<small>Dig, collect gold and find the exit</small></span></a>
+   <a href="?expedition"><i aria-hidden="true"></i><span>Expedition<small>Explore mines and rescue miners</small></span></a>
+   <a href="./lantern-hollow.html"><i aria-hidden="true"></i><span>3D Demo<small>Look around Lantern Hollow</small></span></a>
+  </nav>
+ </section>
+</template>
+<main>
 <header aria-label="Mining status">
  <div class="plaque wallet" title="Spendable gold"><i class="art coin"></i><span id="wallet">0</span></div>
  <div class="plaque goal" title="Gold found in this burrow"><i class="art chest"></i><span id="goal-label">0/20</span></div>
@@ -34,7 +45,9 @@
   <p id="menu-progress">First Burrow</p>
   <p>Depth <strong id="depth">0 m</strong>　·　Claws <strong id="power">1</strong></p>
   <button id="menu-play" class="primary-button">Resume</button>
+  <button id="expedition" style="margin-top:12px;width:100%">Gold Rush · Expedition</button>
+  <button id="choose-mode" style="margin-top:8px;width:100%">Mode menu</button>
   <div class="menu-links"><button id="settings-button">Options &amp; controls</button><button id="restart">Restart</button></div>
  </div>
 </section>
-</main><div id="loading" role="status" aria-live="polite">Opening your burrow…</div><div id="platform-notice" role="status" aria-live="polite" hidden></div><script type="module" src="/src/main.ts"></script></body></html>
+</main><div id="loading" role="status" aria-live="polite">Opening your burrow…</div><div id="platform-notice" role="status" aria-live="polite" hidden></div><script type="module" src="./src/entry.ts"></script></body></html>

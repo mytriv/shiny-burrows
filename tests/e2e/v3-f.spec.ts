@@ -6,7 +6,7 @@ const errors=new WeakMap<Page,string[]>();
 test.beforeEach(async({page})=>{const failures:string[]=[];errors.set(page,failures);await stubPlayablesSdk(page);page.on('pageerror',e=>failures.push(e.message));page.on('console',e=>{if(e.type()==='error')failures.push(e.text());});page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:')&&r.url()!=='https://www.youtube.com/game_api/v1')failures.push('External '+r.url());});});
 test.afterEach(async({page})=>expect(errors.get(page)).toEqual([]));
 async function state(page:Page):Promise<GameState&{paused:boolean}>{return JSON.parse(await page.locator('canvas').getAttribute('data-state')??'{}') as GameState&{paused:boolean};}
-async function boot(page:Page){await page.goto('/');await expect.poll(async()=>(await state(page)).player?.grounded).toBe(true);}
+async function boot(page:Page){await page.goto('/?classic');await expect.poll(async()=>(await state(page)).player?.grounded).toBe(true);}
 async function damage(page:Page):Promise<readonly {index:number;current:number;max:number}[]>{return JSON.parse(await page.locator('canvas').getAttribute('data-damage')??'[]') as readonly {index:number;current:number;max:number}[];}
 async function input(page:Page):Promise<{moveX:number;climbY:number}>{return JSON.parse(await page.locator('canvas').getAttribute('data-input')??'{}') as {moveX:number;climbY:number};}
 async function physical(cdp:CDPSession,code:string,key:string,down=true,repeat=false){await cdp.send('Input.dispatchKeyEvent',{type:down?'keyDown':'keyUp',code,key,autoRepeat:repeat});}

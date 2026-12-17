@@ -13,7 +13,7 @@ async function state(page: Page): Promise<GameState & {
 }> { return JSON.parse(await page.locator('canvas').getAttribute('data-state') ?? '{}') as GameState & {
     paused: boolean;
 }; }
-async function boot(page: Page) { await page.goto('/'); await expect.poll(async () => (await state(page)).player?.grounded).toBe(true); }
+async function boot(page: Page) { await page.goto('/?classic'); await expect.poll(async () => (await state(page)).player?.grounded).toBe(true); }
 async function center(page: Page, name: string) { const b = await page.getByRole('button', { name, exact: true }).boundingBox(); if (!b)
     throw new Error(name); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; }
 class Touch {

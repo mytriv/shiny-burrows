@@ -41,7 +41,7 @@ test('Playables waits for cloud load, gates input, and pauses/resumes through th
             },
         };
     });
-    await page.goto('/');
+    await page.goto('/?classic');
     await expect.poll(() => trace(page)).toContain('loadData');
     const before = JSON.parse(await dataState(page) ?? '{}') as { player: { position: { x: number } } };
     await page.keyboard.press('ArrowRight');
@@ -97,7 +97,7 @@ test('preserves unreadable cloud progress and never writes over it', async ({ pa
             },
         };
     });
-    await page.goto('/');
+    await page.goto('/?classic');
     await expect.poll(() => trace(page)).toContain('gameReady');
     await expect(page.locator('#platform-notice')).toContainText('will not be overwritten');
     await page.evaluate(() => (window as HostWindow).__ytPause?.());
@@ -108,7 +108,7 @@ test('preserves unreadable cloud progress and never writes over it', async ({ pa
 test('preserves the paused game and reachable controls across extreme aspect ratios', async ({ page }) => {
     await stubPlayablesSdk(page);
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/');
+    await page.goto('/?classic');
     const canvas = page.locator('#game canvas');
     await expect(canvas).toHaveAttribute('data-state', /"status":"playing"/);
     await page.keyboard.press('Escape');
@@ -133,10 +133,12 @@ test('preserves the paused game and reachable controls across extreme aspect rat
         expect(current.tick).toBe(frozen.tick);
         expect(current.wallet).toBe(frozen.wallet);
         expect(current.player.position).toEqual(frozen.player.position);
-        const bounds = await page.locator('button[data-action]').evaluateAll(buttons => buttons.map(button => {
+        // The equipment popup also has a data-action button, hidden while paused.
+        const bounds = await page.locator('nav button[data-action]').evaluateAll(buttons => buttons.map(button => {
             const rect = button.getBoundingClientRect();
             return { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom, width: rect.width, height: rect.height };
         }));
+        expect(bounds).toHaveLength(4);
         for (const button of bounds) {
             expect(button.width).toBeGreaterThanOrEqual(44);
             expect(button.height).toBeGreaterThanOrEqual(44);

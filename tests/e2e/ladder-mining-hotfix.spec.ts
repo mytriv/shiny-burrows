@@ -25,7 +25,7 @@ for(const [mode,width,height] of [['keyboard',1920,1080],['mouse',844,390],['tou
  await page.setViewportSize({width,height});await page.clock.install({time:new Date('2026-01-01T00:00:00Z')});await page.clock.pauseAt(new Date('2026-01-01T00:00:01Z'));
  const cdp=await context.newCDPSession(page);
  for(const direction of ['left','right'] as const){
-  await stubPlayablesSdk(page);await page.goto('/');await until(page,s=>s.player.grounded);
+  await stubPlayablesSdk(page);await page.goto('/?classic');await until(page,s=>s.player.grounded);
   const d=new Directions(page,mode,cdp);await d.down('right');await until(page,s=>s.player.position.x>=175);await d.up('right');await until(page,s=>s.player.position.y===288);
   await d.down('up');await until(page,s=>s.player.position.y<=224);await d.up('up');await advance(page);
   const before=await state(page);expect(before.player.climbing).toBe(true);expect(before.player.position.y).toBe(224);

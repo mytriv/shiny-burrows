@@ -147,6 +147,34 @@ export class LevelScene extends Phaser.Scene {
         document.querySelector('#new-adventure')?.addEventListener('click', fresh, options);
         document.querySelector('#death-retry')?.addEventListener('click', retry, options);
 
+        // A mode switch reloads Phaser. Keep the standalone run for the return trip.
+        const returnKey = 'shiny-classic-return';
+        const switchMode = async (target: string) => {
+            const campaign = this.controller.campaign;
+            if (this.host.active) await this.flushCloudSave();
+            else if (campaign) {
+                try { sessionStorage.setItem(returnKey, serializeSession(campaign, this.controller.state)); }
+                catch { this.showPlatformNotice('Classic progress could not be stored for the return trip.'); }
+            }
+            location.assign(target);
+        };
+        document.querySelector('#expedition')?.addEventListener('click', () => void switchMode('?expedition'), options);
+        document.querySelector('#choose-mode')?.addEventListener('click', () => void switchMode('./'), options);
+        if (!this.host.active) {
+            try {
+                const raw = sessionStorage.getItem(returnKey);
+                if (raw) {
+                    const saved = readSession(raw, adventureLevels);
+                    if (saved.session) {
+                        this.controller.restore(saved.session.campaign, saved.session.state);
+                        reset();
+                        this.controller.pause(false);
+                        this.pauseFromInput();
+                    }
+                    sessionStorage.removeItem(returnKey);
+                }
+            } catch { /* Storage is optional for standalone play. */ }
+        }
         const localBlur = () => {
             this.controls?.clear();
             this.userPaused = true;
@@ -276,6 +304,7 @@ export class LevelScene extends Phaser.Scene {
         signal.addEventListener('abort', () => this.hostUnsubscribers.splice(0).forEach(unsubscribe => unsubscribe()), { once: true });
     }
 
+    private expeditionSave?:string;
     private async startHostSession(): Promise<void> {
         this.host.firstFrameReady();
         const loading = document.querySelector<HTMLElement>('#loading');
@@ -283,7 +312,15 @@ export class LevelScene extends Phaser.Scene {
         if (!this.alive) return;
         let migrated = false;
         if (result.kind === 'loaded') {
-            const saved = readSession(result.data, adventureLevels);
+            let classic = result.data;
+            try {
+                const root = JSON.parse(classic);
+                if (typeof root?.expedition === 'string') {
+                    this.expeditionSave = root.expedition;
+                    if (Object.keys(root).length === 1) classic = '';
+                }
+            } catch { /* readSession handles invalid input */ }
+            const saved = readSession(classic, adventureLevels);
             if (saved.kind === 'empty') this.cloudWritesAllowed = true;
             else if ((saved.kind === 'restored' || saved.kind === 'migrated') && saved.session) {
                 const resume = saved.session.state.tick > 0 || saved.session.campaign.completed.length > 0 || saved.session.campaign.phase !== 'playing';
@@ -337,7 +374,11 @@ export class LevelScene extends Phaser.Scene {
         const campaign = this.controller.campaign;
         if (!campaign) return Promise.resolve();
         let payload: string;
-        try { payload = serializeSession(campaign, this.controller.state); }
+        try {
+            payload = serializeSession(campaign, this.controller.state);
+            if (this.expeditionSave) payload = JSON.stringify({...JSON.parse(payload),expedition:this.expeditionSave});
+            if(new TextEncoder().encode(payload).length>500*1024)throw Error('Combined save too large');
+        }
         catch { this.showPlatformNotice('Cloud save is too large. Your progress will continue this session.'); this.host.reportWarning(); return Promise.resolve(); }
         this.saveQueue = this.saveQueue.then(async () => {
             if (!this.cloudWritesAllowed) return;

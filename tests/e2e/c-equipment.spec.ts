@@ -1,7 +1,7 @@
 import {test,expect} from '@playwright/test';
 import {stubPlayablesSdk} from './playables-sdk-route';
 test('C equipment physical codes, independent multitouch, rejection and compact targets',async({page,context})=>{
- await page.setViewportSize({width:390,height:844});await page.clock.install({time:new Date('2026-10-25T00:00:00Z')});await page.clock.pauseAt(new Date('2026-10-25T00:00:01Z'));await stubPlayablesSdk(page);await page.goto('/');
+ await page.setViewportSize({width:390,height:844});await page.clock.install({time:new Date('2026-10-25T00:00:00Z')});await page.clock.pauseAt(new Date('2026-10-25T00:00:01Z'));await stubPlayablesSdk(page);await page.goto('/?classic');
  const state=async()=>JSON.parse(await page.locator('canvas').getAttribute('data-state')??'{}'),advance=async(n=2)=>page.clock.runFor(n*1000/60+1);for(let i=0;i<100;i++){await advance();if((await state()).player?.grounded)break;}
  await page.keyboard.down('ArrowRight');for(let i=0;i<100&&(await state()).wallet!==10;i++)await advance();await page.keyboard.up('ArrowRight');await advance(14);expect((await state()).wallet).toBe(10);
  await page.evaluate(()=>window.dispatchEvent(new KeyboardEvent('keydown',{key:'й',code:'KeyQ',bubbles:true})));await advance();expect((await state()).selectedTool).toBe('support');await page.evaluate(()=>window.dispatchEvent(new KeyboardEvent('keyup',{key:'q',code:'KeyQ',bubbles:true})));

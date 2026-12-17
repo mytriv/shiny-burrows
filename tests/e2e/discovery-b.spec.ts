@@ -16,7 +16,7 @@ async function until(page:Page,p:(s:Snapshot)=>boolean,precise=false){for(let i=
 async function oreCount(page:Page){const s=await state(page),expected=firstBurrow.tiles.reduce((n,t,i)=>n+(t.kind==='ore_soil'&&visible(s,i)&&!s.collectedLootIds.includes(t.lootId??'')?DEPOSIT_NUGGETS[depositTier(t.lootValue??0)]:0),0);expect((await render(page)).terrain.nuggets).toBe(expected);}
 for(const [mode,width,height] of [['keyboard',1920,1080],['mouse',844,390],['touch',390,844]] as const)test('B real exploration, hidden pocket, persistent fog and resize via '+mode,async({page,context},info)=>{
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
- await page.setViewportSize({width,height});await page.clock.install({time:new Date('2026-01-01T00:00:00Z')});await page.clock.pauseAt(new Date('2026-01-01T00:00:01Z'));await stubPlayablesSdk(page);await page.goto('/');await until(page,s=>s.player.grounded);
+ await page.setViewportSize({width,height});await page.clock.install({time:new Date('2026-01-01T00:00:00Z')});await page.clock.pauseAt(new Date('2026-01-01T00:00:01Z'));await stubPlayablesSdk(page);await page.goto('/?classic');await until(page,s=>s.player.grounded);
  const cdp=await context.newCDPSession(page);
  const hold=async(action:'left'|'right'|'up'|'down')=>{
   if(mode==='keyboard'){await page.keyboard.down({left:'ArrowLeft',right:'ArrowRight',up:'ArrowUp',down:'ArrowDown'}[action]);return;}
@@ -47,7 +47,7 @@ for(const [mode,width,height] of [['keyboard',1920,1080],['mouse',844,390],['tou
 
 test('B profiling: empty-page scheduling versus idle and exploring production game',async({page},info)=>{
  const sample=async()=>page.evaluate(async()=>new Promise<number[]>(resolve=>{const times:number[]=[];let previous=performance.now();const frame=(now:number)=>{times.push(now-previous);previous=now;if(times.length===120)resolve(times.slice(1).sort((a,b)=>a-b));else requestAnimationFrame(frame);};requestAnimationFrame(frame);}));
- await page.setViewportSize({width:390,height:844});await page.goto('about:blank');const empty=await sample();await stubPlayablesSdk(page);await page.goto('/');await expect(page.locator('canvas')).toHaveAttribute('data-render',/Three.js/);await page.waitForTimeout(1500);
+ await page.setViewportSize({width:390,height:844});await page.goto('about:blank');const empty=await sample();await stubPlayablesSdk(page);await page.goto('/?classic');await expect(page.locator('canvas')).toHaveAttribute('data-render',/Three.js/);await page.waitForTimeout(1500);
  const before=await render(page),idle=await sample(),after=await render(page);expect(after.terrain.rebuilds).toBe(before.terrain.rebuilds);
  await page.keyboard.down('ArrowRight');await expect.poll(async()=>(await state(page)).wallet).toBeGreaterThan(0);await page.keyboard.up('ArrowRight');const explored=await render(page),moving=await sample();
  const receipt={empty:{median:empty[59],p95:empty[113]},idle:{median:idle[59],p95:idle[113],metrics:after},explored:{median:moving[59],p95:moving[113],metrics:explored},lastTerrainSyncMs:await page.locator('canvas').getAttribute('data-terrain-ms')};
