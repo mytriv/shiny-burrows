@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { createMole } from './LanternMole';
-export function mineBackdrop(parent) {
+export function mineBackdrop(parent, motion) {
     const scene = new T.Scene(), camera = new T.OrthographicCamera(-6, 6, 4, -4, .1, 80);
     const renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'low-power' });
     renderer.shadowMap.autoUpdate = false;
@@ -157,7 +157,7 @@ export function mineBackdrop(parent) {
     shade(-3.52, .62, 1.7, .98);
     shade(3.43, .5, 3.8, 1.98);
     light(scene, -.7, 1.6, 3.2, 0xffd0ae, 2.2, 5);
-    const { mole, head, helmet, gold } = createMole(scene);
+    const { mole, head, helmet, gold, paws, expression } = createMole(scene);
     const cream = '#ffca94';
     halo(helmet, 0, .253, 1.16, '#ffe182', 1.45, .65);
     light(helmet, .1, .25, 1.42, 0xffcf6a, 1.1, 3);
@@ -243,7 +243,6 @@ export function mineBackdrop(parent) {
     mole.rotation.y = .35;
     camera.position.set(0, 5.6, 20);
     camera.lookAt(0, 1.22, 0);
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     let request = 0, last = 0, paused = false;
     function resize() {
         const w = parent.clientWidth, h = parent.clientHeight;
@@ -264,9 +263,16 @@ export function mineBackdrop(parent) {
         if (paused)
             return;
         request = requestAnimationFrame(animate);
-        if (reduced.matches || time - last < 1000 / 24)
+        if (!motion() || time - last < 1000 / 24)
             return;
         last = time;
+        const seconds = time / 1000;
+        expression(seconds);
+        const wave = Math.max(0, Math.sin(seconds * .95)) ** 6;
+        head.rotation.y = .12 * Math.sin(seconds * 1.15) - .18 * wave;
+        helmet.rotation.z = .028 * Math.sin(seconds * 2.4);
+        paws[1].position.set(wave * (.29 + .09 * Math.sin(seconds * 13)), wave * .63, wave * .24);
+        paws[0].position.y = .035 * Math.sin(seconds * 3);
         head.rotation.z = -.1 + .045 * Math.sin(time * .0017);
         head.position.y = 1.66 + .025 * Math.sin(time * .003);
         dust.forEach((dot, i) => dot.position.y = (motes[i] + time * .00015) % 4);

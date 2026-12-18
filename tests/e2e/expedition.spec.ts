@@ -14,7 +14,9 @@ for (const mode of ['expedition', 'expedition=3d']) test(mode + ' digs the right
             await expect(shaft).toHaveAttribute('data-turn', String(++turn));
         }
     };
+    await expect(page.locator('#lesson')).toContainText('ladder');
     await move('ArrowRight', 8);
+    await expect(page.locator('#lesson')).toContainText('7 m');
     await move('ArrowDown', 12);
     await expect(shaft).toHaveAttribute('data-cell', '12,10');
     await move('ArrowRight', 8);
@@ -24,6 +26,16 @@ for (const mode of ['expedition', 'expedition=3d']) test(mode + ' digs the right
     await move('ArrowLeft', 2);
     await expect(page.locator('#meters')).toContainText('6000');
     await expect(page.locator('#meters')).toContainText('Pack 0/15');
+    await expect(page.locator('[data-cmd=next]')).toContainText('Explosives');
+    if (mode === 'expedition=3d') {
+        await page.reload();
+        await press('next');
+        await expect(page.locator('#card h2')).toContainText('Explosives');
+        await expect(page.locator('#card')).toContainText('Support');
+        return;
+    }
+    await press('resume');
+    await expect(page.locator('#shade')).toBeHidden();
     await press('pause');
     await press('finish');
     await expect(page.locator('#card')).toContainText('Mine cleared');
@@ -93,7 +105,13 @@ test('mode menu opens Expedition, touch and keyboard position survive reload', a
     await page.reload();
     await cmd('resume').tap();
     await cell('2,4');
+    await expect(cmd('leave')).toBeDisabled();
     await cmd('pause').tap();
+    await expect(cmd('finish')).toBeDisabled();
+    await cmd('resume').tap();
+    await page.keyboard.press('ArrowUp');
+    await cell('2,3');
+    await cmd('leave').tap();
     await cmd('finish').tap();
     await cmd('levels').tap();
     await expect(cmd('level3')).toBeDisabled();

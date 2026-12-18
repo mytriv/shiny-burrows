@@ -242,9 +242,8 @@ export function buy(m: Mine, s: Run, j: Journal, i: number) {
     return true;
 }
 
-export function blast(m: Mine, s: Run, k: number) {
+export function blast(m: Mine, s: Run, k: number, origin = s.at) {
     const n = k === 0 ? 3 : 5, dir = k === 2 ? m.w : k === 3 ? -m.w : 1, area: number[] = [];
-    const origin = s.at;
     let lo = 1, hi = n;
     if (k < 2) {
         const wall = (p: number) => !passage(tile(s, p));
@@ -589,6 +588,17 @@ function resolve(m: Mine, s: Run, j: Journal) {
     environment(m, s);
 }
 
+// Callers check that the target is an adjacent in-bounds mine cell.
+export function canExcavate(m: Mine, s: Run, j: Journal, at: number, p: number) {
+    const t = tile(s,p);
+    if (vein(t)) {
+        const blocked = p === at + m.w && [10,11,12,13,14,15,16,19,20,21,22,59,60,61,62].includes(tile(s,at));
+        return !blocked && s.bag < capacity(j);
+    }
+    return [39,40,48,49,50].includes(t) ||
+        (p !== at - m.w && [30,41,42,43,53,54,57,58].includes(t));
+}
+
 export function tick(m: Mine, s: Run, j: Journal, dir = 0) {
     if (s.ended || s.supply)
         return;
@@ -664,19 +674,15 @@ export function tick(m: Mine, s: Run, j: Journal, dir = 0) {
     }
     else if (sliding)
         return;
-    else if (vein(t) || [39, 40, 48, 49, 50].includes(t) || dir > -m.w && [30, 41, 42, 43, 53, 54, 57, 58].includes(t)) {
-        if (vein(t) && dir === m.w && [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 59, 60, 61, 62].includes(tile(s, s.at)))
-            return;
-        if (vein(t) && s.bag >= capacity(j)) {
-            note(s, 'Pack full · bank at the surface');
-            return;
-        }
+    else if (canExcavate(m,s,j,s.at,p)) {
         action = 'dig';
         duration = t === 43 ? 108 : t === 42 ? 90 : [30, 38, 54, 57, 58, 53].includes(t) ? 48 : 60;
     }
     else {
         if (barrier(t))
             note(s, 'Use a blast');
+        if (vein(t) && s.bag >= capacity(j))
+            note(s, 'Pack full · bank at the surface');
         return;
     }
     s.action = action;

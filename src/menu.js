@@ -1,5 +1,6 @@
 import { mineBackdrop } from './presentation/three/MineBackdrop';
 import { YouTubePlayables } from './platform/youtube-playables';
+import { Preferences } from './platform/preferences';
 const host = new YouTubePlayables();
 host.firstFrameReady();
 const letters = { S: 'M27 5 C12 -3 -2 9 10 16 L22 21 C36 29 18 42 4 34', H: 'M5 3V37 M27 3V37 M6 20H26', I: 'M16 3V37', N: 'M4 37V3L28 37V3', Y: 'M3 3L16 21L29 3 M16 21V37', B: 'M5 37V3H16C31 3 29 19 17 19H6 M16 19C34 19 32 37 17 37H5', U: 'M4 3V24C4 42 28 42 28 24V3', R: 'M5 37V3H16C33 3 31 22 17 22H6M16 23L29 37', O: 'M16 3C-2 3 -2 37 16 37S34 3 16 3', W: 'M1 3L7 37L16 18L25 37L31 3' };
@@ -11,6 +12,17 @@ document.getElementById('logo').innerHTML = '<svg viewBox="0 0 380 205" fill="no
 const play = document.getElementById('play');
 const mode = document.getElementById('mode');
 const triangle = play.innerHTML;
+const prefs = new Preferences(host.active);
+const options = document.getElementById('options');
+document.getElementById('settings').onclick = () => options.showModal();
+for (const input of options.querySelectorAll('input')) {
+    if (input.name === 'sound' && host.active) {
+        input.parentElement.hidden = true;
+        continue;
+    }
+    input.checked = prefs.get(input.name);
+    input.onchange = () => prefs.set(input.name, input.checked);
+}
 let locked = false;
 function select() {
     locked = !locked;
@@ -21,9 +33,9 @@ function select() {
 for (const button of document.querySelectorAll('#switch button'))
     button.onclick = select;
 play.onclick = () => { if (!locked)
-    location.assign('?expedition'); };
+    location.assign(prefs.route('?expedition')); };
 document.addEventListener('keydown', e => {
-    if (e.repeat || document.body.inert)
+    if (e.repeat || document.body.inert || options.open)
         return;
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight')
         select();
@@ -31,8 +43,8 @@ document.addEventListener('keydown', e => {
         play.click();
 });
 const menu = document.getElementById('menu');
-const pause = mineBackdrop(menu);
-function suspend(value) { document.body.inert = value; pause(value); }
+const pause = mineBackdrop(menu, () => prefs.get('motion'));
+function suspend(value) { document.body.inert = value; options.inert = value; pause(value); }
 host.onPause(() => suspend(true));
 host.onResume(() => suspend(false));
 if (!host.active)

@@ -74,7 +74,8 @@ export class LanternGallery {
     private run?: Run;
     private readonly tilt = .21;
 
-    constructor() {
+    private chips = new Batch(this.scene, new T.IcosahedronGeometry(.5), new T.MeshStandardMaterial());
+    constructor(private motion = true) {
         const blue=new T.Color(0x32b5ec),haze=new T.Color(0xffedb5);
         this.sky.geometry.setAttribute('color',new T.Float32BufferAttribute(
             [blue,blue,haze,haze].flatMap(c=>c.toArray()),3));
@@ -343,23 +344,57 @@ export class LanternGallery {
         this.marker.position.set(px,-py+.2,1.1);
         const moving = s.action === 'walk' || s.action === 'climb';
         const digging = s.action === 'dig' || s.action === 'strike';
-        const cycle = Math.sin(s.tick * .41);
-        const swing = digging ? (1 - Math.cos(s.tick * .39)) * .5 : 0;
-        mole.position.set(px + s.face * swing * .058, -py - .436, .18);
-        mole.rotation.y = s.face * (s.action === 'climb' ? .36 : .81);
-        head.position.y = 1.66 + .03 * Math.sin(s.tick * .066);
-        body.position.y = moving ? Math.abs(cycle) * .085 : 0;
-        body.rotation.x = swing * .16;
+        const climb = s.action === 'climb';
+        const phase = s.duration ? 1 - s.left / s.duration : 0;
+        const stride = moving ? Math.sin(phase * Math.PI * 2) : 0;
+        const lift = Math.abs(stride);
+        const strokes = Math.max(1, Math.round(s.duration / 19));
+        const stroke = phase * strokes % 1;
+        const reach = digging ? Math.sin(Math.PI * stroke) ** 4 : 0;
+        const windup = digging ? Math.max(0, Math.sin(stroke * Math.PI * 4)) * (stroke < .25 ? 1 : 0) : 0;
+        const push = reach - windup * .2;
+        const vertical = Math.abs(s.target - s.at) === m.w;
+        const pitch = vertical ? Math.sign(s.target - s.at) : 0;
+        const breath = this.motion ? Math.sin(s.tick * .066) : 0;
+        if (this.motion) this.hero.expression(s.tick/60);
+        mole.position.set(px + s.face * (vertical ? 0 : push * .073), -py - .436, .18);
+        mole.rotation.y = s.face * (climb ? .36 : .81) + (this.motion ? .085 * stride : 0);
+        head.position.y = 1.66 + .034 * breath - .045 * lift;
+        head.rotation.x = this.motion ? pitch * (digging ? .28 * reach : climb ? .14 : 0) : 0;
+        head.rotation.z = this.motion ? -.07 * stride + .028 * breath : 0;
+        this.hero.helmet.rotation.x = -.075 + (this.motion ? .06 * reach - .045 * lift : 0);
+        body.position.y = lift * .075;
+        body.rotation.x = push * (pitch < 0 ? -.14 : .16);
+        body.rotation.z = this.motion ? stride * .045 : 0;
         paws.forEach((paw, i) => {
-            const step = (i ? 1 : -1) * cycle;
-            paw.position.z = swing * .42 + (moving ? step * .14 : 0);
-            paw.position.y = (digging ? .2 + swing * .32 * (s.target < s.at - 1 ? 1 : -1) : 0) + (s.action === 'climb' ? .39 + step * .29 : 0);
+            const step = (i ? 1 : -1) * stride;
+            const lead = (Math.floor(phase * strokes) + i) % 2 === 0;
+            const swing = push * (lead ? 1 : .45);
+            paw.position.z = swing * .52 + step * .2;
+            paw.position.y = digging ? .18 - swing * pitch * .49 : climb ? .39 + step * .32 : .04 * step;
+            paw.rotation.x = this.motion ? .12 * step - .18 * swing : 0;
         });
         feet.forEach((foot, i) => {
-            const step = moving ? (i ? 1 : -1) * cycle : 0;
-            foot.position.set(0, Math.max(0, step) * .16, step * .2);
+            const step = (i ? 1 : -1) * stride;
+            foot.position.set(0, Math.max(0, step) * (climb ? .31 : .16), -step * .22);
+            foot.rotation.x = this.motion ? -.17 * step : 0;
         });
-        this.lamp.intensity = py < 4 ? .55 : 2.4 + swing * .65;
+        // Debris follows short ballistic arcs from the struck face. No simulation RNG.
+        this.chips.reset();
+        if (this.motion && !overview && s.action === 'dig' && stroke > .41 && s.fog[s.target] === 2) {
+            const age = (stroke - .41) / .59;
+            const dx = vertical ? 0 : s.face;
+            const gold = s.ore[s.target];
+            for (let i=0; i<6; i++) {
+                const spread = Math.sin(i*3.7 + s.target) * .34;
+                const x = px + dx * (.54 - age * .28) + spread * (vertical ? age : .25);
+                const y = -py - pitch * .49 + age * (.64 + spread) - .95 * age * age;
+                const size = (.085 + .013 * i) * (1-age);
+                this.chips.add(gold ? 0xffc333 : i%2 ? 0xe8995c : 0x83452c, x,y,1.05,size,size*.8,size*.65,age*8+i);
+            }
+        }
+        this.chips.commit();
+        this.lamp.intensity = py < 4 ? .55 : 2.4 + reach * .65;
         gpu.render(this.scene, cam);
     }
 }

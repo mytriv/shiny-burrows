@@ -29,7 +29,7 @@ export function createMole(scene: T.Object3D, compact = false) {
         const obj = put(parent, new T.CylinderGeometry(r2, r, b[2] - a[2], compact ? 18 : n), c, a[0], a[1], (a[2] + b[2]) / 2);
         obj.rotation.x = Math.PI / 2;
     }
-    const paws: T.Group[] = [], feet: T.Group[] = [];
+    const eyes: T.Group[] = [], paws: T.Group[] = [], feet: T.Group[] = [];
     const mole = group(scene, -.48, .02, .28);
     mole.rotation.y = .72;
     const fur = '#63393c', dark = '#442634', cream = '#ffca94', pink = '#f37c73', hat = glossy('#ffa610'), gold = glossy('#ffbf14'), eye = glossy('#200f1a', .12);
@@ -57,14 +57,16 @@ export function createMole(scene: T.Object3D, compact = false) {
     ball(head, dark, 0, -.334, .907, .215, .146, .069);
     ball(head, '#ff786b', 0, -.401, .948, .131, .062, .032);
     ball(head, '#ffad94', 0, -.144, .829, .444, .22, .314);
-    ball(head, glossy('#e75f56'), 0, -.087, 1.113, .204, .155, .132);
+    const nose = ball(head, glossy('#e75f56'), 0, -.087, 1.113, .204, .155, .132);
     for (const s of [-1, 1]) {
         ball(head, '#872d32', s * .079, -.078, 1.228, .043, .052, .022);
         ball(head, fur, s * .819, .079, 0, .168, .213, .143);
         ball(head, '#f77c64', s * .864, .069, .083, .103, .119, .078);
-        ball(head, '#fff6dc', s * .359, .07, .698, .164, .222, .101);
-        ball(head, eye, s * .35, .063, .76, .129, .19, .087);
-        ball(head, bright('#ffffff'), s * .35 - .043, .134, .837, .045, .048, .025);
+        const lid = group(head, 0, .07, 0);
+        eyes.push(lid);
+        ball(lid, '#fff6dc', s * .359, 0, .698, .164, .222, .101);
+        ball(lid, eye, s * .35, -.007, .76, .129, .19, .087);
+        ball(lid, bright('#ffffff'), s * .35 - .043, .064, .837, .045, .048, .025);
         ball(head, '#ed7966', s * .589, -.145, .575, .122, .052, .042).rotation.y = s * .68;
     }
     const helmet = group(head, 0, .308, 0);
@@ -75,5 +77,12 @@ export function createMole(scene: T.Object3D, compact = false) {
     rod(helmet, dark, [0, .253, .816], [0, .253, 1.015], .305, .309, 36);
     rod(helmet, hat, [0, .253, 1.015], [0, .253, 1.075], .254, .258, 36);
     ball(helmet, bright('#fff9ca'), 0, .253, 1.08, .208, .208, .054);
-    return { mole, head, body, helmet, gold, paws, feet };
+    function expression(seconds: number) {
+        const blink = Math.max(0, 1 - Math.abs(seconds % 3.8 - 3.2) / .105);
+        for (const lid of eyes) lid.scale.y = 1 - .95 * blink;
+        const sniff = Math.max(0, Math.sin(seconds*2)) * Math.sin(seconds*19);
+        nose.scale.y = .155 + .012 * sniff;
+        nose.position.z = 1.113 + .015 * sniff;
+    }
+    return { mole, head, body, helmet, gold, paws, feet, expression };
 }

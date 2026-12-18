@@ -1,3 +1,6 @@
+import { Preferences } from '../../platform/preferences';
+import { onSurface, needsDecision, discoveries, followingMine, gearLessons, lessons, trapped, type Guide, type Lesson } from '../../core/expeditionGuide';
+import type { Run } from '../../core/expedition';
 import Phaser from 'phaser';
 import { challenge, mines, journal, enter, finish, tick, stars, capacity, price, tile, depot, use, buy, sense, type Mine } from '../../core/expedition';
 import { decode, encode, type Book } from '../../platform/expeditionSave';
@@ -42,6 +45,7 @@ export class ExpeditionScene extends Phaser.Scene {
     private audible = true;
     private audio?: AudioContext;
     private host = new YouTubePlayables();
+    private prefs = new Preferences(this.host.active);
     private suspended = false;
     private last = '';
     private ready = false;
@@ -49,16 +53,16 @@ export class ExpeditionScene extends Phaser.Scene {
     private saving = Promise.resolve();
     private pendingReady = false;
     create() {
-        try {
-            if (!this.host.active) this.fpsEnabled = localStorage.getItem('expedition-fps') !== 'off';
-        } catch { /* Storage is optional. */ }
+        this.fpsEnabled = this.prefs.get('fps');
+        this.audible = this.host.active || this.prefs.get('sound');
         document.body.innerHTML = `<div id="rush">
             <div id="shaft"><span id="fps" hidden></span><div id="stick" hidden aria-hidden="true"><i></i></div></div>
             <header><div id="meters"></div>${pauseButton}</header><div id="news"></div>
+            <aside id="coach" hidden><div id="lesson" role="status"></div><button data-cmd="dismiss" aria-label="Dismiss tip">×</button></aside>
             <div id="pad">${dock}</div>
             <div id="shade"><div id="card">Unpacking expedition…</div></div></div>`;
         this.bindSteering();
-        this.view = new ExpeditionView(el('shaft'), new LanternGallery());
+        this.view = new ExpeditionView(el('shaft'), new LanternGallery(this.prefs.get('motion')));
         const clear = () => {
             this.resetTouch();
             this.pad.clear();
@@ -224,7 +228,8 @@ export class ExpeditionScene extends Phaser.Scene {
         const s = this.book.s;
         if (s)
             this.mine = mines.find(m => m.id === s.id) ?? this.mine;
-        this.show(s ? s.ended ? 'result' : s.supply ? 'shop' : 'pause' : 'levels');
+        const pending = s && this.guide.decision === 'pending' && stars(this.mine,s);
+        this.show(!s ? 'levels' : s.ended ? 'result' : s.supply ? 'shop' : pending ? 'earned' : 'pause');
         this.host.gameReady();
     }
     private save() {
@@ -262,11 +267,106 @@ export class ExpeditionScene extends Phaser.Scene {
         o.start();
         o.stop(a.currentTime + .15);
     }
+    private get guide(): Guide {
+        return this.book.guide ??= {seen: []};
+    }
+    private checkKey = '';
+    private pending: Lesson[] = [];
+    private until = 0;
+    private activeTip: Lesson | undefined;
+
+    private teach(id: Lesson) {
+        if (!this.guide.seen.includes(id)) this.guide.seen.push(id);
+        const [heading, text] = lessons[id];
+        return '<strong>' + heading + '</strong> ' + text;
+    }
+
+    private guidePlayer(s: Run) {
+        const m = this.mine, j = this.book.j, guide = this.guide;
+        if (needsDecision(m,s,guide)) {
+            guide.returnPrompt = false;
+            guide.decision = 'pending';
+            this.show('earned');
+            this.save();
+            return;
+        }
+        const key = [s.turn, s.fuses.length, s.warnings.length, s.left > 0, s.slide].join('/');
+        if (key !== this.checkKey) {
+            this.checkKey = key;
+            if (!guide.retryDismissed && trapped(m,s,j)) {
+                this.show('trapped');
+                return;
+            }
+            if (!this.prefs.get('tips')) return;
+            const incoming = discoveries(m,s,j);
+            // Keep the tip on the side of the screen opposite the mole.
+            el('coach').classList.toggle('below', Math.floor(s.at / m.w) < m.h / 2);
+            if (!s.bag) this.pending = this.pending.filter(id => id !== 'bank' && id !== 'haul' && id !== 'full');
+            if (!s.turn && Math.floor(s.at / m.w) === 3) incoming.unshift('move');
+            if (s.depth || s.rung[s.at + m.w] || s.action === 'dig') incoming.unshift('dig');
+            for (const id of incoming) {
+                if (guide.seen.includes(id) || this.pending.includes(id)) continue;
+                if (['collapse','lava','gas','ice','thief','biter','full','bank','haul','ore','dig'].includes(id)) {
+                    this.pending.unshift(id);
+                    this.until = 0;
+                } else this.pending.push(id);
+            }
+        }
+        if (s.tick < this.until || (!this.activeTip && !this.pending.length)) return;
+        const id = this.pending.shift();
+        const coach = el('coach');
+        if (!id) {
+            if (this.activeTip) coach.hidden = true;
+            this.activeTip = undefined;
+            return;
+        }
+        this.activeTip = id;
+        this.until = s.tick + 480;
+        let copy = this.teach(id);
+        if (m.index === 0 && id === 'move') copy = '<strong>First stop · the ladder</strong> Drag right past the bank. Stop at the ladder, then drag down. You can also use the arrow keys.';
+        if (m.index === 0 && id === 'dig' && s.at % m.w === 12 && s.depth < 7)
+            copy = '<strong>Dig down to 7 m</strong> Hold down to break the soil and step through. Look for gold on your right!';
+        if (id === 'ore' && m.index === 0 && s.at % m.w === 12 && s.depth <= 7 && !s.bag && !s.money)
+            copy = '<strong>Gold on the right!</strong> Go down to 7 m. Dig right through the soil and keep holding toward the gold until you have four chunks.';
+        if (id === 'bank' && s.bag * 1000 + s.money < (m.goals.milestones[0] ?? Infinity))
+            copy = '<strong>Nice find!</strong> Each chunk is worth 1,000 at BANK. Keep digging or climb back up to unload.';
+        el('lesson').innerHTML = copy;
+        coach.hidden = false;
+    }
+
+    private advice(mode: string, s: Run) {
+        const m = this.mine;
+        if (!this.prefs.get('tips')) return '';
+        const topics: Lesson[] = [];
+        if (mode === 'brief') {
+            if (s.kits.slice(0,4).some(Boolean)) topics.push('blast');
+            if (m.goals.depth) topics.push('depth');
+            if (m.goals.reachSurface) topics.push('surface');
+            if (m.goals.rescueCount) topics.push('rescue');
+            if (m.goals.totem) topics.push('totem');
+            if (m.zones.length) topics.push('collapse');
+            topics.push(...gearLessons(s));
+        }
+        if (mode === 'shop') {
+            topics.push(s.supply ? 'cache' : 'shop');
+            if (!s.supply && (m.index ?? 0) >= 28) topics.push('upgrades');
+        }
+        if (mode === 'tools') topics.push(...gearLessons(s));
+        return topics.filter(id => !this.guide.seen.includes(id))
+            .map(id => '<p class="lesson">' + this.teach(id) + '</p>').join('');
+    }
+
     private start(m: Mine) {
         if (m.index === null || !m.menu || !challenge(m.index) && !this.book.j.open.includes(m.index))
             return;
         this.mine = m;
         this.book.s = enter(m, this.book.j);
+        this.book.guide = {seen: this.guide.seen};
+        this.pending = [];
+        this.activeTip = undefined;
+        this.until = 0;
+        this.checkKey = '';
+        el('coach').hidden = true;
         this.show('brief');
         this.save();
     }
@@ -276,15 +376,13 @@ export class ExpeditionScene extends Phaser.Scene {
         const { s, j } = this.book, m = this.mine;
         if (cmd === 'fps') {
             this.fpsEnabled = !this.fpsEnabled;
-            try {
-                if (!this.host.active) localStorage.setItem('expedition-fps', this.fpsEnabled ? 'on' : 'off');
-            } catch { /* Keep the setting for this session. */ }
+            this.prefs.set('fps', this.fpsEnabled);
             this.show(this.panel);
             return;
         }
         if (cmd === 'menu') {
             this.save();
-            void this.saving.then(() => location.assign('./'));
+            void this.saving.then(() => location.assign(this.prefs.route('./')));
             return;
         }
         if (/^level\d+$/.test(cmd)) {
@@ -295,8 +393,34 @@ export class ExpeditionScene extends Phaser.Scene {
         }
         if (!s)
             return;
+        if (['leave','finish','next'].includes(cmd) && !s.ended && !onSurface(m,s)) return;
+        if (cmd === 'leave') {
+            if (!this.panel) this.show('leave');
+            return;
+        }
+        if (cmd === 'dismiss') {
+            this.until = 0;
+            el('coach').hidden = true;
+            return;
+        }
+        if (cmd === 'guide') {
+            this.show('guide');
+            return;
+        }
+        if (cmd === 'back') {
+            this.show('pause');
+            return;
+        }
+        if (cmd === 'next' && stars(m,s)) {
+            const next = followingMine(m,s,j);
+            if (!next) return;
+            finish(m,s,j);
+            this.start(next);
+            return;
+        }
         if (cmd === 'sound') {
             this.audible = !this.audible;
+            this.prefs.set('sound', this.audible);
             this.show('pause');
             return;
         }
@@ -340,7 +464,13 @@ export class ExpeditionScene extends Phaser.Scene {
                 el('tip').textContent = 'No valid target here. Move, then try again.';
             return;
         }
-        if (cmd === 'resume' || cmd === 'pause' && this.panel) {
+        if (cmd === 'resume' || cmd === 'remind' || cmd === 'pause' && this.panel) {
+            if (this.panel === 'earned') {
+                this.guide.decision = 'continue';
+                this.guide.offered = stars(m,s);
+                this.guide.returnPrompt = cmd === 'remind';
+            }
+            if (this.panel === 'trapped') this.guide.retryDismissed = true;
             s.supply = false;
             this.show('');
             this.save();
@@ -375,6 +505,8 @@ export class ExpeditionScene extends Phaser.Scene {
     }
     private show(mode: string) {
         this.panel = mode;
+        if (!mode) this.checkKey = '';
+        el('rush').classList.toggle('in-mine', !mode);
         this.resetTouch();
         this.pad.clear();
         this.tap = '';
@@ -412,7 +544,29 @@ export class ExpeditionScene extends Phaser.Scene {
         }
         else if (s) {
             html += '<h2>' + title(m) + '</h2>';
-            if (mode === 'brief' || mode === 'pause' || mode === 'result') {
+            const next = followingMine(m,s,j);
+            const surface = onSurface(m,s);
+            const advance = next && (surface || s.ended) ? button('next', 'Next mine · ' + title(next)) : '';
+            if (mode === 'earned' || mode === 'leave') {
+                const rating = stars(m,s), goal = m.goals.milestones[rating];
+                const headline = mode === 'leave' ? 'Leave this mine?' : rating === 3 ? 'All three stars!' : rating === 2 ? 'Two stars!' : 'First star!';
+                const prompt = !surface ? 'Climb to the surface to leave. Shall I ask again when you get there?' :
+                    !rating ? 'Leaving now ends this attempt without a star.' :
+                    goal ? 'Leave now or keep digging for ' + goal.toLocaleString('en-US') + ' gold?' : 'Leave now or keep exploring?';
+                html = '<div class="won">' + '★'.repeat(rating) + '</div><h2>' + headline + '</h2><p>' +
+                    s.money.toLocaleString('en-US') + ' gold · ' + title(m) + '</p><p>' + prompt + '</p>' +
+                    (surface && s.bag ? '<p>Visit BANK first to save the gold in your pack.</p>' : '') +
+                    (surface ? (mode === 'earned' && advance || button('finish','Leave mine')) : button('remind','Ask me at the surface')) +
+                    button('resume','Continue digging');
+            } else if (mode === 'trapped') {
+                html = '<h2>Need a fresh tunnel?</h2><p>I can’t find a way out with the tools we have. Restarting resets this attempt. Your previous best stays safe.</p>' +
+                    button('resume','Keep exploring') + button('restart','Restart mine');
+            } else if (mode === 'guide') {
+                html = '<h2>Mining guide</h2>' + button('back','Back to pause') +
+                    '<p>Earn a star by reaching the first gold target. Spend carefully. Your score is the gold you still have.</p>' +
+                    Object.values(lessons).map(([name,text])=>'<p class="lesson"><strong>'+name+'</strong> '+text+'</p>').join('') +
+                    button('back','Back to pause');
+            } else if (mode === 'brief' || mode === 'pause' || mode === 'result') {
                 const goals = m.goals;
                 html += '<h3>' + ('★'.repeat(stars(m, s)) || '☆') + '　' + s.money.toLocaleString('en-US') + ' gold</h3><p>Stars at ' + goals.milestones.join(' / ') + '</p>';
                 if (goals.rescueCount)
@@ -424,18 +578,25 @@ export class ExpeditionScene extends Phaser.Scene {
                 if (goals.reachSurface)
                     html += '<p>Return to surface ' + (s.surface ? '✓' : '') + '</p>';
                 if (mode === 'result')
-                    html += '<p>' + (stars(m, s) ? 'Mine cleared' : 'Below the first milestone') + '</p>' + button('restart', 'Play again') + button('levels', 'Mine map');
+                    html += '<p>' + (stars(m, s) ? 'Mine cleared' : 'Below the first milestone') + '</p>' + advance + button('restart', 'Play again') + button('levels', 'Mine map');
                 else {
-                    const steering = 'Tap beside your mole for one action. Drag and hold to keep moving or digging. Release to stop. You can also use WASD or arrows.';
-                    html += '<p>'+steering+' Mine veins from beside them, then take your pack to BANK on the surface. Kits break red stone. Brace shaking tunnels. Finish from Pause after earning a star.</p><p>Green gas slows you down. Ice carries you across tunnels. Watch the warning bars and leave the blast zone. A thief takes one chunk. A red burrower costs 10 stamina.</p>';
+                    if (mode === 'brief') {
+                        const goal = goals.milestones[0] ?? 0;
+                        html += '<p>Earn your first star with <b>' + goal.toLocaleString('en-US') + ' gold</b>. Each chunk you carry into BANK is worth 1,000.</p>';
+                        if (this.prefs.get('tips') && !this.guide.seen.includes('move'))
+                            html += '<p class="lesson"><strong>Let’s go digging!</strong> Tap beside me for one step. Drag and hold to keep moving or digging. Release to stop. WASD and arrows work too.</p>';
+                        html += this.advice(mode,s);
+                    } else {
+                        html += advance + button('guide', 'Mining guide');
+                    }
                     html += button('resume', mode === 'brief' ? 'Enter mine' : 'Resume');
                     if (mode === 'pause')
-                        html += button('finish', stars(m, s) ? 'Finish mine' : 'End attempt') + button('restart', 'Retry') + (this.host.active ? '' : button('sound', this.audible ? 'Mute' : 'Sound on'));
+                        html += button('finish', surface ? 'Leave mine' : 'Leave at surface', !surface) + button('restart', 'Retry') + (this.host.active ? '' : button('sound', this.audible ? 'Mute' : 'Sound on'));
                 }
             }
             else {
                 const shop = mode === 'shop';
-                html += '<h3>' + (shop ? s.supply ? 'Supply cache · free' : 'Surface shop · ' + s.money : 'Equipment') + '</h3><div class="choices">';
+                html += '<h3>' + (shop ? s.supply ? 'Supply cache · free' : 'Surface shop · ' + s.money : 'Equipment') + '</h3>' + this.advice(mode,s) + '<div class="choices">';
                 const hints = ['3 across', '5 across', '5 down', '5 up', 'Reveal scattered cells', 'Brace tunnel', 'Tap map to reveal', 'Recover 40 stamina'];
                 m.shop.forEach((v, i) => {
                     const cost = s.supply ? 0 : price(m, s, i), stock = (s.supply ? s.free : s.stock)[i];
@@ -484,10 +645,12 @@ export class ExpeditionScene extends Phaser.Scene {
                     this.show('result');
                 else if (s.supply)
                     this.show('shop');
+                else if ((s.money > old || this.guide.returnPrompt) && needsDecision(m,s,this.guide)) break;
                 if (s.ended || s.supply || s.tick % (this.host.active ? 600 : 120) === 0)
                     this.save();
             }
         }
+        if (!this.panel) this.guidePlayer(s);
         if (!this.panel || this.panel === 'aim' || this.panel === 'overview')
             this.view?.draw(m, s, !!this.panel);
         // Count completed draws, excluding cached frames and simulation catch-up ticks.
@@ -503,6 +666,11 @@ export class ExpeditionScene extends Phaser.Scene {
         if (this.last === state)
             return;
         this.last = state;
+        const leave = document.querySelector<HTMLButtonElement>('[data-cmd=leave]');
+        if (leave) {
+            leave.disabled = !onSurface(m,s) || !!this.panel;
+            leave.title = onSurface(m,s) ? 'Leave mine' : 'Climb to the surface to leave';
+        }
         el('meters').innerHTML = meters(s.money,s.bag,capacity(j),s.energy,Math.max(0, Math.floor(s.at / m.w) - 3));
         el('meters').classList.toggle('low', s.energy < .15 * m.energy);
         el('news').textContent = this.panel === 'aim' ? 'Tap an area to reveal' : this.panel === 'overview' ? 'Tap to return' : s.tick < s.notice ? s.message : depot(tile(s, s.at)) ? 'Bank · Shop available' : ('★'.repeat(stars(m, s)) || '☆') + ' ' + (s.bag >= capacity(j) ? 'Return to the bank' : title(m)) + ' ' + '!'.repeat(sense(m, s));

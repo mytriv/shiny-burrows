@@ -8,13 +8,25 @@ The [gallery](../src/presentation/three/LanternGallery.ts) draws visible cells a
 
 For Playables, the host controls pause, resume, mute and cloud storage. The standalone preview uses local storage. [Browser coverage](../tests/e2e/expedition-3d.spec.ts) compares both links at the same tick during excavation, checks restoration across sessions and simulates host controls. The [geometry test](../tests/levels/lantern-gallery.test.ts) checks mesh transforms and verifies the renderer leaves all 42 mine states untouched. It does not measure phone GPU performance. Live YouTube testing and certification remain outstanding.
 
+## Guided play
+
+In the first mine, walk right past the bank and descend the ladder. Dig down to 7 m and then right. Collect at least four chunks and return to BANK. Tips appear when new equipment, resources or dangers enter play. Dismiss them with × or revisit **Pause → Mining guide**. Seen tips are stored with your save.
+
+Each new star tier offers a choice. On the surface, **Next mine** records the current score and opens the next eligible mine. **Continue digging** keeps the attempt open. Underground you can request a reminder when you reach the surface. If a single reward crosses several thresholds, the prompt shows the highest tier reached. Spending and earning the same tier again does not repeat the prompt.
+
+The **Leave** button is available at ground level (0 m) and asks for confirmation. Walk into BANK before leaving to count carried gold. The pause menu follows the same surface rule. Running out of stamina still ends the attempt automatically.
+
+Use the sliders button on the main menu for sound effects, tips, extra animations and FPS. YouTube controls sound in Playables.
+
+If the connected tunnel has no bank, rescue, diggable exit or useful blast, the game offers a fresh attempt. It never restarts automatically. This check detects enclosed pockets, not whether the remaining stamina and gold are enough for a star.
+
 ## How to play
 
 * Pick a mine. Use arrows, WASD or direct touch. Tap for an action or hold to repeat. Dig sideways or down. Once a cell is open, move again to enter it. Vertical connections gain ladder rungs. Resources can also be worked from below.
 * Carry gold back to the surface bank. Gems and rescue awards go directly to the wallet. The pack holds 15 chunks initially. Returning early can protect a haul, but the journey costs stamina. Spending money can lower your current star rating.
 * Press **B** at the bank for supplies or rest. Underground caches pause play until closed. Take what you want before leaving. Press **I** to choose a kit. Horizontal charges choose their direction from nearby walls. Red rock requires explosives. Dark bedrock blocks them. Use a support in an unstable tunnel or leave before the roof falls.
 * **M** toggles the overview. Tap the map to close it or aim a depth map. Glitter marks a lead. More exclamation marks after the mine name suggest more nearby ore. Green gas slows movement. Ice forces a slide. A wandering thief can take carried gold. The red burrower drains stamina. Step toward an actor to strike it. Reach an SOS cell to rescue its miner.
-* Pause with **Escape** or **Ⅱ** to see milestones and optional objectives. Choose **Finish mine** to record a score, **End attempt** to leave before earning a star, or **Retry** to reset the mine. Running out of stamina settles the attempt. Only banked gold and direct awards count. Completed attempts retain their best score and stars.
+* Pause with **Escape** or **Ⅱ** to see milestones and optional objectives. Choose **Leave mine** at the surface to record a score or **Retry** to reset the mine. Running out of stamina settles the attempt. Only banked gold and direct awards count. Completed attempts retain their best score and stars.
 * The three opening mines are available together. Earn a star in the third, then clear both members of each pair. The six totems unlock the Legendary Mine. Two additional menu-bound challenges have unverified unlocks, as described below.
 
 ## Layout provenance and conversion

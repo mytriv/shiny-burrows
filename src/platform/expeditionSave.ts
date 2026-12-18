@@ -1,5 +1,7 @@
 import { challenge, mines, capacity, type Journal, type Run } from '../core/expedition';
+import { validGuide, type Guide } from '../core/expeditionGuide';
 export type Book = {
+    guide?: Guide;
     version: 1;
     j: Journal;
     s: Run | null;
@@ -16,6 +18,7 @@ export function decode(text: string): Book | null {
     try {
         const b = JSON.parse(text) as Book;
         const { j, s } = b;
+        if (b.guide !== undefined && !validGuide(b.guide)) delete b.guide;
         const ints = (a: number[], max: number, min = 0) => Array.isArray(a) && a.every(n => Number.isSafeInteger(n) && n >= min && n <= max);
         const ids = (a: number[]) => ints(a, 39) && new Set(a).size === a.length && a.every(i => mines[i]?.menu);
         if (b.version !== 1 || !ids(j.open) || !ids(j.totems) || !ids(j.upgraded) || !j.totems.every(i => mines[i]?.goals.totem) || j.open.includes(39) !== (j.totems.length === 6) || !ints(j.upgrades, 3) || j.upgrades.length !== 3 || !ints(j.best, 1e9) || j.best.length !== 40 || !ints(j.stars, 3) || j.stars.length !== 40)
