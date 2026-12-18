@@ -215,11 +215,24 @@ export function finish(m: Mine, s: Run, j: Journal) {
 }
 export const price = (m: Mine, s: Run, i: number) => Math.floor((m.shop[i]?.price ?? 0) * s.price / 100);
 
+export function upgradePrice(j: Journal, k: number) {
+    return [25000, 50000, 75000][j.upgrades[k] ?? 3];
+}
+
+export function purchasePreview(m: Mine, s: Run, j: Journal, i: number) {
+    const cost = i >= 8 ? upgradePrice(j,i-8) : s.supply ? 0 : price(m,s,i);
+    if (!cost || cost > s.money || s.supply || (i < 8 && !s.stock[i])) return;
+    const balance = s.money - cost;
+    const before = stars(m,s);
+    const after = stars(m,{...s,money:balance});
+    if (before > after) return {cost, balance, before, after};
+}
+
 export function buy(m: Mine, s: Run, j: Journal, i: number) {
     if (s.ended || s.left || (!s.supply && !depot(tile(s, s.at))))
         return false;
     if (i >= 8) {
-        const k = i - 8, rank = j.upgrades[k] ?? 3, cost = [25000, 50000, 75000][rank], id = m.index ?? -1;
+        const k = i - 8, rank = j.upgrades[k] ?? 3, cost = upgradePrice(j,k), id = m.index ?? -1;
         if (s.supply || id < 28 || j.upgraded.includes(id) || !cost || cost > s.money)
             return false;
         s.money -= cost;
@@ -597,6 +610,15 @@ export function canExcavate(m: Mine, s: Run, j: Journal, at: number, p: number) 
     }
     return [39,40,48,49,50].includes(t) ||
         (p !== at - m.w && [30,41,42,43,53,54,57,58].includes(t));
+}
+
+// Digging commits terrain, drops, stamina and turn effects only in resolve().
+export function cancelDig(s: Run) {
+    if (s.ended || s.supply || s.action !== 'dig' || !s.left) return false;
+    s.action = 'idle';
+    s.from = s.target = s.at;
+    s.left = s.duration = s.damage = 0;
+    return true;
 }
 
 export function tick(m: Mine, s: Run, j: Journal, dir = 0) {

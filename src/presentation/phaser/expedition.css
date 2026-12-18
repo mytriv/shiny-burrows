@@ -76,3 +76,11 @@
  .won{animation:win .46s ease-out}
  @keyframes win{0%{transform:scale(.6) rotate(-8deg)}65%{transform:scale(1.12) rotate(3deg)}}
 }
+
+#news.warning{background:#882d22;color:#fff4c2;box-shadow:0 2px #ffc765}
+#pad.digging [data-cmd=shop],#pad [data-cmd=stop][hidden]{display:none}
+#pad [data-cmd=stop]{order:1;background:linear-gradient(#e3743d,#9c3723)}
+#pad [data-cmd=stop]{white-space:nowrap;padding-inline:1px;font-size:clamp(12px,3.8vw,15px)}
+@media(max-height:500px) and (orientation:landscape){#pad [data-cmd=stop]{font-size:11px}}
+#pad [data-cmd=map],#pad [data-cmd=leave]{order:2}
+#card button[data-cmd=cancel]{background:linear-gradient(#94c63c,#448e2a)}

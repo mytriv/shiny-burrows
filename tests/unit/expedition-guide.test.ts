@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { enter, journal, mines, neighbors, type Mine } from '../../src/core/expedition';
-import { discoveries, followingMine, trapped } from '../../src/core/expeditionGuide';
+import { discoveries, followingMine, trapReason, trapped } from '../../src/core/expeditionGuide';
 import { decode, encode, type Book } from '../../src/platform/expeditionSave';
 
 function setup(i = 0) {
@@ -44,6 +44,36 @@ describe('mine guide', () => {
         expect(trapped(m,s,j)).toBe(true);
         s.front[s.at-m.w] = 4;
         expect(trapped(m,s,j)).toBe(false);
+    });
+    it('only ends an underground dead end when there is no recovery action', () => {
+        const {m,j,s} = setup();
+        s.at = 6*m.w+4;
+        s.money = 4000;
+        s.front.fill(-1);
+        s.base.fill(44);
+        s.base[s.at] = 9;
+        s.kits.fill(0);
+        expect(trapReason(m,s,j)).toBe('sealed');
+        s.warnings.push({at:s.at,due:50});
+        expect(trapReason(m,s,j)).toBeUndefined();
+        s.warnings = [];
+        s.base[s.at-1] = 56;
+        s.kits[0] = 1;
+        expect(trapReason(m,s,j)).toBeUndefined();
+        s.kits[0] = 0;
+        for (let i=1;i<=3;i++) s.base[s.at-m.w*i] = 4;
+        expect(trapReason(m,s,j)).toBeUndefined();
+        s.money = 0;
+        expect(trapReason(m,s,j)).toBe('retry');
+        s.base[s.at-3*m.w] = 12;
+        s.bag = 1;
+        expect(trapReason(m,s,j)).toBeUndefined();
+        s.bag = 0;
+        s.stock[0] = 1;
+        s.money = 1500;
+        expect(trapReason(m,s,j)).toBeUndefined();
+        s.stock.fill(0);
+        expect(trapReason(m,s,j)).toBe('retry');
     });
     it('only introduces discovered mechanics', () => {
         const {m,j,s} = setup();

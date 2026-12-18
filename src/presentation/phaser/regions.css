@@ -1,0 +1,78 @@
+#rush.atlas #shaft{inset:0;cursor:default}
+#rush.atlas #shaft .effects{display:none}
+#rush.atlas #shade{display:block;padding:0;touch-action:none;background:linear-gradient(#21132891,transparent 23%,transparent 73%,#211228be)}
+#rush.atlas #card{
+    position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr auto;
+    width:auto;max-height:none;overflow:hidden;border:0;border-radius:0;padding:0;
+    background:none;box-shadow:none;touch-action:none;text-shadow:0 2px #55242c;
+    --timber:linear-gradient(#d9823e,#a45228 49%,#894021 51%,#b56530 55%,#944524);
+}
+#rush.atlas #card button{display:flex;padding:0;margin:0;touch-action:none}
+.atlas .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.atlas-top,.atlas-detail{width:min(96%,480px);margin:0 auto}
+.atlas-top{padding:clamp(7px,1.9dvh,20px) 2px 9px}
+.atlas-tools,.sign-row,.atlas-detail,.atlas-tools span,.region-sign{display:flex;align-items:center;justify-content:center}
+.atlas-tools,.sign-row{gap:clamp(5px,2.4vmin,14px)}
+.atlas-tools{margin-bottom:clamp(10px,2dvh,22px)}
+.atlas-tools button[data-cmd=fps]{font-size:13px;width:46px;margin-right:auto!important}
+.atlas-tools button[aria-pressed=false]{color:#eac7a0;background:#683727}
+.atlas-tools span{border:2px solid #251625;background:#41212c;border-radius:22px;gap:6px;box-shadow:0 2px #ffc06799;font-size:clamp(14px,4vw,18px);height:34px;padding:0 clamp(6px,2.2vw,14px);white-space:nowrap}
+.atlas-tools strong{color:#ffcb33;font-size:21px;text-shadow:0 2px #99440e}
+.region-sign,.atlas-detail{border:3px solid #402029;box-shadow:inset 0 3px #ffcd7b,0 4px #743223,0 7px #3a1c24,0 10px 7px #29132544}
+.region-sign{position:relative;flex:1;max-width:290px;height:clamp(54px,8.5dvh,78px);border-radius:16px;background:var(--timber);transform:rotate(-1deg);flex-direction:column;font-size:clamp(17px,5.9vw,28px);color:#fff3ce;letter-spacing:-.7px}
+.region-sign:before,.region-sign:after{content:'';position:absolute;left:6px;width:7px;height:7px;background:#572938;box-shadow:0 1px #ffbc64;border-radius:50%}
+.region-sign:after{left:auto;right:6px}
+#card .atlas-detail small,#card .region-sign small{font-size:clamp(11px,1.7dvh,15px);letter-spacing:1px;color:#ffda78}
+.pin-area{position:relative;min-height:0}
+#rush.atlas #card .mine-pin{
+    position:absolute;transform:translate(-50%,-50%);min-width:44px;min-height:44px;
+    width:calc(65px * var(--pin));height:calc(61px * var(--pin));color:#fff7d9;
+    background:none;box-shadow:none;border:0;filter:none;border-radius:50%;
+    font-size:clamp(19px,calc(31px * var(--pin)),46px);
+    -webkit-text-stroke:.115em #502632;paint-order:stroke fill;
+}
+#rush.atlas #card .mine-pin[aria-pressed=true]:enabled{font-size:clamp(21px,calc(36px * var(--pin)),50px)}
+#rush.atlas #card .mine-pin.chest{font-size:clamp(12px,calc(17px * var(--pin)),23px);-webkit-text-stroke:.2em #502632}
+.mine-pin.chest span:first-child{position:absolute;white-space:nowrap;font-size:clamp(12px,calc(17px * var(--pin)),23px);-webkit-text-stroke: .17em #502632;top:calc(50% + 28px * var(--pin))}
+.mine-pin.chest[aria-pressed=true] span:first-child{color:#ffde40}
+#rush.atlas .sign-row button.round{background:linear-gradient(#d68744,#a3532c);text-shadow:0 2px #703224}
+.mine-pin b{position:absolute;width:max-content;bottom:calc(50% + 15px * var(--pin));line-height:1;pointer-events:none}
+.mine-pin b i{display:inline-block;font-size:clamp(13px,calc(24px * var(--pin)),36px);color:#92572c;font-style:normal;-webkit-text-stroke:.16em #582a21;filter:drop-shadow(0 1px #74362a)}
+.mine-pin b .lit{color:#ffda33}
+.mine-pin b i:nth-child(2){transform:translateY(-21%) scale(1.13)}
+.padlock{position:absolute;left:63%;top:61%;background:linear-gradient(#ffd75e,#eba335);width:16px;height:14px;border:2px solid #4b2930;border-radius:5px;box-shadow:0 2px #50252b}
+.padlock:before{content:'';position:absolute;left:1px;bottom:10px;border:3px solid #fae5b3;border-bottom:none;width:5px;height:6px;border-radius:8px 8px 0 0;box-shadow:0 -1px 0 1px #482736}
+.padlock:after{content:'';position:absolute;left:4px;top:3px;background:#522530;width:4px;height:6px;border-radius:3px}
+.atlas-detail{margin-bottom:clamp(13px,2.5dvh,27px);gap:10px;border-radius:22px;background:linear-gradient(#915033,#6e3428);box-shadow:inset 0 4px #e59850,inset 0 0 0 3px #ba6a37,0 5px #3c1b2b,0 10px 18px #30142077;justify-content:space-between;padding:clamp(10px,2dvh,22px) 4% clamp(13px,2.4dvh,25px);text-align:left}
+.atlas-detail>div{flex:1}
+.mine-name{font-size:clamp(18px,5.5vw,26px);line-height:1.04;margin:3px 0;text-wrap:balance}
+.mine-note{font-size:clamp(12px,3.6vw,16px);color:#ffe1a3;font-weight:700}
+.atlas-detail button{background:linear-gradient(#b1ed42,#62b51c);box-shadow:inset 0 4px #e6ff85,0 4px #437716,0 7px #371a24;text-shadow:0 3px #347128;color:#fffde8;font-size:clamp(19px,6vw,27px);width:34%;height:clamp(44px,7dvh,65px);border-radius:20px;transform:rotate(-2deg)}
+@media(min-width:480px) and (min-aspect-ratio: 11/10), (min-width:480px) and (max-height:490px){
+    #rush.atlas #card{grid-template-columns:clamp(270px,37%,465px) 1fr;grid-template-rows:auto 1fr}
+    #rush.atlas #shade{background:linear-gradient(90deg,#231325ab,transparent 54%)}
+    .pin-area{grid-column:2;grid-row:1/3}
+    .atlas-top{align-self:start;padding:9px 5px}
+    .atlas-tools,.sign-row{gap:5px}
+    .atlas-tools span{font-size:14px;padding:0 5px;gap:3px}
+    .atlas-tools strong{font-size:17px}
+    .region-sign{font-size:clamp(15px,2.2vw,24px)}
+    .atlas-detail{align-self:end;margin-bottom:16px;flex-direction:column;text-align:center;gap:8px}
+    .mine-name{font-size:clamp(18px,2.6vw,26px)}
+    .mine-note{font-size:13px}
+    .atlas-detail button{width:85%;font-size:21px}
+}
+@media(max-height:350px){
+    .atlas-detail{flex-direction:row;text-align:left;padding:9px 11px 14px}
+    .atlas-detail button{width:35%;font-size:16px}
+    #card .atlas-detail small{display:none}
+    .atlas-tools{margin-bottom:7px}
+    .mine-name{font-size:16px}
+}
+/* Short embedded windows need room for the route between the controls. */
+@media(max-width:479px) and (max-height:510px){
+    #rush.atlas #card{grid-template-rows:auto minmax(270px,1fr) auto;overflow-y:auto;touch-action:pan-y}
+    #rush.atlas #card button{touch-action:pan-y}
+    .atlas-top{padding:5px 2px}
+    .atlas-detail{margin:4px auto 12px}
+}

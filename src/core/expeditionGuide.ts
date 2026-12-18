@@ -1,10 +1,10 @@
-import { canExcavate, barrier, blast, capacity, challenge, depot, finish, mines, neighbors, passage, sense, stars, tile, vein, type Journal, type Mine, type Run } from './expedition';
+import { canExcavate, barrier, blast, capacity, challenge, depot, finish, mines, neighbors, passage, price, sense, stars, tile, vein, type Journal, type Mine, type Run } from './expedition';
 
 // IDs are stable across save versions. Only the IDs, never the copy, go into saves.
 export const lessons = {
     move: ['Meet your mole!', 'Tap beside me for one step. Drag and hold to keep going. On a keyboard, use WASD or the arrow keys.'],
-    dig: ['Let’s dig!', 'Hold down or sideways against brown soil. First I break the block, then I step inside. I can climb up through open tunnels.'],
-    ladder: ['A way back up', 'Ladders appear as I climb. Follow them back up to the surface to bank your gold.'],
+    dig: ['Let’s dig!', 'Hold down or sideways against brown soil. First I break the block, then I step inside. Tap Stop dig or press Space before the block breaks.'],
+    ladder: ['A way back up', 'Ladders appear as I climb. Follow them up to bank your gold. Turn on Way back in Pause to mark a known path.'],
     stamina: ['Save a little energy', 'The lightning bolt shows stamina. Moving and digging use it up. Leave enough to get your gold back to the bank.'],
     scout: ['Follow the sparkles', 'Each step uncovers nearby blocks. More ! marks mean more gold nearby. Tap Map to see where you’ve explored.'],
     ore: ['You found gold!', 'Stand beside a golden block and hold toward it. Each dig adds one chunk to your pack. Keep going while gold remains.'],
@@ -113,23 +113,46 @@ export function followingMine(m: Mine, s: Run, j: Journal) {
 
 // A closed pocket may have room to walk. Search all connected tiles for a
 // productive action before suggesting a retry. A timed change may reopen it.
-export function trapped(m: Mine, s: Run, j: Journal) {
-    if (s.ended || s.supply || s.left || s.slide || s.fuses.length || s.warnings.some(w=>w.due) || stars(m,s)) return false;
+export function trapReason(m: Mine, s: Run, j: Journal) {
+    if (s.ended || s.supply || s.left || s.slide || s.fuses.length || s.warnings.some(w=>w.due)) return;
     const area = new Set([s.at]);
+    let bank = false, surface = false;
+    const tools = s.kits.slice(0,4);
     for (const at of area) {
-        if (depot(tile(s,at)) || s.lost.includes(at)) return false;
+        if (s.lost.includes(at)) return;
+        if (at < 4*m.w) {
+            surface = true;
+            if (stars(m,s) || (m.goals.reachSurface && !s.surface)) return;
+        }
+        if (m.goals.depth && s.depth < m.goals.depth && Math.floor(at/m.w)-3 >= m.goals.depth) return;
+        if (depot(tile(s,at))) {
+            if (s.bag) return;
+            bank = true;
+        }
         for (const p of neighbors(m,at)) {
             if (p < 3*m.w || area.has(p)) continue;
             const t = tile(s,p);
             if (passage(t) || t === 51) area.add(p);
-            else if (canExcavate(m,s,j,at,p)) return false;
+            else if (canExcavate(m,s,j,at,p)) return;
         }
+    }
+    // A bank can sell a way out. Count a purchase only if it can change a wall.
+    if (bank) {
+        for (let k=0;k<4;k++)
+            if (s.stock[k] && price(m,s,k) <= s.money) tools[k] = 1;
     }
     for (const at of area) {
         for (let k=0;k<4;k++) {
-            if (s.kits[k] && blast(m,s,k,at).some(p => !area.has(p) && tile(s,p)!==51)) return false;
+            if (tools[k] && blast(m,s,k,at).some(p => !area.has(p) && tile(s,p)!==51)) return;
         }
     }
-    return true;
+    // A moving hazard can still change a pocket or free space in a full pack.
+    // Offer a retry in uncertain cases, never force a loss.
+    if (surface || s.warnings.length || s.actors.length || s.flows.some(f=>f.active && f.cells.length)
+        || (s.bag && (m.spawners.some(a=>a.limit) || [...area].some(p=>tile(s,p)===51)))) return 'retry';
+    return 'sealed';
 }
 
+export function trapped(m: Mine, s: Run, j: Journal) {
+    return !!trapReason(m,s,j);
+}

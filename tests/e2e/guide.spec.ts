@@ -7,14 +7,14 @@ test.beforeEach(async ({page}) => {
     await page.setViewportSize({width:390,height:802});
 });
 
-for (const restart of [true,false]) test('trapped player can ' + (restart?'restart':'keep exploring'), async ({page})=>{
+for (const scenario of ['sealed','uncertain','exhausted']) test('mine recovery • ' + scenario, async ({page})=>{
     await page.goto('/?expedition');
     await page.locator('[data-cmd=level0]').tap();
     await page.locator('[data-cmd=resume]').tap();
     await page.locator('[data-cmd=pause]').tap();
     await page.locator('[data-cmd=menu]').tap();
     await page.waitForSelector('#play');
-    await page.evaluate(()=>{
+    await page.evaluate(scenario=>{
         const key = 'shiny-expedition-v1';
         const book = JSON.parse(localStorage.getItem(key) ?? '{}') as Book;
         const {s,j} = book;
@@ -24,18 +24,32 @@ for (const restart of [true,false]) test('trapped player can ' + (restart?'resta
         s.base[s.at] = 9;
         s.front[s.at] = -1;
         for (const d of [-1,1,-width,width]) s.front[s.at+d] = 44;
+        if (scenario === 'uncertain') s.actors.push({at:s.at+3,kind:0});
+        if (scenario === 'sealed') s.money = 4000;
+        if (scenario === 'exhausted') {
+            s.energy = 1;
+            s.steps = 4;
+            s.at = s.target = s.from = width*3+4;
+        }
         j.best[0] = 6000;
         j.stars[0] = 1;
         localStorage.setItem(key,JSON.stringify(book));
-    });
+    },scenario);
     await page.locator('#play').tap();
-    await page.locator('[data-cmd=resume]').tap();
-    await expect(page.locator('#card')).toContainText('fresh tunnel');
-    if (restart) {
+    if (scenario !== 'sealed') await page.locator('[data-cmd=resume]').tap();
+    if (scenario === 'exhausted') await page.keyboard.press('ArrowLeft');
+    if (scenario !== 'uncertain') {
+        await expect(page.locator('#card')).toContainText('Game over');
+        await expect(page.locator('#card')).toContainText(scenario === 'sealed' ? 'sealed' : 'Out of stamina');
+        await page.keyboard.press('Escape');
+        await expect(page.locator('[data-cmd=resume]')).toHaveCount(0);
+        await page.reload();
+        await expect(page.locator('#card')).toContainText('Game over');
         await page.locator('[data-cmd=restart]').tap();
         await page.locator('[data-cmd=resume]').tap();
         await expect(page.locator('#shaft')).toHaveAttribute('data-cell','4,3');
     } else {
+        await expect(page.locator('#card')).toContainText('fresh tunnel');
         await page.locator('[data-cmd=resume]').tap();
         await expect(page.locator('#shaft')).toHaveAttribute('data-cell','4,6');
         await page.waitForTimeout(500);
@@ -49,6 +63,7 @@ test('first encounter tips can be dismissed and reviewed without replaying on re
     const tap = (id:string) => page.locator('[data-cmd='+id+']').tap();
     await page.goto('/?expedition');
     await tap('level1');
+    await tap('depart');
     await expect(page.locator('#card')).toContainText('Support');
     await tap('resume');
     await tap('dismiss');

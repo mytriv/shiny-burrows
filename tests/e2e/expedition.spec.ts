@@ -87,7 +87,7 @@ test('mode menu opens Expedition, touch and keyboard position survive reload', a
     const cell = (pos: string) => expect(page.locator('#shaft')).toHaveAttribute('data-cell', pos);
     await page.goto('/?classic');
     await page.locator('#play').tap();
-    await expect(page.locator('[data-cmd^=level]')).toHaveCount(31);
+    await expect(page.locator('[data-cmd^=level]')).toHaveCount(6);
     await expect(cmd('level3')).toBeDisabled();
     await cmd('level0').tap();
     await cmd('resume').tap();
@@ -136,6 +136,7 @@ test('shop requires bank, checks funds and a fresh attempt restores kits', async
     await press('finish');
     await press('levels');
     await press('level1');
+    await press('depart');
     await press('resume');
     await press('tools');
     await press('kit1');

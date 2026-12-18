@@ -2,11 +2,21 @@
 
 Choose **Expedition** on the home screen and press **Play**. The previous Expedition 3D link and save data are supported. The only other menu choice is Burrows, which is locked during development.
 
-Tap next to the mole for a single action. Drag anywhere on the mine to reveal the floating thumbstick. Hold away from the starting point to keep walking or digging, change direction by steering, and release or return to center to stop after the current action. Ice still carries the mole until the slide ends. These gestures also work with a mouse.
+Swipe left or right on the region map, use the arrows on the sign, or press the left and right arrow keys. Select an open mine to see its next gold target and personal best. Press **Play** or tap the selected mine again to enter. The chest is a side trip. The final gate opens with six totems. Returning from a mine brings you back to its region.
+
+The [region picker](../src/presentation/phaser/RegionPicker.ts) projects touch targets onto a [Three.js landscape](../src/presentation/three/RegionWorld.js) using the existing renderer. Only the current region is built. Static scenery is instanced, shadows are baked on entry, and disabling motion stops idle rendering. The routes illustrate geography. The journal and challenge rules still determine which mines are open.
+
+Tap next to the mole for a single action. Drag anywhere on the mine to reveal the floating thumbstick. Hold away from the starting point to keep walking or digging, change direction by steering, and release or return to center to stop a sustained dig. Walking and climbing finish the current step. Ice still carries the mole until the slide ends. These gestures also work with a mouse.
 
 The [gallery](../src/presentation/three/LanternGallery.ts) draws visible cells as batches of instanced meshes and uses the [same mole model](../src/presentation/three/LanternMole.ts) as Lantern Hollow. Its fixed orthographic view preserves the grid and fog. The landscape, mine, gas and overview are rendered with geometry. The 3D game does not load the Classic PNG sheets. Text, warning highlights and controls remain screen overlays. Map targeting stays in the original coordinate system.
 
 For Playables, the host controls pause, resume, mute and cloud storage. The standalone preview uses local storage. [Browser coverage](../tests/e2e/expedition-3d.spec.ts) compares both links at the same tick during excavation, checks restoration across sessions and simulates host controls. The [geometry test](../tests/levels/lantern-gallery.test.ts) checks mesh transforms and verifies the renderer leaves all 42 mine states untouched. It does not measure phone GPU performance. Live YouTube testing and certification remain outstanding.
+
+## Digging and returning
+
+A quick tap digs once. Tap **Stop dig** in the dock, tap the mole, press **Space** or steer elsewhere to cancel before the current layer breaks. Releasing a sustained hold also cancels the dig. Completed layers stay mined. The cancelled swing costs no stamina and gives no loot. Fuses and cave-ins keep counting down.
+
+Turn on **Way back to surface** in Settings or **Way back** in Pause for mint arrows in the shaft and on the map. The route follows revealed open passages to ground level. It does not lead to hidden tiles or guarantee a safe trip to BANK. Low-stamina warnings work independently. Shop purchases that would reduce the current star count show the resulting balance and require confirmation. Your recorded best stays safe.
 
 ## Guided play
 
@@ -18,7 +28,7 @@ The **Leave** button is available at ground level (0 m) and asks for confirmatio
 
 Use the sliders button on the main menu for sound effects, tips, extra animations and FPS. YouTube controls sound in Playables.
 
-If the connected tunnel has no bank, rescue, diggable exit or useful blast, the game offers a fresh attempt. It never restarts automatically. This check detects enclosed pockets, not whether the remaining stamina and gold are enough for a star.
+**Game over** appears when stamina runs out or a sealed underground pocket has no productive move. Exhaustion settles the score. A sealed pocket offers restart or the mine map and preserves earlier records. A pending blast or timed cave-in delays the check. When a recovery is uncertain you can keep exploring. Nothing restarts automatically. See the [campaign audit](expedition-audit.md) for coverage and limits.
 
 ## How to play
 
@@ -73,4 +83,4 @@ npm run build
 npm run test:browser -- expedition.spec.ts expedition-3d.spec.ts mode-menu.spec.ts youtube-playables.spec.ts
 ```
 
-The [route test](../tests/levels/expedition.test.ts) checks all records and plays the 31 menu entries, including the two separate challenges. The planner can see through fog. It issues directional inputs, buys kits, closes supply menus, uses tools and waits for actions. It checks milestones, rescues, depth, return, totems, unlocks and save decoding. It does not prove three-star solutions, human difficulty or equivalence to a running MIDlet. [Unit tests](../tests/unit/expedition.test.ts) isolate interactions and deterministic restoration. [Browser tests](../tests/e2e/expedition.spec.ts) exercise a mining and banking trip, replay, mode switching, touch controls, reload, trading restrictions and host storage. Chrome touch emulation is the mobile check. Physical-device performance and the live Playables host remain unverified.
+The [route test](../tests/levels/expedition.test.ts) checks all records and plays the 31 menu entries, including the two separate challenges. The planner can see through fog. It issues directional inputs, buys kits, closes supply menus, uses tools and waits for actions. It checks milestones, rescues, depth, return, totems, unlocks and save decoding. The separate [three-star replay](../tests/levels/star-replay.test.ts) earns all 93 stars. See the [balance audit](expedition-audit.md) for methods and limitations. [Unit tests](../tests/unit/expedition.test.ts) isolate interactions and deterministic restoration. [Browser tests](../tests/e2e/expedition.spec.ts) exercise a mining and banking trip, replay, mode switching, touch controls, reload, trading restrictions and host storage. Chrome touch emulation is the mobile check. Physical-device performance and the live Playables host remain unverified.

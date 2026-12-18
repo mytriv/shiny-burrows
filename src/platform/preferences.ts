@@ -1,4 +1,4 @@
-const names = ['sound','fps','tips','motion'] as const;
+const names = ['sound','fps','tips','motion','route'] as const;
 type Setting = typeof names[number];
 
 // Standalone preferences live outside the campaign. In a Playables session
@@ -13,7 +13,7 @@ export class Preferences {
                 try { value = localStorage.getItem('expedition-' + name) ?? value; }
                 catch { /* Storage may be blocked in a frame. */ }
             }
-            this.values.set(name, value === null ? name !== 'motion' || !matchMedia('(prefers-reduced-motion: reduce)').matches : value !== 'off');
+            this.values.set(name, value === null ? name !== 'route' && (name !== 'motion' || !matchMedia('(prefers-reduced-motion: reduce)').matches) : value !== 'off');
         }
     }
     get(name: Setting) { return this.values.get(name) === true; }

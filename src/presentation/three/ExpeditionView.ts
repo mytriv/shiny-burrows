@@ -4,11 +4,17 @@ import type { LanternGallery } from './LanternGallery';
 import { tile, depot, barrier, passage, type Mine, type Run } from '../../core/expedition';
 
 export class ExpeditionView {
-    private gpu: WebGLRenderer;
+    readonly gpu: WebGLRenderer;
     private lastRun?: Run;
     private sheet = document.createElement('canvas');
     private ctx = this.sheet.getContext('2d');
     frames = 0;
+    private trail: number[] | undefined;
+    setTrail(cells: number[] | undefined) {
+        if (cells === this.trail) return;
+        this.trail = cells;
+        this.key = '';
+    }
     private key = '';
     private ox = 0;
     private oy = 0;
@@ -36,12 +42,12 @@ export class ExpeditionView {
         const scale = Math.min(devicePixelRatio, 2, Math.sqrt(1600000 / (w * h))), W = Math.floor(w * scale), H = Math.floor(h * scale);
         // Round only the cache key so RAF jitter near a tick boundary won't skip a draw.
         const time = s.tick + fraction;
-        const key = [W, H, s.id, Math.round(time), overview, s.supply, s.brace[s.at], s.kits.join()].join('/');
+        const key = [W, H, s.id, Math.round(time), s.action, overview, s.supply, s.brace[s.at], s.kits.join()].join('/');
         if (this.lastRun === s && this.key === key)
             return;
         this.lastRun = s;
         this.key = key;
-        if (this.sheet.width !== W || this.sheet.height !== H) {
+        if (this.sheet.width !== W || this.sheet.height !== H || this.gpu.domElement.width !== W || this.gpu.domElement.height !== H) {
             this.sheet.width = W;
             this.sheet.height = H;
             this.gpu.setSize(W, H, false);
@@ -129,6 +135,25 @@ export class ExpeditionView {
                 if (s.target === p && s.action === 'dig') drawFractures(c, s, fraction);
                 c.restore();
             }
+        // Small mint chevrons leave the centre of each rung and hazard visible.
+        if (this.trail) {
+            c.save();
+            c.lineJoin = c.lineCap = 'round';
+            for (let i=1;i<this.trail.length;i++) {
+                const a = Number(this.trail[i-1]), b = Number(this.trail[i]);
+                const x = (a%m.w + b%m.w + 1)*32;
+                const y = (Math.floor(a/m.w)+Math.floor(b/m.w)+1)*32;
+                c.save();
+                c.translate(x,y);
+                c.rotate(b-a === m.w ? Math.PI/2 : a-b === m.w ? -Math.PI/2 : b<a ? Math.PI : 0);
+                c.beginPath();
+                c.moveTo(-4,-6); c.lineTo(3,0); c.lineTo(-4,6);
+                c.strokeStyle = '#173539'; c.lineWidth = 7; c.stroke();
+                c.strokeStyle = '#97ffda'; c.lineWidth = 4; c.stroke();
+                c.restore();
+            }
+            c.restore();
+        }
         if (py>3) {
             // Motes stay within revealed air so they cannot signal hidden ore.
             for(let i=0;i<18;i++){
