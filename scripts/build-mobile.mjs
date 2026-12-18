@@ -4,6 +4,31 @@ import { dirname, join } from 'node:path';
 
 // Run after Vite for Pages only. The plain Vite build keeps the Playables SDK.
 const sdk = '<script src="https://www.youtube.com/game_api/v1"></script>';
+// Pages only. The menu navigates to a new document without the launch hash.
+// Retain only the capability flag, never Telegram sign-in or user data.
+function configureTelegramSwipes() {
+    const params = new URLSearchParams(location.hash.slice(1));
+    const key = 'shiny.telegram.swipes';
+    const [major, minor] = (params.get('tgWebAppVersion') || '').split('.').map(Number);
+    let supported = major > 7 || (major === 7 && minor >= 7);
+    try {
+        if (params.has('tgWebAppVersion')) sessionStorage.setItem(key, String(supported));
+        else supported = sessionStorage.getItem(key) === 'true';
+    } catch { /* Storage may be blocked in an iframe. */ }
+    if (!supported) return;
+    const eventType = 'web_app_setup_swipe_behavior';
+    const eventData = { allow_vertical_swipe: false };
+    try {
+        if (window.Telegram?.WebApp?.disableVerticalSwipes) {
+            window.Telegram.WebApp.disableVerticalSwipes();
+        } else if (window.TelegramWebviewProxy?.postEvent) {
+            window.TelegramWebviewProxy.postEvent(eventType, JSON.stringify(eventData));
+        } else if (window.parent !== window) {
+            window.parent.postMessage(JSON.stringify({eventType, eventData}), 'https://web.telegram.org');
+        }
+    } catch { /* An unsupported bridge must never block game startup. */ }
+}
+const telegram = '<script>(' + configureTelegramSwipes.toString() + ')()</script>';
 const output = 'dist/mobile';
 const hash = createHash('sha256');
 const files = [];
@@ -24,7 +49,7 @@ for (const root of ['dist', 'pwa']) {
         if (path.endsWith('.html')) {
             // In a Telegram iframe the SDK can mistake the parent for YouTube
             // and wait indefinitely for loadData. Both Pages variants use local saves.
-            const html = data.toString().replace(sdk, '');
+            const html = data.toString().replace(sdk, telegram);
             if (html.includes('youtube.com/game_api/') || !html.includes('</head>'))
                 throw Error('Unexpected Pages bootstrap in ' + path);
             writeFileSync(join(root, path), html);
