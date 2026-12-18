@@ -1,14 +1,12 @@
-import { CanvasTexture, LinearFilter, Mesh, MeshBasicMaterial, OrthographicCamera, PlaneGeometry, Scene, SRGBColorSpace, WebGLRenderer } from 'three';
+import { WebGLRenderer } from 'three';
 import { drawFractures } from './Fractures';
 import type { LanternGallery } from './LanternGallery';
 import { tile, depot, barrier, passage, type Mine, type Run } from '../../core/expedition';
 
 export class ExpeditionView {
     private gpu: WebGLRenderer;
-    private scene = new Scene();
-    private camera = new OrthographicCamera(-1, 1, 1, -1, .1, 10);
+    private lastRun?: Run;
     private sheet = document.createElement('canvas');
-    private map = new CanvasTexture(this.sheet);
     private ctx = this.sheet.getContext('2d');
     frames = 0;
     private key = '';
@@ -17,20 +15,18 @@ export class ExpeditionView {
     private size = 64;
     constructor(private host: HTMLElement, private gallery: LanternGallery) {
         this.gpu = new WebGLRenderer({ antialias: true, powerPreference: 'low-power' });
-        this.map.colorSpace = SRGBColorSpace;
-        this.map.generateMipmaps = false;
-        this.map.minFilter = LinearFilter;
-        this.camera.position.z = 2;
-        this.scene.add(new Mesh(new PlaneGeometry(2, 2), new MeshBasicMaterial({ map: this.map, transparent: true, depthTest: false })));
+        // Let the browser composite effects without a full-resolution texture upload per frame.
+        this.sheet.className = 'effects';
+        this.sheet.setAttribute('aria-hidden', 'true');
         this.gpu.domElement.dataset.view = '3d';
-        host.append(this.gpu.domElement);
+        host.append(this.gpu.domElement, this.sheet);
     }
     cell(m: Mine, x: number, y: number) {
         const r = this.gpu.domElement.getBoundingClientRect();
         const u = Math.floor((x - r.left) * this.sheet.width / r.width / this.size + this.ox), v = Math.floor((y - r.top) * this.sheet.height / r.height / this.size + this.oy);
         return u < 0 || u >= m.w || v < 0 || v >= m.h ? -1 : v * m.w + u;
     }
-    draw(m: Mine, s: Run, overview = false) {
+    draw(m: Mine, s: Run, overview = false, fraction = 0) {
         const c = this.ctx;
         if (!c)
             return;
@@ -38,18 +34,20 @@ export class ExpeditionView {
         if (!w || !h)
             return;
         const scale = Math.min(devicePixelRatio, 2, Math.sqrt(1600000 / (w * h))), W = Math.floor(w * scale), H = Math.floor(h * scale);
-        const key = [W, H, s.id, s.tick >> 1, overview, s.supply, s.brace[s.at], s.kits.join()].join('/');
-        if (this.key === key)
+        // Round only the cache key so RAF jitter near a tick boundary won't skip a draw.
+        const time = s.tick + fraction;
+        const key = [W, H, s.id, Math.round(time), overview, s.supply, s.brace[s.at], s.kits.join()].join('/');
+        if (this.lastRun === s && this.key === key)
             return;
+        this.lastRun = s;
         this.key = key;
         if (this.sheet.width !== W || this.sheet.height !== H) {
-            this.map.dispose();
             this.sheet.width = W;
             this.sheet.height = H;
             this.gpu.setSize(W, H, false);
         }
         const z = this.size = overview ? Math.min(W / m.w, H / m.h) : Math.min(W / Math.min(11, Math.max(6, 7 * w / h)), H / 5);
-        const moving = ['walk', 'climb'].includes(s.action), f = moving ? 1 - s.left / s.duration : 0;
+        const moving = ['walk', 'climb'].includes(s.action), f = moving ? 1 - (s.left - fraction) / s.duration : 0;
         const px = s.at % m.w + (s.target % m.w - s.at % m.w) * f, py = Math.floor(s.at / m.w) + (Math.floor(s.target / m.w) - Math.floor(s.at / m.w)) * f;
         const bound = (v: number, span: number, world: number) => span >= world ? (world - span) / 2 : Math.min(world - span, Math.max(0, v + .5 - span / 2));
         const ox = this.ox = bound(px, W / z, m.w), oy = this.oy = bound(py, H / z, m.h);
@@ -63,7 +61,7 @@ export class ExpeditionView {
             this.gpu.setScissor(Math.round(-ox*z), Math.round(H-(m.h-oy)*z), Math.round(m.w*z), Math.round(m.h*z));
             this.gpu.setScissorTest(true);
         }
-        gallery.render(this.gpu,m,s,ox,oy,W/z,H/z,px,py,overview);
+        gallery.render(this.gpu,m,s,ox,oy,W/z,H/z,px,py,overview,fraction);
         if (letterbox) this.gpu.setScissorTest(false);
         c.setTransform(z / 64, 0, 0, z / 64, -ox * z, -oy * z);
         const rect = (color: string, x: number, y: number, a: number, b: number) => {
@@ -85,7 +83,7 @@ export class ExpeditionView {
             c.fillStyle = color;
             c.fillText(text, x, y);
         };
-        const pulse = Math.sin(s.tick * .13);
+        const pulse = Math.sin(time * .13);
         const glow = (x:number,y:number,r:number,light:string) => {
             const gradient=c.createRadialGradient(x,y,0,x,y,r);
             gradient.addColorStop(0,light);
@@ -111,7 +109,7 @@ export class ExpeditionView {
                 if (depot(t) && !depot(tile(s,p-1))) label('BANK',44,-18,'#ffde72',18);
                 if (s.ore[p]) {
                     glow(32,32,41,'#ffb90044');
-                    const flare=Math.sin(s.tick*.064+p);
+                    const flare=Math.sin(time *.064+p);
                     if(flare>.6)label('✦',20,29,'#fff8b6',18*flare);
                 }
                 if (t===39 || t===40) glow(32,34,41,t===39?'#00ecff99':'#d965ff99');
@@ -128,17 +126,17 @@ export class ExpeditionView {
                     rect('#ff70277a', 0, 0, 64, 64);
                 if (s.fuses.some(a => a.area.includes(p) && a.due - s.tick < 10))
                     circle('#ffda79af', 32, 32, 28 + pulse * 5);
-                if (s.target === p && s.action === 'dig') drawFractures(c, s);
+                if (s.target === p && s.action === 'dig') drawFractures(c, s, fraction);
                 c.restore();
             }
         if (py>3) {
             // Motes stay within revealed air so they cannot signal hidden ore.
             for(let i=0;i<18;i++){
-                const u=px+.5+1.9*Math.sin(i*7.2+s.tick*.003);
-                const v=py+.5+1.6*Math.cos(i*13.9+s.tick*.009);
+                const u=px+.5+1.9*Math.sin(i*7.2+time *.003);
+                const v=py+.5+1.6*Math.cos(i*13.9+time *.009);
                 const p=Math.floor(u)+Math.floor(v)*m.w;
                 if(u>=0&&u<m.w&&v>=4&&s.fog[p]===2&&passage(tile(s,p)))
-                    circle('#ffe686a8',u*64,v*64,1+.65*Math.sin(i+s.tick*.05));
+                    circle('#ffe686a8',u*64,v*64,1+.65*Math.sin(i+time *.05));
             }
         }
         if (s.fuses.length || s.warnings.length) {
@@ -148,10 +146,6 @@ export class ExpeditionView {
                     rect('#ffd967', x + 3, y + 3, 58 * (w.due ? Math.min(1, (w.due - s.tick) / 60) : 1), 4);
             }
         }
-        this.map.needsUpdate = true;
-        this.gpu.autoClear = false;
-        this.gpu.render(this.scene, this.camera);
         this.frames++;
-        this.gpu.autoClear = true;
     }
 }

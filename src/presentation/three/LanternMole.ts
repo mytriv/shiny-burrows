@@ -30,6 +30,7 @@ export function createMole(scene: T.Object3D, compact = false) {
         obj.rotation.x = Math.PI / 2;
     }
     const eyes: T.Group[] = [], paws: T.Group[] = [], feet: T.Group[] = [];
+    const arms: T.Mesh[] = [], hips: T.Mesh[] = [];
     const mole = group(scene, -.48, .02, .28);
     mole.rotation.y = .72;
     const fur = '#63393c', dark = '#442634', cream = '#ffca94', pink = '#f37c73', hat = glossy('#ffa610'), gold = glossy('#ffbf14'), eye = glossy('#200f1a', .12);
@@ -38,7 +39,7 @@ export function createMole(scene: T.Object3D, compact = false) {
     ball(body, cream, 0, .86, .27, .54, .67, .5);
     ball(body, dark, 0, .64, -.91, .24, .25, .32);
     for (const s of [-1, 1]) {
-        ball(body, fur, s * .5, .41, -.24, .39, .39, .48);
+        hips.push(ball(body, fur, s * .5, .41, -.24, .39, .39, .48));
         const foot = group(body, 0, 0, 0);
         feet.push(foot);
         ball(foot, pink, s * .5, .164, .045, .36, .17, .45);
@@ -46,7 +47,9 @@ export function createMole(scene: T.Object3D, compact = false) {
             ball(foot, pink, s * .5 + i * .17, .136, .395 - Math.abs(i) * .047, .118, .112, .175);
         const paw = group(body, 0, 0, 0);
         paws.push(paw);
-        ball(paw, fur, s * .64, .91, .23, .27, .46, .29).rotation.x = .64;
+        const arm = ball(paw, fur, s * .64, .91, .23, .27, .46, .29);
+        arm.rotation.x = .64;
+        arms.push(arm);
         ball(paw, pink, s * .63, .711, .516, .241, .205, .215);
         for (let i = -1; i <= 1; i++)
             ball(paw, '#ff9b84', s * .63 + i * .125, .68, .654, .078, .132, .105);
@@ -84,5 +87,5 @@ export function createMole(scene: T.Object3D, compact = false) {
         nose.scale.y = .155 + .012 * sniff;
         nose.position.z = 1.113 + .015 * sniff;
     }
-    return { mole, head, body, helmet, gold, paws, feet, expression };
+    return { mole, head, body, helmet, gold, paws, feet, arms, hips, expression };
 }

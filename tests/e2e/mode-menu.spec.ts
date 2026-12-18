@@ -17,7 +17,7 @@ test('only Expedition can launch, Burrows remains locked across rotation', async
     await expect(page.locator('#mode')).toHaveText('Expedition');
     await page.locator('#play').tap();
     await expect(page.locator('#card h1')).toHaveText('Expedition');
-    await expect(page.locator('#shaft canvas')).toHaveAttribute('data-view','3d');
+    await expect(page.locator('#shaft canvas[data-view]')).toHaveAttribute('data-view','3d');
     await page.locator('[data-cmd=menu]').tap();
     await expect(page.locator('#play')).toBeEnabled();
 });

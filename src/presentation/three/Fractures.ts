@@ -14,8 +14,8 @@ const fractures: Branch[] = [
     [.78, 1, 1.4, [19, 36], [13, 30], [6, 32]],
 ];
 
-export function drawFractures(c: CanvasRenderingContext2D, s: Run) {
-    const progress = 1 - s.left / s.duration;
+export function drawFractures(c: CanvasRenderingContext2D, s: Run, fraction = 0) {
+    const progress = 1 - (s.left - fraction) / s.duration;
     const delta = s.target - s.at;
     c.save();
     c.translate(32, 32);

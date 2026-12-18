@@ -2,6 +2,23 @@ import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { createMole } from './LanternMole';
 import { barrier, depot, passage, tile, type Mine, type Run } from '../../core/expedition';
+// One diagonal pair stays planted while the other crosses it. Sampling by
+// world height reverses the gait on descent and keeps it continuous across cells.
+export function ladderStep(row: number, side: number) {
+    const height = -row * 3 - .5;
+    const rung = Math.floor(height);
+    const t = height - rung;
+    if ((rung & 1) === side) return { y: rung / 3, lift: 0 };
+    return {
+        y: (rung - 1 + 2 * t * t * (3 - 2 * t)) / 3,
+        lift: Math.sin(Math.PI * t) ** 2
+    };
+}
+
+function climbingThrough(s: Run, p: number) {
+    return s.action === 'climb' && (s.at === p || s.target === p);
+}
+
 // Reuse instance buffers as the camera moves. One draw call per shape and finish.
 class Batch {
     private mesh: T.InstancedMesh;
@@ -70,6 +87,9 @@ export class LanternGallery {
     private lamp = new T.PointLight(0xffaf50, 2.1, 3.8, 1.8);
     private sky = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({vertexColors:true}));
     private marker = new T.Mesh(new T.TorusGeometry(.61,.095,6,24),new T.MeshBasicMaterial({color:0xffe353}));
+    private climbWeight = 0;
+    private poseTime = 0;
+    private shadow: T.Mesh;
     private stamp = '';
     private run?: Run;
     private readonly tilt = .21;
@@ -90,16 +110,57 @@ export class LanternGallery {
         // Keep the light just ahead of the lens as the mole turns, climbs and swings.
         this.hero.helmet.add(this.lamp);
         this.lamp.position.set(0, .253, 1.65);
-        const disc = new T.Mesh(new T.CircleGeometry(.42, 24), new T.MeshBasicMaterial({ color: 0x1d0d20, transparent: true, opacity: .45, depthWrite: false }));
+        const disc = this.shadow = new T.Mesh(new T.CircleGeometry(.42, 24), new T.MeshBasicMaterial({ color: 0x1d0d20, transparent: true, opacity: .45, depthWrite: false }));
         disc.scale.set(2.42, .55, 1);
         disc.position.set(0, .01, -.16);
         this.hero.mole.add(disc);
     }
 
-    private ladder(x: number, y: number) {
+    private poseLadder(row: number, direction: number) {
+        const { mole, body, paws, feet, arms, hips, head } = this.hero;
+        const weight = T.MathUtils.smoothstep(this.climbWeight, 0, 1);
+        const blend = (from: number, to: number) => T.MathUtils.lerp(from, to, weight);
+        this.shadow.visible = weight < .5;
+        body.scale.x = 1 - .1 * weight;
+        const sway = this.motion ? Math.sin(row * Math.PI * 3) : 0;
+        mole.rotation.y = blend(mole.rotation.y, Math.sign(mole.rotation.y) * Math.PI);
+        mole.position.z = blend(mole.position.z, .15);
+        body.position.y *= 1 - weight;
+        body.rotation.z *= 1 - weight;
+        body.rotation.x *= 1 - weight;
+        head.rotation.x = blend(head.rotation.x, this.motion ? direction * .19 : 0);
+        head.position.x = weight * sway * .065;
+        const left = ladderStep(row, 0), right = ladderStep(row, 1);
+        if (!direction) left.lift = right.lift = 0;
+        for (let i = 0; i < 2; i++) {
+            const paw = paws[i], foot = feet[i], arm = arms[i], hip = hips[i], side = i ? 1 : -1;
+            if (!paw || !foot || !arm || !hip) continue;
+            const grip = i ? right : left, step = i ? left : right;
+            // Convert rung heights to local coordinates. Fingers hook one rung
+            // above the opposite foot, whose sole rests on the top of the wood.
+            const localY = (y: number) => (y - mole.position.y) / mole.scale.y;
+            paw.position.x = weight * side * (.42 + .08 * grip.lift);
+            paw.position.y = blend(paw.position.y, localY(grip.y + 1/3) - .65);
+            paw.position.z = blend(paw.position.z, .19 - .25 * grip.lift);
+            paw.rotation.x *= 1 - weight;
+            foot.position.x = weight * side * (.36 + .05 * step.lift);
+            foot.position.y = blend(foot.position.y, localY(step.y + .041));
+            foot.position.z = blend(foot.position.z, .29 - .42 * step.lift);
+            foot.rotation.x *= 1 - weight;
+            // Keep shoulders and haunches attached throughout each reach.
+            arm.position.x = side * (.64 - .18 * weight);
+            arm.position.y = .91 - .55 * weight * paw.position.y;
+            arm.rotation.x = .64 + weight * paw.position.y;
+            hip.scale.set(.39 - .06 * weight, .39 - .05 * weight, .48 - .1 * weight);
+            hip.position.y = .41 + weight * (.08 + .58 * foot.position.y);
+            hip.position.z = -.24 + .16 * weight;
+        }
+    }
+
+    private ladder(x: number, y: number, surface = false) {
         for (const sign of [-1, 1])
-            this.blocks.add(0xb46a32, x + sign * .29, y, -.28, .102, 1.05, .14);
-        for (let i = -1; i <= 1; i++) {
+            this.blocks.add(0xb46a32, x + sign * .29, surface ? y - 1/6 : y, -.28, .102, surface ? 1.05 - 1/3 : 1.05, .14);
+        for (let i = -1; i <= (surface ? 0 : 1); i++) {
             this.blocks.add(0xf2a456, x, y + i / 3, -.17, .76, .081, .099);
             for (const sign of [-1, 1])
                 this.rounds.add(0x623029, x + sign * .29, y + i / 3, -.117, .05, .05, .032);
@@ -273,8 +334,8 @@ export class LanternGallery {
                 if (row === 3) {
                     if (depot(t))
                         this.bank(x, y);
-                    if ([23, 61, 62].includes(t))
-                        this.ladder(x, y - .51);
+                    if ([23, 61, 62].includes(t) || climbingThrough(s, p))
+                        this.ladder(x, y, true);
                     else {
                         this.blocks.add(0x7cac3a, x, y - .45, -.22, 1, .118, .91);
                         if (!depot(t) && p % 3 === 0) {
@@ -300,7 +361,7 @@ export class LanternGallery {
                 }
                 if(s.gas[p])for(let i=-1;i<=1;i++)
                     this.mist.add(0x87ed47,x+i*.25,y+.11*Math.sin(p+i),.43,.57,.53,.49,i+p);
-                if (s.rung[p])
+                if (row > 3 && (s.rung[p] || climbingThrough(s, p)))
                     this.ladder(x, y);
                 if (s.brace[p])
                     this.arch(x, y);
@@ -323,9 +384,20 @@ export class LanternGallery {
             batch.commit();
     }
 
-    render(gpu: Pick<T.WebGLRenderer, 'render'>, m: Mine, s: Run, ox: number, oy: number, w: number, h: number, px: number, py: number,overview=false) {
+    render(gpu: Pick<T.WebGLRenderer, 'render'>, m: Mine, s: Run, ox: number, oy: number, w: number, h: number, px: number, py: number,overview=false, fraction=0) {
         const left = Math.floor(ox) - 1, top = Math.floor(oy) - 1, right = Math.ceil(ox + w) + 1, bottom = Math.ceil(oy + h) + 1;
-        const key = [overview,left, top, right, bottom, s.turn, s.fuses.length, s.warnings.length, s.kits.join()].join('/');
+        const key = [s.action === 'climb' ? s.target : -1, overview,left, top, right, bottom, s.turn, s.fuses.length, s.warnings.length, s.kits.join()].join('/');
+        const previousWeight = this.climbWeight;
+        const time = s.tick + fraction;
+        const hanging = s.action === 'idle' && s.at >= 4 * m.w && s.rung[s.at] && s.rung[s.at + m.w];
+        const climb = s.action === 'climb' || hanging;
+        if (this.run !== s || !this.motion || time < this.poseTime) {
+            this.climbWeight = climb ? 1 : 0;
+        } else {
+            const delta = (time - this.poseTime) / 7;
+            this.climbWeight = T.MathUtils.clamp(this.climbWeight + (climb ? delta : -delta), 0, 1);
+        }
+        this.poseTime = time;
         if (this.run !== s || this.stamp !== key) {
             this.run = s;
             this.stamp = key;
@@ -342,10 +414,9 @@ export class LanternGallery {
         const { mole, head, body, paws, feet } = this.hero;
         this.marker.visible=overview;
         this.marker.position.set(px,-py+.2,1.1);
-        const moving = s.action === 'walk' || s.action === 'climb';
+        const moving = s.action === 'walk';
         const digging = s.action === 'dig' || s.action === 'strike';
-        const climb = s.action === 'climb';
-        const phase = s.duration ? 1 - s.left / s.duration : 0;
+        const phase = s.duration ? 1 - (s.left - fraction) / s.duration : 0;
         const stride = moving ? Math.sin(phase * Math.PI * 2) : 0;
         const lift = Math.abs(stride);
         const strokes = Math.max(1, Math.round(s.duration / 19));
@@ -355,10 +426,10 @@ export class LanternGallery {
         const push = reach - windup * .2;
         const vertical = Math.abs(s.target - s.at) === m.w;
         const pitch = vertical ? Math.sign(s.target - s.at) : 0;
-        const breath = this.motion ? Math.sin(s.tick * .066) : 0;
-        if (this.motion) this.hero.expression(s.tick/60);
+        const breath = this.motion ? Math.sin((s.tick + fraction) * .066) : 0;
+        if (this.motion) this.hero.expression((s.tick + fraction)/60);
         mole.position.set(px + s.face * (vertical ? 0 : push * .073), -py - .436, .18);
-        mole.rotation.y = s.face * (climb ? .36 : .81) + (this.motion ? .085 * stride : 0);
+        mole.rotation.y = s.face * .81 + (this.motion ? .085 * stride : 0);
         head.position.y = 1.66 + .034 * breath - .045 * lift;
         head.rotation.x = this.motion ? pitch * (digging ? .28 * reach : climb ? .14 : 0) : 0;
         head.rotation.z = this.motion ? -.07 * stride + .028 * breath : 0;
@@ -370,15 +441,17 @@ export class LanternGallery {
             const step = (i ? 1 : -1) * stride;
             const lead = (Math.floor(phase * strokes) + i) % 2 === 0;
             const swing = push * (lead ? 1 : .45);
+            paw.position.x = 0;
             paw.position.z = swing * .52 + step * .2;
-            paw.position.y = digging ? .18 - swing * pitch * .49 : climb ? .39 + step * .32 : .04 * step;
+            paw.position.y = digging ? .18 - swing * pitch * .49 : .04 * step;
             paw.rotation.x = this.motion ? .12 * step - .18 * swing : 0;
         });
         feet.forEach((foot, i) => {
             const step = (i ? 1 : -1) * stride;
-            foot.position.set(0, Math.max(0, step) * (climb ? .31 : .16), -step * .22);
+            foot.position.set(0, Math.max(0, step) * .16, -step * .22);
             foot.rotation.x = this.motion ? -.17 * step : 0;
         });
+        if (previousWeight || this.climbWeight) this.poseLadder(py, climb && !hanging ? pitch : 0);
         // Debris follows short ballistic arcs from the struck face. No simulation RNG.
         this.chips.reset();
         if (this.motion && !overview && s.action === 'dig' && stroke > .41 && s.fog[s.target] === 2) {

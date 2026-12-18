@@ -91,7 +91,7 @@ test('touch tap, swipe, hold, release and cancellation work without legacy art',
     await page.waitForTimeout(1400);
     await expect(shaft).toHaveAttribute('data-cell','2,5');
     await page.locator('[data-cmd=map]').tap();
-    await page.locator('#shaft canvas').tap();
+    await page.locator('#shaft canvas[data-view]').tap();
     await expect(shaft).toHaveAttribute('data-cell','2,5');
     expect(images).toEqual([]);
 });
@@ -130,7 +130,7 @@ test('3D host readiness, pause, resize, map and cloud save', async ({ page }) =>
     await expect(shaft).toHaveAttribute('data-cell', '3,3');
     await press('map');
     await expect(page.locator('#news')).toContainText('Tap to return');
-    await page.locator('#shaft canvas').tap();
+    await page.locator('#shaft canvas[data-view]').tap();
     await press('pause');
     const saved = await page.evaluate(() => Reflect.get(window, 'lastSave'));
     expect(saved.classic).toBe(17);
@@ -151,16 +151,16 @@ test('FPS counts rendered frames and can be toggled from both menus', async ({pa
     await expect(page.locator('#fps')).toHaveText(/^[1-9]\d* FPS$/);
 });
 
-test('retired 60 FPS link uses the normal draw cadence', async ({page}) => {
+test('Expedition draws at 60 FPS by default on a simulated display', async ({page}) => {
     await page.clock.install({time:new Date('2026-10-24T00:00:00Z')});
     await page.clock.pauseAt(new Date('2026-10-24T00:00:01Z'));
-    await page.goto('/?expedition=3d&fps=60');
+    await page.goto('/?expedition');
     await page.clock.runFor(250);
     for (const id of ['level0','resume']) await page.locator('[data-cmd="'+id+'"]').dispatchEvent('click');
     await page.clock.runFor(1200);
     const fps = parseInt(await page.locator('#fps').innerText());
-    expect(fps).toBeGreaterThanOrEqual(28);
-    expect(fps).toBeLessThanOrEqual(32);
+    expect(fps).toBeGreaterThanOrEqual(57);
+    expect(fps).toBeLessThanOrEqual(63);
     await page.keyboard.press('Escape');
     await expect(page.locator('#frame-report')).toHaveCount(0);
 });

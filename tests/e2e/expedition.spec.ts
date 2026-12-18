@@ -100,7 +100,7 @@ test('mode menu opens Expedition, touch and keyboard position survive reload', a
     await cell('2,4');
     await cmd('map').tap();
     await expect(page.locator('#news')).toHaveText('Tap to return');
-    await page.locator('#shaft canvas').tap();
+    await page.locator('#shaft canvas[data-view]').tap();
     await cmd('pause').tap();
     await page.reload();
     await cmd('resume').tap();

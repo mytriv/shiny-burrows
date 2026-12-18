@@ -243,7 +243,7 @@ export function mineBackdrop(parent, motion) {
     mole.rotation.y = .35;
     camera.position.set(0, 5.6, 20);
     camera.lookAt(0, 1.22, 0);
-    let request = 0, last = 0, paused = false;
+    let request = 0, last = -1, paused = false;
     function resize() {
         const w = parent.clientWidth, h = parent.clientHeight;
         if (!w || !h || paused)
@@ -263,9 +263,9 @@ export function mineBackdrop(parent, motion) {
         if (paused)
             return;
         request = requestAnimationFrame(animate);
-        if (!motion() || time - last < 1000 / 24)
+        if (!motion() || Math.round(time * 60 / 1000) === last)
             return;
-        last = time;
+        last = Math.round(time * 60 / 1000);
         const seconds = time / 1000;
         expression(seconds);
         const wave = Math.max(0, Math.sin(seconds * .95)) ** 6;

@@ -652,7 +652,7 @@ export class ExpeditionScene extends Phaser.Scene {
         }
         if (!this.panel) this.guidePlayer(s);
         if (!this.panel || this.panel === 'aim' || this.panel === 'overview')
-            this.view?.draw(m, s, !!this.panel);
+            this.view?.draw(m, s, !!this.panel, this.panel ? 0 : Math.min(1, this.acc * 60 / 1000));
         // Count completed draws, excluding cached frames and simulation catch-up ticks.
         if (this.fpsEnabled && this.view && !el('fps').hidden) {
             const now = performance.now(), elapsed = now - this.sampleStart;
