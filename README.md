@@ -1,12 +1,14 @@
-# Shiny Burrows — Milestone C
+# Shiny Burrows
 
-Choose **Classic**, **Expedition**, **Expedition 3D** or **3D Demo** on the start screen. Use **Mode menu** to return. The two Expedition options share a campaign and active save. See [Expedition controls and verification](docs/EXPEDITION.md).
+Choose **Expedition** and press **Play** to enter the 3D mines. **Burrows** is locked while in development. Lantern Hollow is now the animated Three.js menu backdrop. [Controls and game rules](docs/EXPEDITION.md)
 
-[Play Shiny Burrows](https://mytriv.github.io/shiny-burrows/) · [GitHub repository](https://github.com/mytriv/shiny-burrows)
+Both ?expedition and the legacy ?expedition=3d route open the same game and save. ?classic returns to the menu. The production build excludes Classic, the 2D Expedition renderer, sprite sheets and the standalone demo.
 
-Direct links use `?classic`, `?expedition`, `?expedition=3d` and `lantern-hollow.html`. Expedition 3D uses a fixed gameplay camera. The separate 3D demo allows free inspection of Lantern Hollow.
+Run npm run build for the Playables bundle. For standalone testing, follow it with node scripts/build-mobile.mjs and npm run preview. The Pages build also includes the installable app at /mobile/. The menu works with touch, mouse and arrow keys. Use npm run test:browser after building. Historical Classic browser tests live under tests/legacy-classic.
 
-GitHub Pages builds and publishes `main` automatically after unit tests, typecheck, lint and production build. Deployment details: [GITHUB-PAGES](docs/GITHUB-PAGES.md).
+[Play Shiny Burrows](https://mytriv.github.io/shiny-burrows/) · [Deployment](docs/GITHUB-PAGES.md)
+
+## Archived Classic development notes
 
 Current authority: [Milestone C hazards and tools](docs/MILESTONE-C-REQUEST.md), preserving [B.6 presentation](docs/MILESTONE-B6.md), [B.5 controls](docs/MILESTONE-B5-REQUEST.md) and [B discovery](docs/MILESTONE-B-REQUEST.md). Rules and migration decisions: [MILESTONE-C](docs/MILESTONE-C.md). C is implemented locally; publishing it is a separate step. D–G remain deferred. Actual validation and limitations are in [implementation status](IMPLEMENTATION_STATUS.md).
 

@@ -70,22 +70,21 @@ test.beforeEach(async ({ page }) => {
     await stubPlayablesSdk(page);
     await page.setViewportSize({ width: 390, height: 844 });
 });
-test('classic menu opens expedition, touch and keyboard position survive reload', async ({ page }) => {
+test('mode menu opens Expedition, touch and keyboard position survive reload', async ({ page }) => {
     const cmd = (name: string) => page.locator('[data-cmd="' + name + '"]');
     const cell = (pos: string) => expect(page.locator('#shaft')).toHaveAttribute('data-cell', pos);
     await page.goto('/?classic');
-    await page.locator('#pause').tap();
-    await page.locator('#expedition').tap();
+    await page.locator('#play').tap();
     await expect(page.locator('[data-cmd^=level]')).toHaveCount(31);
     await expect(cmd('level3')).toBeDisabled();
     await cmd('level0').tap();
     await cmd('resume').tap();
     await cell('4,3');
-    await cmd('left').tap();
+    await page.touchscreen.tap(130, 228);
     await cell('3,3');
     await page.keyboard.press('ArrowLeft');
     await cell('2,3');
-    await cmd('down').tap();
+    await page.touchscreen.tap(162, 293);
     await cell('2,4');
     await cmd('map').tap();
     await expect(page.locator('#news')).toHaveText('Tap to return');
@@ -98,10 +97,8 @@ test('classic menu opens expedition, touch and keyboard position survive reload'
     await cmd('finish').tap();
     await cmd('levels').tap();
     await expect(cmd('level3')).toBeDisabled();
-    await cmd('classic').click();
-    await expect(page.locator('#menu-play')).toBeVisible();
-    await page.locator('#menu-play').tap();
-    await expect(page.locator('#pause')).toBeVisible();
+    await cmd('menu').click();
+    await expect(page.locator('#play')).toBeVisible();
 });
 test('shop requires bank, checks funds and a fresh attempt restores kits', async ({ page }) => {
     await page.goto('/?expedition');
@@ -111,7 +108,7 @@ test('shop requires bank, checks funds and a fresh attempt restores kits', async
     await press('shop');
     await expect(page.locator('#news')).toContainText('surface bank');
     for (const x of [5, 6]) {
-        await press('right');
+        await page.keyboard.press('ArrowRight');
         await expect(page.locator('#shaft')).toHaveAttribute('data-cell', x + ',3');
     }
     await press('shop');

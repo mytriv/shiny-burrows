@@ -2,11 +2,13 @@ import Phaser from 'phaser';
 import { challenge, mines, journal, enter, finish, tick, stars, capacity, price, tile, depot, use, buy, sense, type Mine } from '../../core/expedition';
 import { decode, encode, type Book } from '../../platform/expeditionSave';
 import { ExpeditionView } from '../three/ExpeditionView';
-import type { LanternGallery } from '../three/LanternGallery';
+import { dock, meters, pauseButton } from './MiningHud';
+import { LanternGallery } from '../three/LanternGallery';
 import { YouTubePlayables } from '../../platform/youtube-playables';
 import './expedition.css';
 const el = (id: string) => document.getElementById(id) as HTMLElement;
 const button = (id: string, text: string, disabled = false) => '<button data-cmd="' + id + '" ' + (disabled ? 'disabled' : '') + '>' + text + '</button>';
+const title = (mine: Mine) => mine.title.replaceAll('"', '').replace(/^(\d+)\.\s*/, '$1. ');
 const key = 'shiny-expedition-v1';
 const directions = ['left', 'up', 'down', 'right'];
 const keys: Record<string, string> = {
@@ -25,7 +27,7 @@ const keys: Record<string, string> = {
 };
 
 export class ExpeditionScene extends Phaser.Scene {
-    protected gallery?: LanternGallery;
+
     private book: Book = { version: 1, j: journal(), s: null };
     private mine = mines[0] as Mine;
     private view?: ExpeditionView;
@@ -50,19 +52,13 @@ export class ExpeditionScene extends Phaser.Scene {
         try {
             if (!this.host.active) this.fpsEnabled = localStorage.getItem('expedition-fps') !== 'off';
         } catch { /* Storage is optional. */ }
-        const arrows = this.gallery ? '' : directions.map((d,i)=>button(d,['◀','▲','▼','▶'][i]??'')).join('');
-        document.body.innerHTML = `<div id="rush"><div id="meters"></div><div id="shaft"><span id="fps" hidden></span></div><div id="news"></div>
- <div id="pad">${arrows}${button('tools', 'Kits')}${button('shop', 'Shop')}${button('map', 'Map')}${button('pause', 'Ⅱ')}</div>
- <div id="shade"><div id="card">Unpacking expedition…</div></div></div>`;
-        for (const [i, name] of ['Left', 'Up', 'Down', 'Right', 'Equipment', 'Shop', 'Map', 'Pause'].slice(this.gallery?4:0).entries()) {
-            el('pad').children[i]?.setAttribute('aria-label', name);
-        }
-        if (this.gallery) {
-            el('rush').classList.add('gallery');
-            el('shaft').insertAdjacentHTML('beforeend','<div id="stick" hidden aria-hidden="true"><i></i></div>');
-            this.bindSteering();
-        }
-        this.view = new ExpeditionView(el('shaft'),this.gallery);
+        document.body.innerHTML = `<div id="rush">
+            <div id="shaft"><span id="fps" hidden></span><div id="stick" hidden aria-hidden="true"><i></i></div></div>
+            <header><div id="meters"></div>${pauseButton}</header><div id="news"></div>
+            <div id="pad">${dock}</div>
+            <div id="shade"><div id="card">Unpacking expedition…</div></div></div>`;
+        this.bindSteering();
+        this.view = new ExpeditionView(el('shaft'), new LanternGallery());
         const clear = () => {
             this.resetTouch();
             this.pad.clear();
@@ -286,9 +282,9 @@ export class ExpeditionScene extends Phaser.Scene {
             this.show(this.panel);
             return;
         }
-        if (cmd === 'classic' || cmd === 'menu') {
+        if (cmd === 'menu') {
             this.save();
-            void this.saving.then(() => location.assign(cmd === 'classic' ? '?classic' : './'));
+            void this.saving.then(() => location.assign('./'));
             return;
         }
         if (/^level\d+$/.test(cmd)) {
@@ -385,7 +381,9 @@ export class ExpeditionScene extends Phaser.Scene {
         this.last = '';
         const { s, j } = this.book, m = this.mine;
         const shade = el('shade');
+        el('rush').classList.toggle('map-open', mode === 'overview' || mode === 'aim');
         shade.hidden = !mode || mode === 'aim' || mode === 'overview';
+        el('rush').classList.toggle('panel-open', !shade.hidden);
         el('fps').hidden = !shade.hidden || !this.fpsEnabled;
         el('fps').textContent = '– FPS';
         this.sampleStart = performance.now();
@@ -395,25 +393,25 @@ export class ExpeditionScene extends Phaser.Scene {
         if (s)
             this.view?.draw(m, s);
         const back = button('resume', 'Back to mine');
-        let html = '<small>SHINY BURROWS　/　GOLD RUSH</small>';
+        let html = '';
         if (!this.ready)
             html += '<p>Save unavailable. Progress is session only.</p>';
         if (mode === 'levels' || mode === 'pause')
-            html += button('fps', this.fpsEnabled ? 'FPS: On' : 'FPS: Off');
+            html += '<div class="actions">' + button('menu', '‹ Menu') + button('fps', this.fpsEnabled ? 'FPS: On' : 'FPS: Off') + '</div>';
         if (mode === 'levels') {
-            html += '<h1>Expedition' + (this.gallery ? ' 3D' : '') + '</h1><p>' + j.stars.reduce((a, b) => a + b, 0) + ' stars　·　' + j.totems.length + '/6 totems</p>';
+            html += '<h1>Expedition</h1><p>' + j.stars.reduce((a, b) => a + b, 0) + ' stars　·　' + j.totems.length + '/6 totems</p>';
             for (const zone of new Set(mines.filter(v => v.menu).map(v => v.zone))) {
                 html += '<h3>' + zone + '</h3><div class="choices">';
                 for (const l of mines.filter(v => v.menu && v.zone === zone)) {
                     const i = l.index ?? -1, open = challenge(i) || j.open.includes(i);
-                    html += button('level' + i, (open ? '' : '◇ ') + l.title.replaceAll('"', '') + '<br><small>' + (challenge(i) ? 'Challenge / ' : '') + (open ? '★'.repeat(j.stars[i] ?? 0) + ' ' + (j.best[i] || 'Explore') : 'Locked') + '</small>', !open);
+                    html += button('level' + i, (open ? '' : '◇ ') + title(l) + '<br><small>' + (challenge(i) ? 'Challenge / ' : '') + (open ? '★'.repeat(j.stars[i] ?? 0) + ' ' + (j.best[i] || 'Explore') : 'Locked') + '</small>', !open);
                 }
                 html += '</div>';
             }
-            html += '<p>Earn a star in mine 3 to open the next pair. Clear both mines in each pair to advance. The last two bonus challenges are separate from campaign progression. Six totems unlock the Legendary Mine.</p>' + button('classic', 'Classic burrows');
+            html += '<p>Earn a star in mine 3 to open the next pair. Clear both mines in each pair to advance. The last two bonus challenges are separate from campaign progression. Six totems unlock the Legendary Mine.</p>';
         }
         else if (s) {
-            html += '<h2>' + m.title.replaceAll('"', '') + '</h2>';
+            html += '<h2>' + title(m) + '</h2>';
             if (mode === 'brief' || mode === 'pause' || mode === 'result') {
                 const goals = m.goals;
                 html += '<h3>' + ('★'.repeat(stars(m, s)) || '☆') + '　' + s.money.toLocaleString('en-US') + ' gold</h3><p>Stars at ' + goals.milestones.join(' / ') + '</p>';
@@ -428,13 +426,11 @@ export class ExpeditionScene extends Phaser.Scene {
                 if (mode === 'result')
                     html += '<p>' + (stars(m, s) ? 'Mine cleared' : 'Below the first milestone') + '</p>' + button('restart', 'Play again') + button('levels', 'Mine map');
                 else {
-                    const steering = this.gallery
-                        ? 'Tap beside your mole for one action. Drag and hold to keep moving or digging. Release to stop. You can also use WASD or arrows.'
-                        : 'Hold arrows or WASD to walk and excavate.';
+                    const steering = 'Tap beside your mole for one action. Drag and hold to keep moving or digging. Release to stop. You can also use WASD or arrows.';
                     html += '<p>'+steering+' Mine veins from beside them, then take your pack to BANK on the surface. Kits break red stone. Brace shaking tunnels. Finish from Pause after earning a star.</p><p>Green gas slows you down. Ice carries you across tunnels. Watch the warning bars and leave the blast zone. A thief takes one chunk. A red burrower costs 10 stamina.</p>';
                     html += button('resume', mode === 'brief' ? 'Enter mine' : 'Resume');
                     if (mode === 'pause')
-                        html += button('finish', stars(m, s) ? 'Finish mine' : 'End attempt') + button('restart', 'Retry') + (this.host.active ? '' : button('sound', this.audible ? 'Mute' : 'Sound on')) + button('classic', 'Classic burrows');
+                        html += button('finish', stars(m, s) ? 'Finish mine' : 'End attempt') + button('restart', 'Retry') + (this.host.active ? '' : button('sound', this.audible ? 'Mute' : 'Sound on'));
                 }
             }
             else {
@@ -456,7 +452,7 @@ export class ExpeditionScene extends Phaser.Scene {
                 html += '</div><p id="tip">' + (s.supply ? 'Closing discards unused supplies.' : '') + '</p>' + back;
             }
         }
-        if (['levels', 'pause', 'result'].includes(mode)) html += button('menu', 'Mode menu');
+        if (mode === 'result') html += button('menu', 'Main menu');
         el('card').innerHTML = html;
         el('card').scrollTop = 0;
         if (s && !s.supply && document.getElementById('tip'))
@@ -507,9 +503,9 @@ export class ExpeditionScene extends Phaser.Scene {
         if (this.last === state)
             return;
         this.last = state;
-        el('meters').innerHTML = '<b>◆ ' + s.money + '　' + ('★'.repeat(stars(m, s)) || '☆') + '</b><span>Pack ' + s.bag + '/' + capacity(j) + '</span><span>⚡ ' + s.energy + '</span><span>' + Math.max(0, Math.floor(s.at / m.w) - 3) + 'm</span>';
+        el('meters').innerHTML = meters(s.money,s.bag,capacity(j),s.energy,Math.max(0, Math.floor(s.at / m.w) - 3));
         el('meters').classList.toggle('low', s.energy < .15 * m.energy);
-        el('news').textContent = this.panel === 'aim' ? 'Tap an area to reveal' : this.panel === 'overview' ? 'Tap to return' : s.tick < s.notice ? s.message : depot(tile(s, s.at)) ? 'Bank · Shop available' : m.title + '　' + '!'.repeat(sense(m, s));
+        el('news').textContent = this.panel === 'aim' ? 'Tap an area to reveal' : this.panel === 'overview' ? 'Tap to return' : s.tick < s.notice ? s.message : depot(tile(s, s.at)) ? 'Bank · Shop available' : ('★'.repeat(stars(m, s)) || '☆') + ' ' + (s.bag >= capacity(j) ? 'Return to the bank' : title(m)) + ' ' + '!'.repeat(sense(m, s));
         el('shaft').dataset.turn = String(s.turn);
         el('shaft').dataset.cell = s.at % m.w + ',' + Math.floor(s.at / m.w);
     }

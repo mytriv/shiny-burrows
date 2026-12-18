@@ -13,7 +13,7 @@ const parent = createServer((_, res) => {
 await new Promise(resolve => parent.listen(0, '127.0.0.1', resolve));
 const browser = await chromium.launch({channel:'chrome'});
 try {
-    for (const mode of ['classic', 'expedition', 'expedition=3d']) {
+    for (const mode of ['menu', 'expedition', 'expedition=3d']) {
         const page = await browser.newPage({hasTouch:true});
         const sdk = [];
         page.on('request', request => {
@@ -24,17 +24,14 @@ try {
         await page.frames()[1].goto(root + '?' + mode + '#tgWebAppVersion=8.0&tgWebAppPlatform=web');
         assert.deepEqual(sdk, []);
         const game = page.frameLocator('iframe');
-        if (mode === 'classic') {
-            await game.locator('#game canvas[data-state]').waitFor();
-            await game.locator('#pause').tap();
-            await game.locator('#choose-mode').waitFor();
-        } else {
-            await game.locator('[data-cmd=level0]').tap();
-            await game.locator('[data-cmd=resume]').tap();
-            await game.locator('#shaft[data-cell="4,3"]').waitFor();
-            await game.locator('[data-cmd=pause]').tap();
-            await game.locator('[data-cmd=restart]').waitFor();
+        if (mode === 'menu') {
+            await game.locator('#play').tap();
         }
+        await game.locator('[data-cmd=level0]').tap();
+        await game.locator('[data-cmd=resume]').tap();
+        await game.locator('#shaft[data-cell="4,3"]').waitFor();
+        await game.locator('[data-cmd=pause]').tap();
+        await game.locator('[data-cmd=restart]').waitFor();
         console.log(mode, 'started and paused inside iframe');
         await page.close();
     }

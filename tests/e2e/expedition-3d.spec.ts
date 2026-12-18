@@ -5,7 +5,7 @@ test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await stubPlayablesSdk(page);
 });
-test('both renderers produce identical saves from the same clock and inputs', async ({ page }) => {
+test('current and legacy Expedition links produce identical saves from the same clock and inputs', async ({ page }) => {
     test.setTimeout(60000);
     await page.clock.install({ time: new Date('2026-10-24T00:00:00Z') });
     await page.clock.pauseAt(new Date('2026-10-24T00:00:01Z'));

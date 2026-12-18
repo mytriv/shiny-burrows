@@ -1,54 +1,18 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"><title>Shiny Burrows</title><script src="https://www.youtube.com/game_api/v1"></script></head>
-<body>
-<template id="chooser">
- <section id="lobby" aria-labelledby="game-title">
-  <h1 id="game-title"><span>Shiny</span> Burrows</h1>
-  <nav aria-label="Choose a mode">
-   <a href="?classic"><i aria-hidden="true"></i><span>Classic<small>Dig, collect gold and find the exit</small></span></a>
-   <a href="?expedition"><i aria-hidden="true"></i><span>Expedition<small>Explore mines and rescue miners</small></span></a>
-   <a href="?expedition=3d"><i aria-hidden="true"></i><span>Expedition 3D<small>Same campaign and save in 3D</small></span></a>
-   <a href="./lantern-hollow.html"><i aria-hidden="true"></i><span>3D Demo<small>Look around Lantern Hollow</small></span></a>
-  </nav>
- </section>
-</template>
-<main>
-<header aria-label="Mining status">
- <div class="plaque wallet" title="Spendable gold"><i class="art coin"></i><span id="wallet">0</span></div>
- <div class="plaque goal" title="Gold found in this burrow"><i class="art chest"></i><span id="goal-label">0/20</span></div>
- <div class="plaque level"><span id="level-name">Level 1</span><span class="stars" aria-hidden="true"><i></i><i></i><i></i></span></div>
- <button id="pause" aria-label="Pause" title="Pause"><svg viewBox="0 0 32 32"><rect x="6" y="3" width="7" height="26" rx="3"/><rect x="19" y="3" width="7" height="26" rx="3"/></svg></button>
- <span id="stats" class="sr-only" role="status"></span>
-</header>
-<div id="game"></div><div id="feedback" class="toast" aria-live="polite"></div>
-<section id="station" hidden aria-label="Mine results"><small id="station-kicker">MINE COMPLETE</small><h2 id="station-title">A burrow explored!</h2><p id="station-stats"></p><p id="station-detail"></p><button id="upgrade">Claw power</button><button id="next">Next burrow</button><button id="new-adventure">Dig again</button></section>
-<footer><nav aria-label="Game controls"><div class="direction-pad">
- <button data-action="left" aria-label="Move left"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M14 3Q12 2 10 4L1 14Q-1 16 1 18L10 28Q14 32 14 27V22H28Q30 22 30 20V12Q30 10 28 10H14Z"/></svg></button>
- <button data-action="right" aria-label="Move right"><svg viewBox="0 0 32 32" aria-hidden="true"><path transform="translate(32 0) scale(-1 1)" d="M14 3Q12 2 10 4L1 14Q-1 16 1 18L10 28Q14 32 14 27V22H28Q30 22 30 20V12Q30 10 28 10H14Z"/></svg></button>
- <button data-action="up" aria-label="Climb up" title="Up: climb existing ladders only"><svg viewBox="0 0 32 32" aria-hidden="true"><path transform="translate(32 0) rotate(90)" d="M14 3Q12 2 10 4L1 14Q-1 16 1 18L10 28Q14 32 14 27V22H28Q30 22 30 20V12Q30 10 28 10H14Z"/></svg></button>
- <button data-action="down" aria-label="Dig or descend one cell" title="Hold Down to dig and descend one ladder cell at a time. Release to stop."><svg viewBox="0 0 32 32" aria-hidden="true"><path transform="translate(0 32) rotate(-90)" d="M14 3Q12 2 10 4L1 14Q-1 16 1 18L10 28Q14 32 14 27V22H28Q30 22 30 20V12Q30 10 28 10H14Z"/></svg></button>
- </div><div class="equipment"><button id="equipment-select" aria-label="Choose equipment · Platform" aria-expanded="false" aria-controls="equipment-menu"><span id="tool-symbol" class="art bag" aria-hidden="true"></span><small id="tool-name">Tools</small></button>
- </div></nav></footer><div id="equipment-menu" role="group" aria-label="Choose equipment" hidden><button data-tool="platform">▰<br>Platform</button><button data-tool="support">Π<br>Support</button><button data-tool="explosive">●<br>Charge</button><div class="tool-actions"><button data-action="buy">Buy <small id="tool-price">5 gold</small></button>
- <button data-action="platform">Place <small id="inventory">0</small></button></div><p>Q cycles tools · G buys · F places</p></div>
- <dialog id="settings" aria-labelledby="settings-title"><div class="dialog-heading"><p class="menu-kicker">SHINY BURROWS</p><h2 id="settings-title">Options &amp; controls</h2></div><fieldset class="option-list"><legend>Play settings</legend><label class="option-row"><span><strong>Sound effects</strong><small>Little sounds for digging and treasure</small></span><input id="effects-enabled" type="checkbox" checked></label><label class="option-row"><span><strong>Large touch controls</strong><small>Extra room for thumbs on small screens</small></span><input id="large-controls" type="checkbox"></label></fieldset><h3>How to play</h3><dl><dt>A / D or ← / →</dt><dd>Walk one cell and dig sideways</dd><dt>W / S or ↑ / ↓</dt><dd>Hold Down to dig and descend one ladder cell at a time; release to stop. Up climbs ladders.</dd><dt>Hold a direction</dt><dd>Keep walking one cell at a time or mining through tough ground. Releasing Down keeps you safely at the current cell.</dd><dt>Down on a platform</dt><dd>Manually descend one ladder-connected cell at a time</dd><dt>Platform</dt><dd>Cost 5 gold · place beside an empty cell with solid ground beneath it</dd><dt>Q / G / F</dt><dd>Choose a kit / buy / place it</dd><dt>Esc / R</dt><dd>Pause / restart this mine</dd></dl><p>Find gold until the goal is full, then reach the glowing mine door. At the surface, spend coins to improve your claws.</p><button id="close-settings" class="primary-button">Back to burrow</button></dialog>
-<dialog id="death-result" aria-labelledby="death-title" aria-describedby="death-detail">
- <p class="result-kicker">THIS MINE CAUGHT YOU</p>
- <h2 id="death-title">Time for another try</h2>
- <p id="death-detail"></p>
- <dl class="result-stats"><div><dt>Depth reached</dt><dd id="death-depth">0 m</dd></div><div><dt>Gold found</dt><dd id="death-gold">0 / 0</dd></div><div><dt>Burrow</dt><dd id="death-level">First Burrow</dd></div></dl>
- <button id="death-retry" class="primary-button">Try this burrow again</button>
- <p class="result-hint">Tip: a clear route back to a ladder makes a big difference.</p>
-</dialog>
-<section id="main-menu" aria-labelledby="menu-title" hidden>
- <div class="menu-card">
-  <p class="menu-kicker">SHINY BURROWS</p>
-  <h1 id="menu-title">Paused</h1>
-  <p id="menu-progress">First Burrow</p>
-  <p>Depth <strong id="depth">0 m</strong>　·　Claws <strong id="power">1</strong></p>
-  <button id="menu-play" class="primary-button">Resume</button>
-  <button id="expedition" style="margin-top:12px;width:100%">Gold Rush · Expedition</button>
-  <button id="choose-mode" style="margin-top:8px;width:100%">Mode menu</button>
-  <div class="menu-links"><button id="settings-button">Options &amp; controls</button><button id="restart">Restart</button></div>
- </div>
-</section>
-</main><div id="loading" role="status" aria-live="polite">Opening your burrow…</div><div id="platform-notice" role="status" aria-live="polite" hidden></div><script type="module" src="./src/entry.ts"></script></body></html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
+<title>Shiny Burrows</title>
+<script src="https://www.youtube.com/game_api/v1"></script>
+</head><body>
+<div id="loading" role="status">Opening your burrow…</div>
+<main id="menu" hidden>
+<h1 id="logo" aria-label="Shiny Burrows"></h1>
+<div id="controls">
+<button id=play><svg width=32 height=34 viewBox="0 0 32 34"><path fill="#fffce1" d="M4 6Q4 0 10 3L28 14Q33 17 28 20L10 31Q4 34 4 28Z"/></svg>Play</button>
+<nav id="switch" aria-label="Choose a mode">
+<button aria-label="Previous mode" class="round"><svg viewBox="0 0 40 40"><path d="M25 7L11 20L25 33"/></svg></button>
+<div id="mode" aria-live="polite">Expedition</div>
+<button aria-label="Next mode" class="round"><svg viewBox="0 0 40 40"><path d="M15 7L29 20L15 33"/></svg></button>
+</nav>
+</div></main>
+<script type="module" src="./src/entry.ts"></script></body></html>

@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Shiny Burrows",
   "short_name": "Shiny Burrows",
-  "start_url": "./?expedition=3d",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#271420",
