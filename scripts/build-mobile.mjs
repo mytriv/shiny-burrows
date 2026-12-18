@@ -2,7 +2,8 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
-// Run after Vite for GitHub Pages only. The normal distribution stays SDK-only.
+// Run after Vite for Pages only. The plain Vite build keeps the Playables SDK.
+const sdk = '<script src="https://www.youtube.com/game_api/v1"></script>';
 const output = 'dist/mobile';
 const hash = createHash('sha256');
 const files = [];
@@ -21,8 +22,13 @@ for (const root of ['dist', 'pwa']) {
         if (path.startsWith('mobile/') || path === 'sw.js') continue;
         let data = readFileSync(join(root, path));
         if (path.endsWith('.html')) {
-            data = data.toString().replace('<script src="https://www.youtube.com/game_api/v1"></script>', tags);
-            if (!data.includes(tags)) throw Error('Missing SDK tag in ' + path);
+            // In a Telegram iframe the SDK can mistake the parent for YouTube
+            // and wait indefinitely for loadData. Both Pages variants use local saves.
+            const html = data.toString().replace(sdk, '');
+            if (html.includes('youtube.com/game_api/') || !html.includes('</head>'))
+                throw Error('Unexpected Pages bootstrap in ' + path);
+            writeFileSync(join(root, path), html);
+            data = html.replace('</head>', tags + '</head>');
         }
         mkdirSync(dirname(join(output, path)), {recursive:true});
         writeFileSync(join(output, path), data);
