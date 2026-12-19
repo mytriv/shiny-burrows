@@ -1,0 +1,5 @@
+Shiny Burrows now supports 13 languages. The game uses the CrazyGames locale when supported and falls back to English. Players can switch languages from the main menu or Settings. The game saves their choice with their progress.
+
+We translated the names of all 31 mines and six regions, tutorials, shops, objectives, warnings and the bank sign. We also adjusted the map and controls to fit longer text in portrait and landscape.
+
+We prepared the CrazyGames leaderboard integration for a future release. It is disabled in this build and sends no leaderboard scores. Gameplay, difficulty, star targets and existing saves are unchanged.

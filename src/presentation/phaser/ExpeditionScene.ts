@@ -581,6 +581,7 @@ export class ExpeditionScene extends Phaser.Scene {
             const completed = !s.ended;
             finish(m,s,j);
             if (crazy && completed) {
+                void crazy.clearMine(s.money,stars(m,s));
                 this.save();
                 crazy.betweenMines(()=>this.start(next));
             } else this.start(next);
@@ -604,6 +605,7 @@ export class ExpeditionScene extends Phaser.Scene {
             return;
         if (cmd === 'finish') {
             finish(m, s, j);
+            if (s.ended) void crazy?.clearMine(s.money,stars(m,s));
             this.show('result');
             this.save();
             return;
@@ -895,8 +897,10 @@ export class ExpeditionScene extends Phaser.Scene {
                 else if (s.damage>damage) this.feedback('chip',target);
                 else if (before!==s.at) this.feedback(s.gas[s.at]?'gas':s.slide?'ice':action==='climb'?'ladder':'step',s.at);
                 if (s.ended || (s.notice===s.tick+135 && /^(Scorched|Raided|Cave-in)/.test(s.message))) this.feedback('hurt',s.at);
-                if (s.ended)
+                if (s.ended) {
+                    void crazy?.clearMine(s.money,stars(m,s));
                     this.show('result');
+                }
                 else if (s.supply)
                     this.show('shop');
                 else if ((s.money > old || this.guide.returnPrompt) && needsDecision(m,s,this.guide)) break;

@@ -1,9 +1,10 @@
+import { submitMineScore, type LeaderboardUser } from './crazyLeaderboard';
 import { resolveLanguage, setLanguage } from '../i18n';
 import type { CloudLoad } from './youtube-playables';
 
 type Settings = {muteAudio:boolean};
 type SDK = {
-    user?: {systemInfo?: {locale?:string}};
+    user?: LeaderboardUser & {systemInfo?: {locale?:string}};
     init():Promise<void>;
     game:{
         settings:Settings;
@@ -77,6 +78,14 @@ export class CrazyHost {
         if(!this.writable||!this.api) return false;
         try {this.api.data.setItem(key,data);return true;}
         catch {this.reportWarning();return false;}
+    }
+    // Only fresh clear events can enter the weekly competition. Autosaves,
+    // lifetime stars and restored result screens are independent.
+    async clearMine(gold:number,rating:number){
+        const key=import.meta.env.VITE_CRAZYGAMES_LEADERBOARD_KEY;
+        if(!key || rating<1 || rating>3 || !Number.isInteger(rating)) return;
+        try { await submitMineScore(this.api?.user,key,gold); }
+        catch { console.warn('CrazyGames leaderboard submission unavailable'); }
     }
     async sendScore(stars:number){
         const percent=Math.floor(stars*100/93);
