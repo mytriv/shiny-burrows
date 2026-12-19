@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import { crazy } from './crazyGames';
 import { Preferences } from './preferences';
 import { YouTubePlayables } from './youtube-playables';
 
@@ -6,13 +7,13 @@ type Snapshot = {data: string; stars: number};
 
 // One document, one host lifecycle, including trips back to the main menu.
 class PlayablesSession {
-    readonly host = new YouTubePlayables();
+    readonly host = crazy ?? new YouTubePlayables();
     readonly prefs = new Preferences(true);
     paused = false;
     inMenu = false;
     suspendMenu?: (paused: boolean) => void;
     showMenu?: (visible: boolean) => void;
-    enter?: () => void;
+    enter?: (firstMine?:boolean) => void;
     suspendScene?: (paused: boolean) => void;
     checkpoint?: () => void;
     private pending?: Snapshot;
@@ -68,4 +69,4 @@ class PlayablesSession {
     }
 }
 
-export const session = import.meta.env.MODE === 'playables' ? new PlayablesSession() : undefined;
+export const session = import.meta.env.MODE === 'playables' || crazy ? new PlayablesSession() : undefined;

@@ -1,6 +1,7 @@
+import archive from './archive-fixtures.json';
 import { expect, it, vi } from 'vitest';
 import type { Object3D, InstancedMesh } from 'three';
-import { enter, journal, mines } from '../../src/core/expedition';
+import { enter, journal, mines, type Mine } from '../../src/core/expedition';
 import { ladderStep, LanternGallery } from '../../src/presentation/three/LanternGallery';
 vi.mock('../../src/presentation/three/Art', () => ({ images: { surface: {} } }));
 it('builds geometry across all 42 mines without writing simulation state', () => {
@@ -20,7 +21,7 @@ it('builds geometry across all 42 mines without writing simulation state', () =>
                         throw Error('Non-finite mesh transform');
             }
         } };
-    for (const mine of mines) {
+    for (const mine of [...mines,...archive] as Mine[]) {
         const s = enter(mine, journal());
         // Exercise the full set of visuals, including resources beneath fog.
         s.fog.fill(2);

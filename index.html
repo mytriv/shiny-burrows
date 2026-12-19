@@ -9,15 +9,7 @@
 <h1 id="logo" aria-label="Shiny Burrows"></h1>
 <button id="settings" class="round" aria-label="Settings" aria-haspopup="dialog">
 <svg viewBox="0 0 40 40"><path d="M4 12H36M4 28H36" stroke-width="5"/><g fill="#ffefbd" stroke="#743e25" stroke-width="3"><circle cx="13" cy="12" r="6"/><circle cx="27" cy="28" r="6"/></g></svg></button>
-<dialog id="options" aria-labelledby="prefs-title">
-<h2 id="prefs-title">Settings</h2>
-<label>Sound effects<input type="checkbox" name="sound"></label>
-<label>Mining tips<input type="checkbox" name="tips"></label>
-<label>Way back to surface<input type="checkbox" name="route"></label>
-<label>Extra animations<input type="checkbox" name="motion"></label>
-<label>FPS counter<input type="checkbox" name="fps"></label>
-<form method="dialog"><button>Done</button></form>
-</dialog>
+
 <div id="controls">
 <button id=play><svg width=32 height=34 viewBox="0 0 32 34"><path fill="#fffce1" d="M4 6Q4 0 10 3L28 14Q33 17 28 20L10 31Q4 34 4 28Z"/></svg>Play</button>
 <nav id="switch" aria-label="Choose a mode">
@@ -26,4 +18,17 @@
 <button aria-label="Next mode" class="round"><svg viewBox="0 0 40 40"><path d="M15 7L29 20L15 33"/></svg></button>
 </nav>
 </div></main>
+<dialog id="options" aria-labelledby="prefs-title">
+<h2 id="prefs-title">Settings</h2>
+<label>Sound effects<input type="checkbox" name="sound"></label>
+<label>Effect volume<input type="range" name="effectsVolume" min="0" max="100"></label>
+<label>Music<input type="checkbox" name="music"></label>
+<label>Music volume<input type="range" name="musicVolume" min="0" max="100"></label>
+<label>Dust &amp; sparkles<input type="checkbox" name="particles"></label>
+<label>Mining tips<input type="checkbox" name="tips"></label>
+<label>Way back to surface<input type="checkbox" name="route"></label>
+<label>Extra animations<input type="checkbox" name="motion"></label>
+<label>FPS counter<input type="checkbox" name="fps"></label>
+<form method="dialog"><button>Done</button></form>
+</dialog>
 <script type="module" src="./src/entry.ts"></script></body></html>

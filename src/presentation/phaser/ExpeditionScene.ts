@@ -1,3 +1,6 @@
+import { crazy } from '../../platform/crazyGames';
+import { soundtrack, type Cue } from '../../platform/audio';
+import { bindOptions } from '../../platform/options';
 import { RegionPicker } from './RegionPicker';
 import { returnRoute, staminaWarning, type ReturnRoute } from '../../core/returnRoute';
 import { session } from '../../platform/playablesSession';
@@ -50,10 +53,9 @@ export class ExpeditionScene extends Phaser.Scene {
     private fpsEnabled = true;
     private sampleStart = 0;
     private sampleFrames = 0;
-    private audible = true;
-    private audio?: AudioContext;
     private host = session?.host ?? new YouTubePlayables();
     private prefs = session?.prefs ?? new Preferences(this.host.active);
+    private audio = soundtrack(this.prefs,this.host);
     private suspended = false;
     private last = '';
     private ready = false;
@@ -63,9 +65,18 @@ export class ExpeditionScene extends Phaser.Scene {
     private gallery?: LanternGallery;
     create() {
         this.fpsEnabled = this.prefs.get('fps');
-        this.audible = this.host.active || this.prefs.get('sound');
+        const options = session ? (el('options') as HTMLDialogElement) :
+            bindOptions(this.prefs,this.host,()=>this.save());
+        options.addEventListener('close',()=>{
+            if (session?.inMenu || this.panel!=='pause') return;
+            this.fpsEnabled = this.prefs.get('fps');
+            this.view?.feedback.clear();
+            this.gallery?.setMotion(this.prefs.get('motion'));
+            this.routeKey = '';
+            this.show('pause');
+        });
         const markup = `<div id="rush">
-            <div id="shaft"><span id="fps" hidden></span><div id="stick" hidden aria-hidden="true"><i></i></div></div>
+            <div id="shaft">${crazy?'':'<span id="fps" hidden></span>'}<div id="stick" hidden aria-hidden="true"><i></i></div></div>
             <header><div id="meters"></div>${pauseButton}</header><div id="news" role="status"></div>
             <aside id="coach" hidden><div id="lesson" role="status"></div><button data-cmd="dismiss" aria-label="Dismiss tip">×</button></aside>
             <div id="pad">${dock}<button class="tool" data-cmd="stop" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="6" width="28" height="28" rx="7" fill="#ffdd89" stroke="#542537" stroke-width="3"/><path d="M12 12h16" stroke="#fff4c2" stroke-width="3" stroke-linecap="round"/></svg>Stop dig</button></div>
@@ -73,7 +84,10 @@ export class ExpeditionScene extends Phaser.Scene {
         if (session) {
             document.body.insertAdjacentHTML('beforeend', markup);
             el('rush').hidden = true;
-        } else document.body.innerHTML = markup;
+        } else {
+            document.body.innerHTML = markup;
+            document.body.append(options);
+        }
         this.bindSteering();
         if (!session) this.createView();
         const clear = () => {
@@ -83,7 +97,7 @@ export class ExpeditionScene extends Phaser.Scene {
         };
         const keyId = (e:KeyboardEvent) => e.code || e.key.toLowerCase();
         window.addEventListener('keydown', e => {
-            if (this.suspended || this.panel === 'boot') return;
+            if (crazy?.transition || options.open || this.suspended || this.panel === 'boot') return;
             if(this.picker && ['ArrowLeft','ArrowRight'].includes(e.key)) {
                 e.preventDefault();
                 if(!e.repeat)this.picker.change(e.key==='ArrowRight'?1:-1);
@@ -110,10 +124,6 @@ export class ExpeditionScene extends Phaser.Scene {
         },true);
         window.addEventListener('pointerdown', e => {
             if (this.suspended) return;
-            if (!this.audio && this.audible && this.host.audioEnabled)
-                this.audio = new AudioContext();
-            if (this.host.audioEnabled && this.audio?.state === 'suspended')
-                void this.audio.resume();
             const b = (e.target as Element).closest('button');
             const cmd = b?.dataset.cmd;
             if (cmd && directions.includes(cmd) && !this.panel) {
@@ -132,7 +142,7 @@ export class ExpeditionScene extends Phaser.Scene {
             else if ((this.panel === 'aim' || this.panel === 'overview') && el('shaft').contains(e.target as Node)) {
                 const p = this.view?.cell(this.mine, e.clientX, e.clientY) ?? -1;
                 if (this.panel === 'aim' && this.book.s && p >= 0)
-                    use(this.mine, this.book.s, this.book.j, 6, p);
+                    this.feedback(use(this.mine, this.book.s, this.book.j, 6, p)?'scan':'warn',this.book.s.at);
                 this.show('');
             }
         });
@@ -153,14 +163,16 @@ export class ExpeditionScene extends Phaser.Scene {
             // Stop holds, but keep a tap already accepted before the next fixed step.
             this.pad.clear();
             el('rush').inert = true;
-            void this.audio?.suspend();
+            options.inert = true;
+            this.audio.pause(true);
             this.game.loop.sleep();
         };
         const resumeHost = () => {
             this.suspended = false;
             el('rush').inert = false;
             this.game.loop.wake();
-            if (this.host.audioEnabled) void this.audio?.resume();
+            options.inert = false;
+            this.audio.pause(false);
             if (this.pendingReady) this.loaded();
         };
         if (session) {
@@ -177,28 +189,25 @@ export class ExpeditionScene extends Phaser.Scene {
                 }
             };
             app.checkpoint = () => this.save();
-            app.enter = () => {
+            app.enter = (firstMine=false) => {
                 if (!app.inMenu || app.paused || this.pendingReady) return;
                 app.inMenu = false;
                 app.showMenu?.(false);
                 el('rush').hidden = false;
                 this.routeKey = '';
-                this.audible = this.host.active || this.prefs.get('sound');
                 this.fpsEnabled = this.prefs.get('fps');
                 if (!this.view) this.createView();
                 this.gallery?.setMotion(this.prefs.get('motion'));
-                this.openBook();
+                if (firstMine) {
+                    this.start(this.mine);
+                    this.show('');
+                } else this.openBook();
                 resumeHost();
             };
         } else {
             this.host.onPause(pauseHost);
             this.host.onResume(resumeHost);
         }
-        this.host.onAudioEnabledChange(v => {
-            if (!v && this.audio)
-                void this.audio.suspend();
-            else if (v && !this.suspended) void this.audio?.resume();
-        });
         if (session?.paused) pauseHost();
         else void this.loadBook();
     }
@@ -221,6 +230,7 @@ export class ExpeditionScene extends Phaser.Scene {
         const s = this.book.s;
         this.heldDig = false;
         if (this.panel || !s || !cancelDig(s)) return;
+        this.feedback('stop',s.at);
         this.pad.clear();
         this.tap = '';
         this.resetTouch();
@@ -293,7 +303,7 @@ export class ExpeditionScene extends Phaser.Scene {
                 this.loaded();
                 return;
             }
-            if (session) this.prefs.restore(root.expeditionSettings);
+            if (session) { this.prefs.restore(root.expeditionSettings); this.audio.sync(); }
             const raw = this.host.active ? root.expedition : localStorage.getItem(key);
             if (session && raw !== undefined && typeof raw !== 'string') throw Error();
             if (raw || (session && raw !== undefined)) {
@@ -316,10 +326,18 @@ export class ExpeditionScene extends Phaser.Scene {
         if (session) {
             this.returnToMenu();
             this.host.gameReady();
+            if (crazy) {
+                const total=this.book.j.stars.reduce((sum,n)=>sum+n,0);
+                void crazy.sendScore(total);
+                if (!this.book.s && !total && !this.book.guide?.seen.length) {
+                    session.enter?.(true);
+                }
+            }
         } else this.openBook();
     }
     private returnToMenu() {
         if (!session) return;
+        crazy?.gameplay(false);
         session.inMenu = true;
         this.picker?.dispose();
         this.picker = undefined;
@@ -328,7 +346,7 @@ export class ExpeditionScene extends Phaser.Scene {
         this.tap = '';
         this.resetTouch();
         this.game.loop.sleep();
-        void this.audio?.suspend();
+        this.audio.scene('home');
         el('rush').hidden = true;
         session.showMenu?.(true);
     }
@@ -370,19 +388,12 @@ export class ExpeditionScene extends Phaser.Scene {
             session?.host.reportWarning();
         }
     }
-    private tone(hz: number) {
-        const a = this.audio;
-        if (!this.audible || !a || !this.host.audioEnabled)
-            return;
-        const o = a.createOscillator(), v = a.createGain();
-        o.frequency.value = hz;
-        o.frequency.exponentialRampToValueAtTime(hz * .65, a.currentTime + .11);
-        v.gain.value = .055;
-        v.gain.exponentialRampToValueAtTime(.001, a.currentTime + .14);
-        o.connect(v);
-        v.connect(a.destination);
-        o.start();
-        o.stop(a.currentTime + .15);
+    private blockedUntil = 0;
+    private feedback(cue:Cue, at:number) {
+        this.audio.play(cue);
+        const s = this.book.s;
+        if (s && this.prefs.get('motion') && this.prefs.get('particles'))
+            this.view?.feedback.add(s,at,cue);
     }
     private get guide(): Guide {
         return this.book.guide ??= {seen: []};
@@ -419,6 +430,8 @@ export class ExpeditionScene extends Phaser.Scene {
         if (needsDecision(m,s,guide)) {
             guide.returnPrompt = false;
             guide.decision = 'pending';
+            this.audio.play('win');
+            if (stars(m,s)===3 && (j.stars[m.index ?? -1] ?? 0)<3) crazy?.celebrate();
             this.show('earned');
             this.save();
             return;
@@ -451,10 +464,10 @@ export class ExpeditionScene extends Phaser.Scene {
         this.until = s.tick + 480;
         let copy = this.teach(id);
         if (m.index === 0 && id === 'move') copy = '<strong>First stop · the ladder</strong> Drag right past the bank. Stop at the ladder, then drag down. You can also use the arrow keys.';
-        if (m.index === 0 && id === 'dig' && s.at % m.w === 12 && s.depth < 7)
-            copy = '<strong>Dig down to 7 m</strong> Hold down to break the soil and step through. Release to stop digging. Look for gold on your right!';
-        if (id === 'ore' && m.index === 0 && s.at % m.w === 12 && s.depth <= 7 && !s.bag && !s.money)
-            copy = '<strong>Gold on the right!</strong> Go down to 7 m. Dig right through the soil and keep holding toward the gold until you have four chunks.';
+        if (m.index === 0 && id === 'dig' && s.at % m.w === 10 && s.depth < 5)
+            copy = '<strong>Dig down to 5 m</strong> Hold down to break the soil and step through. Release to stop digging. Look for gold on your left!';
+        if (id === 'ore' && m.index === 0 && s.at % m.w === 10 && s.depth <= 5 && !s.bag && !s.money)
+            copy = '<strong>Gold on the left!</strong> Go down to 5 m. Dig left through the soil and keep holding toward the gold until you have four chunks.';
         if (id === 'bank' && s.bag * 1000 + s.money < (m.goals.milestones[0] ?? Infinity))
             copy = '<strong>Nice find!</strong> Each chunk is worth 1,000 at BANK. Keep digging or climb back up to unload.';
         el('lesson').innerHTML = copy;
@@ -500,10 +513,10 @@ export class ExpeditionScene extends Phaser.Scene {
         this.save();
     }
     private command(cmd: string) {
-        if (this.panel === 'boot' || this.suspended)
+        if (crazy?.transition || this.panel === 'boot' || this.suspended)
             return;
         const { s, j } = this.book, m = this.mine;
-        if (cmd === 'fps') {
+        if (!crazy && cmd === 'fps') {
             this.fpsEnabled = !this.fpsEnabled;
             this.prefs.set('fps', this.fpsEnabled);
             session?.checkpoint?.();
@@ -561,14 +574,16 @@ export class ExpeditionScene extends Phaser.Scene {
         if (cmd === 'next' && stars(m,s)) {
             const next = followingMine(m,s,j);
             if (!next) return;
+            const completed = !s.ended;
             finish(m,s,j);
-            this.start(next);
+            if (crazy && completed) {
+                this.save();
+                crazy.betweenMines(()=>this.start(next));
+            } else this.start(next);
             return;
         }
-        if (cmd === 'sound') {
-            this.audible = !this.audible;
-            this.prefs.set('sound', this.audible);
-            this.show('pause');
+        if (cmd === 'settings' && this.panel==='pause') {
+            (el('options') as HTMLDialogElement).showModal();
             return;
         }
         if (cmd === 'restart') {
@@ -601,9 +616,11 @@ export class ExpeditionScene extends Phaser.Scene {
                     return;
                 }
             }
-            if (buy(m, s, j, this.purchase))
-                this.tone(740);
+            const purchased = buy(m, s, j, this.purchase);
+            this.audio.play(purchased?'buy':'warn');
             this.show('shop');
+            if (this.prefs.get('motion')) el('card').querySelector('h2')?.animate?.(
+                [{color:purchased?'#9aff70':'#ff9679',filter:'brightness(1.4)'},{filter:'none'}],490);
             this.save();
             return;
         }
@@ -614,12 +631,14 @@ export class ExpeditionScene extends Phaser.Scene {
                 return;
             }
             if (use(m, s, j, k)) {
-                this.tone(330);
+                this.feedback(k<4?'fuse':k===5?'support':'scan',s.at);
                 this.show('');
                 this.save();
             }
-            else
+            else {
+                this.audio.play('warn');
                 el('tip').textContent = 'No valid target here. Move, then try again.';
+            }
             return;
         }
         if (cmd === 'resume' || cmd === 'remind' || cmd === 'pause' && this.panel) {
@@ -650,11 +669,13 @@ export class ExpeditionScene extends Phaser.Scene {
             return;
         }
         if (s.left) {
+            this.feedback('warn',s.at);
             s.message = 'Finish the current action first';
             s.notice = s.tick + 50;
             return;
         }
         if (cmd === 'shop' && !depot(tile(s, s.at))) {
+            this.feedback('warn',s.at);
             s.message = 'Stand at the surface bank to trade';
             s.notice = s.tick + 100;
             return;
@@ -666,8 +687,9 @@ export class ExpeditionScene extends Phaser.Scene {
         this.picker = undefined;
         el('rush').classList.toggle('atlas',mode==='levels');
         this.panel = mode;
+        crazy?.gameplay(!mode);
         this.heldDig = false;
-        if (!mode) this.checkKey = '';
+        if (!mode) { this.checkKey = ''; this.blockedUntil = 0; }
         el('rush').classList.toggle('in-mine', !mode);
         this.resetTouch();
         this.pad.clear();
@@ -678,8 +700,10 @@ export class ExpeditionScene extends Phaser.Scene {
         el('rush').classList.toggle('map-open', mode === 'overview' || mode === 'aim');
         shade.hidden = !mode || mode === 'aim' || mode === 'overview';
         el('rush').classList.toggle('panel-open', !shade.hidden);
-        el('fps').hidden = !shade.hidden || !this.fpsEnabled;
-        el('fps').textContent = '– FPS';
+        if (!crazy) {
+            el('fps').hidden = !shade.hidden || !this.fpsEnabled;
+            el('fps').textContent = '– FPS';
+        }
         this.sampleStart = performance.now();
         this.sampleFrames = this.view?.frames ?? 0;
         if (shade.hidden)
@@ -695,7 +719,7 @@ export class ExpeditionScene extends Phaser.Scene {
             return;
         }
         if (mode === 'pause')
-            html += '<div class="actions">' + button('menu', '‹ Menu') + button('fps', this.fpsEnabled ? 'FPS: On' : 'FPS: Off') + '</div>';
+            html += '<div class="actions">' + button('menu', '‹ Menu') + (crazy?'':button('fps', this.fpsEnabled ? 'FPS: On' : 'FPS: Off')) + '</div>';
         if (s) {
             html += '<h2>' + title(m) + '</h2>';
             const next = followingMine(m,s,j);
@@ -765,7 +789,7 @@ export class ExpeditionScene extends Phaser.Scene {
                     }
                     html += button('resume', mode === 'brief' ? 'Enter mine' : 'Resume');
                     if (mode === 'pause')
-                        html += button('finish', surface ? 'Leave mine' : 'Leave at surface', !surface) + button('restart', 'Retry') + (this.host.active ? '' : button('sound', this.audible ? 'Mute' : 'Sound on'));
+                        html += button('finish', surface ? 'Leave mine' : 'Leave at surface', !surface) + button('restart', 'Retry') + button('settings','Settings');
                 }
             }
             else {
@@ -789,6 +813,31 @@ export class ExpeditionScene extends Phaser.Scene {
         }
         if (mode === 'result') html += button('menu', 'Main menu');
         el('card').innerHTML = html;
+        if (this.prefs.get('motion')) {
+            const celebration = mode==='earned'||mode==='result';
+            if (celebration && this.prefs.get('particles') && s && stars(m,s)>0) {
+                const heading = el('card').querySelector('h2');
+                if (heading) {
+                    heading.style.position = 'relative';
+                    for (let i=0;i<14;i++) {
+                        const spark = document.createElement('i');
+                        spark.setAttribute('aria-hidden','true');
+                        spark.style.cssText = 'position:absolute;pointer-events:none;top:50%;left:50%;height:8px;width:8px;background:#ffe375;border-radius:2px';
+                        heading.append(spark);
+                        const x = Math.sin(i*2.4)*100, y = Math.cos(i*2.4)*48;
+                        spark.animate([
+                            {transform:'scale(0)'},
+                            {transform:'translate('+x+'px,'+(y-28)+'px) rotate(135deg)',opacity:1,offset:.46},
+                            {transform:'translate('+x*1.25+'px,'+(y+40)+'px) rotate(320deg)',opacity:0}
+                        ],750+i*25).onfinish = ()=>spark.remove();
+                    }
+                }
+            }
+            el('card').animate?.([
+                {opacity:.65,transform:celebration?'scale(.91)':'translateY(6px)'},
+                {opacity:1,transform:'none'}
+            ],{duration:celebration?300:135,easing:'ease-out'});
+        }
         el('card').scrollTop = 0;
         if (s && !s.supply && document.getElementById('tip'))
             el('tip').textContent = s.message;
@@ -796,6 +845,7 @@ export class ExpeditionScene extends Phaser.Scene {
     update(_time: number, delta: number) {
         const { s, j } = this.book, m = this.mine;
         if (this.suspended) return;
+        this.audio.scene(this.picker ? 'home' : this.panel ? 'quiet' : s && s.at>=4*m.w ? 'deep' : 'home');
         if (this.picker) {
             this.picker.frame(delta);
             return;
@@ -809,26 +859,37 @@ export class ExpeditionScene extends Phaser.Scene {
                 // tick can finish an action and accept the next input on the same step.
                 if (s.left <= 1)
                     this.tap = '';
-                const energy = s.energy, old = s.money, bag = s.bag, action = s.action, fuses = s.fuses.length;
+                const old = s.money, bag = s.bag, before = s.at, lost = s.lost.length;
                 const dir = [-1, -m.w, m.w, 1][directions.indexOf(d)] ?? 0;
                 if (dir && s.action === 'dig' && s.at + dir !== s.target) {
                     cancelDig(s);
                     this.tap = '';
                     this.heldDig = false;
                 }
+                const {action,left,target,damage,fuses,warnings} = s;
+                const material = tile(s,target);
                 tick(m, s, j, dir);
                 // Short taps still request a whole dig. Releasing a sustained
                 // press stops the current swing, including repeated excavation.
                 this.heldDig = s.action === 'dig' && this.pad.size > 0 &&
                     (this.heldDig || s.duration - s.left >= 10);
-                if (fuses > s.fuses.length)
-                    this.tone(77);
-                else if (s.energy < energy - 2)
-                    this.tone(105);
-                else if (s.money > old || s.bag > bag)
-                    this.tone(980);
-                else if (action === 'dig' && s.action !== 'dig')
-                    this.tone(195);
+                if (dir && !left && !s.left && !s.ended && s.tick>=this.blockedUntil) {
+                    this.feedback('warn',s.at);
+                    this.blockedUntil = s.tick+48;
+                }
+                for (const f of fuses) if (f.due===s.tick) this.feedback('blast',f.at);
+                for (const w of warnings) if (w.due===s.tick && s.base[w.at]===57 && s.fog[w.at]===2) this.feedback('collapse',w.at);
+                if (s.warnings.length>warnings.length) this.feedback('warn',s.at);
+                if (s.lost.length<lost) this.feedback('rescue',s.at);
+                else if (bag>s.bag && s.money>old) this.feedback('bank',s.at);
+                else if (s.bag>bag) this.feedback('gold',target);
+                else if (left===1 && action==='dig' && material===48) this.feedback('prize',target);
+                else if (s.money>old || s.supply) this.feedback(material===39||material===40?'gem':'prize',target);
+                else if (left===1 && action==='dig') this.feedback(material===54?'ice':'break',target);
+                else if (left===1 && action==='strike') this.feedback('strike',target);
+                else if (s.damage>damage) this.feedback('chip',target);
+                else if (before!==s.at) this.feedback(s.gas[s.at]?'gas':s.slide?'ice':action==='climb'?'ladder':'step',s.at);
+                if (s.ended || (s.notice===s.tick+135 && /^(Scorched|Raided|Cave-in)/.test(s.message))) this.feedback('hurt',s.at);
                 if (s.ended)
                     this.show('result');
                 else if (s.supply)
@@ -865,7 +926,15 @@ export class ExpeditionScene extends Phaser.Scene {
             leave.disabled = !onSurface(m,s) || !!this.panel;
             leave.title = onSurface(m,s) ? 'Leave mine' : 'Climb to the surface to leave';
         }
+        const counters = el('meters');
+        const prior = this.prefs.get('motion') ? Array.from(counters.children,c=>c.textContent) : [];
         el('meters').innerHTML = meters(s.money,s.bag,capacity(j),s.energy,Math.max(0, Math.floor(s.at / m.w) - 3));
+        prior.forEach((value,i)=>{
+            const counter = counters.children[i];
+            if (counter && value!==counter.textContent) counter.animate?.([
+                {filter:'brightness(1.65)',transform:'translateY(-2px)'},{filter:'none',transform:'none'}
+            ],260);
+        });
         el('meters').classList.toggle('low', s.energy < .15 * m.energy);
         const digging = s.action === 'dig' && !this.panel;
         el('pad').classList.toggle('digging', digging);

@@ -5,12 +5,19 @@ export default defineConfig(({mode}) => ({
     base: './',
     publicDir: 'release-public',
     test: { include: ['tests/unit/**/*.test.ts', 'tests/levels/**/*.test.ts'] },
-    ...(mode === 'playables' && {
+    ...((mode === 'playables' || mode === 'crazygames') && {
         resolve: { alias: [{
             find: /^phaser$/,
             replacement: fileURLToPath(new URL('./src/platform/playablesPhaser.js', import.meta.url)),
         }] },
         plugins: [{
+            name: 'crazygames-html',
+            transformIndexHtml(html:string) {
+                return mode !== 'crazygames' ? html : html
+                    .replace('https://www.youtube.com/game_api/v1','https://sdk.crazygames.com/crazygames-sdk-v3.js')
+                    .replace(/<label>FPS counter.*?<\/label>/,'');
+            }
+        }, {
             name: 'playables-headless-phaser',
             enforce: 'pre' as const,
             transform(code: string, id: string) {

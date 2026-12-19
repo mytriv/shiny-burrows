@@ -30,7 +30,7 @@ try {
     // Previously saved best scores must survive these lower scoring runs.
     const upgraded = structuredClone(j);
     for (const [i,k] of [[28,8],[29,8],[39,9]]) {
-        const mine = mines[i];
+        const mine = mines.find(m=>m.index===i);
         const {s} = replayStars(mine,upgraded);
         const before = s.money;
         assert.ok(buy(mine,s,upgraded,k));
@@ -41,7 +41,7 @@ try {
     assert.deepEqual(upgraded.upgrades,[2,1,0]);
     const alternatives = [];
     for (const i of [11,17,20,24]) {
-        const m = mines[i];
+        const m = mines.find(m=>m.index===i);
         const base = replayStars(m,j);
         const alt = replayStars(m,upgraded,true);
         const row = [m.title.replaceAll('"',''),base.s.energy,alt.s.energy,base.s.turn,alt.s.turn,base.spent,alt.spent];

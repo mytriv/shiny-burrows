@@ -89,7 +89,7 @@ it('previews real discounted costs without charging, and ignores free or safe pu
 });
 it('previews permanent upgrades, then enforces the one-upgrade limit',()=>{
     const m=mines[28] as Mine,j=journal(),s=enter(m,j);
-    s.at=3*m.w+15;
+    s.at=3*m.w+Math.floor(m.w/2);
     s.money=80000;
     expect(purchasePreview(m,s,j,8)).toMatchObject({cost:25000,balance:55000,before:3,after:2});
     expect(buy(m,s,j,8)).toBe(true);

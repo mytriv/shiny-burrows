@@ -1,12 +1,14 @@
+import archive from './archive-fixtures.json';
 import { decode, encode } from '../../src/platform/expeditionSave';
 import { expect, it } from 'vitest';
 import { challenge, mines, enter, finish, journal, tile, passage, stars, tick, use, type Mine } from '../../src/core/expedition';
 import { playMine } from './playMine';
 import { onSurface } from '../../src/core/expeditionGuide';
 it('reads every layout without cropping', () => {
-    expect(mines.length).toBe(42);
+    expect(mines.length).toBe(31);
+    expect(archive.length).toBe(11);
     expect(mines.filter(m => m.menu).length).toBe(31);
-    for (const m of mines) {
+    for (const m of [...mines,...archive] as Mine[]) {
         const s = enter(m, journal());
         expect(m.w * m.h).toBe(s.front.length);
         expect(m.w * m.h).toBe(s.base.length);
@@ -44,7 +46,7 @@ it('places a charge with supplied inventory', () => {
 
 it('checks unlisted layouts separately without adding campaign unlocks', () => {
     const j = journal();
-    for (const m of mines.filter(v=>!v.menu)) {
+    for (const m of archive as Mine[]) {
         if (!m.goals.milestones.some(v=>v>0)) {
             const s = enter(m,j);
             tick(m,s,j,-1);

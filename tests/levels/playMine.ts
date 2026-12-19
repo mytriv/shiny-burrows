@@ -13,7 +13,10 @@ function route(m: Mine, s: Run, bank: boolean, relic: boolean, weight: number) {
         const p = Number(todo.pop()), d = Number(cost[p]);
         for (const n of neighbors(m, p)) {
             const t = tile(s, n), up = n === p - m.w, step = p === s.at ? n - s.at : Number(first[p]);
-            const reward = m.index === 24 && tile(s, p + m.w) === 54 ? 0 : m.index === 21 && t === 50 ? 60 : s.lost.includes(n) ? ([12, 20, 25].includes(Number(m.index)) ? 2000 : 100) : t === 49 ? 52 : t === 40 ? 3 : t === 39 ? 1 : vein(t) ? Number(s.ore[n]) : 0;
+            const reward = m.index === 39 && (t===39 || t===40) ? (t===39 ? 6 : 20) : m.index === 24 && tile(s, p + m.w) === 54 ? 0 : m.index === 21 && t === 50 ? 60 : s.lost.includes(n) ? ([12, 20, 25].includes(Number(m.index)) ? 2000 : 100) : t === 49 ? 52 : t === 40 ? 3 : t === 39 ? 1 : vein(t) ? Number(s.ore[n]) : 0;
+            // A full pack cannot excavate a vein. Check access before
+            // ranking rewards, including the cell beyond an ice slide.
+            if (vein(t) && s.bag >= 15) continue;
             const goal = n !== s.at && (bank ? depot(t) : relic ? t === 49 : reward > 0);
             const score = (d + 1) / (bank || relic ? 1 : Math.pow(reward, weight));
             if (goal && score < best) {
@@ -37,7 +40,7 @@ function route(m: Mine, s: Run, bank: boolean, relic: boolean, weight: number) {
     }
     return move;
 }
-export function playMine(m: Mine, j: Journal, tier = 1, weight = m.index === 12 ? .85 : .5) {
+export function playMine(m: Mine, j: Journal, tier = 1, weight = m.index === 12 ? .85 : m.index === 9 ? .95 : m.index === 27 ? .35 : .5) {
     let s = enter(m, j);
     let returning = false;
 
@@ -89,7 +92,7 @@ export function playMine(m: Mine, j: Journal, tier = 1, weight = m.index === 12 
         const relic = m.goals.totem && !s.totem && !returning && (m.index === 15 ? s.money >= 32000 : m.index === 27 ? s.money >= 30000 : true);
         const dir = route(m, s, cleared || m.index === 21 && !s.lost.length && stars(m, s) >= tier || returning, relic, weight) || route(m, s, false, false, weight) || route(m, s, true, false, weight);
         if (!dir) {
-            throw Error(m.title + ' no dir at ' + s.at);
+            throw Error(m.title + ' no dir at ' + s.at+' '+s.money+' '+s.bag+' '+s.turn);
         }
         const t = tile(s, s.at + dir);
         if (barrier(t) || dir === -m.w && !passage(t) && t !== 51 && !vein(t) && ![39, 40, 48, 49, 50].includes(t)) {
@@ -103,7 +106,7 @@ export function playMine(m: Mine, j: Journal, tier = 1, weight = m.index === 12 
         }
         tick(m, s, j, dir);
         if (!s.left) {
-            throw Error(m.title + ' blocked at ' + s.at);
+            throw Error(m.title + ' blocked at ' + s.at+' '+dir+' t='+t+' bag='+s.bag);
         }
         while (s.left && !s.ended)
             tick(m, s, j);

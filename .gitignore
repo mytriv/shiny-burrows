@@ -7,3 +7,5 @@ StyleReference*.png
 .env.*
 !.env.example
 .local/
+
+/releases/

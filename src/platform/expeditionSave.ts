@@ -1,4 +1,4 @@
-import { challenge, mines, capacity, type Journal, type Run } from '../core/expedition';
+import { challenge, mines, mineByIndex, capacity, type Journal, type Run } from '../core/expedition';
 import { validGuide, type Guide } from '../core/expeditionGuide';
 export type Book = {
     guide?: Guide;
@@ -20,8 +20,8 @@ export function decode(text: string): Book | null {
         const { j, s } = b;
         if (b.guide !== undefined && !validGuide(b.guide)) delete b.guide;
         const ints = (a: number[], max: number, min = 0) => Array.isArray(a) && a.every(n => Number.isSafeInteger(n) && n >= min && n <= max);
-        const ids = (a: number[]) => ints(a, 39) && new Set(a).size === a.length && a.every(i => mines[i]?.menu);
-        if (b.version !== 1 || !ids(j.open) || !ids(j.totems) || !ids(j.upgraded) || !j.totems.every(i => mines[i]?.goals.totem) || j.open.includes(39) !== (j.totems.length === 6) || !ints(j.upgrades, 3) || j.upgrades.length !== 3 || !ints(j.best, 1e9) || j.best.length !== 40 || !ints(j.stars, 3) || j.stars.length !== 40)
+        const ids = (a: number[]) => ints(a, 39) && new Set(a).size === a.length && a.every(i => mineByIndex(i)?.menu);
+        if (b.version !== 1 || !ids(j.open) || !ids(j.totems) || !ids(j.upgraded) || !j.totems.every(i => mineByIndex(i)?.goals.totem) || j.open.includes(39) !== (j.totems.length === 6) || !ints(j.upgrades, 3) || j.upgrades.length !== 3 || !ints(j.best, 1e9) || j.best.length !== 40 || !ints(j.stars, 3) || j.stars.length !== 40)
             return null;
         if (![0, 1, 2].every(i => j.open.includes(i)) || j.open.some(challenge))
             return null;
@@ -39,7 +39,7 @@ export function decode(text: string): Book | null {
             return null;
         if (![s.base, s.front, s.ore, s.gas, s.glint, s.fog, s.rung, s.brace].every(a => a.length === n && ints(a, 10000, -1)))
             return null;
-        if (!ints([s.at, s.from, s.target, ...s.lost], n - 1) || !s.lost.every(p => m.rescue.some(v => v === p)) || !ints([s.bag], capacity(j)) || !ints([s.tick, s.turn, s.left, s.money, s.seed], 4294967295) || !Number.isInteger(s.energy))
+        if (!ints([s.at, s.from, s.target, ...s.lost], n - 1) || s.lost.length>m.goals.rescueCount || new Set(s.lost).size!==s.lost.length || (s.layout!==undefined && (s.layout!==2 || !s.lost.every(p=>m.rescue.includes(p)))) || !ints([s.bag], capacity(j)) || !ints([s.tick, s.turn, s.left, s.money, s.seed], 4294967295) || !Number.isInteger(s.energy))
             return null;
         if (![s.stock, s.free, s.kits].every(a => a.length === 8 && ints(a, 999, -1)) || !Array.isArray(s.actors) || !Array.isArray(s.warnings) || !Array.isArray(s.fuses) || !Array.isArray(s.flows))
             return null;

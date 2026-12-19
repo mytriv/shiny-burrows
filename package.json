@@ -5,6 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
+    "build:crazygames": "tsc --noEmit && vite build --mode crazygames --outDir dist/crazygames",
+    "capture:crazygames": "node scripts/capture-crazygames.mjs",
+    "test:crazygames": "node scripts/check-crazygames.mjs",
     "build:playables": "tsc --noEmit && vite build --mode playables --outDir dist/playables",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1",

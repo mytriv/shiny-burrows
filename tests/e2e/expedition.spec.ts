@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { stubPlayablesSdk } from './playables-sdk-route';
-for (const mode of ['expedition', 'expedition=3d']) test(mode + ' digs the right seam, banks six chunks and replays', async ({ page }) => {
+for (const mode of ['expedition', 'expedition=3d']) test(mode + ' digs the west seam, banks six chunks and replays', async ({ page }) => {
     test.setTimeout(90000);
     await page.goto('/?' + mode);
     const press = async (id: string) => page.locator('[data-cmd="' + id + '"]').tap();
@@ -15,14 +15,14 @@ for (const mode of ['expedition', 'expedition=3d']) test(mode + ' digs the right
         }
     };
     await expect(page.locator('#lesson')).toContainText('ladder');
-    await move('ArrowRight', 8);
-    await expect(page.locator('#lesson')).toContainText('7 m');
-    await move('ArrowDown', 12);
-    await expect(shaft).toHaveAttribute('data-cell', '12,10');
-    await move('ArrowRight', 8);
+    await move('ArrowRight', 6);
+    await expect(page.locator('#lesson')).toContainText('5 m');
+    await move('ArrowDown', 8);
+    await expect(shaft).toHaveAttribute('data-cell', '10,8');
+    await move('ArrowLeft', 10);
     await expect(page.locator('#meters')).toContainText('Pack 6/15');
-    await move('ArrowLeft', 1);
-    await move('ArrowUp', 7);
+    await move('ArrowRight', 2);
+    await move('ArrowUp', 5);
     await move('ArrowLeft', 2);
     await expect(page.locator('#meters')).toContainText('6000');
     await expect(page.locator('#meters')).toContainText('Pack 0/15');

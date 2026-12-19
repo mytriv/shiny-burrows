@@ -136,3 +136,39 @@ test('each higher star prompts again and leaving waits for the surface', async (
     await tap('finish');
     await expect(page.locator('#card')).toContainText('Mine cleared');
 });
+
+test('mobile pause mixer remembers independent audio and particle choices',async ({page})=>{
+    await page.addInitScript(()=>{
+        const original = AudioContext.prototype.createOscillator;
+        AudioContext.prototype.createOscillator = function(){
+            const osc = original.call(this);
+            document.documentElement.dataset.voices = String(Number(document.documentElement.dataset.voices ?? 0)+1);
+            return osc;
+        };
+    });
+    await page.goto('/?expedition');
+    await page.tap('[data-cmd=level0]');
+    await page.tap('[data-cmd=resume]');
+    await page.tap('[data-cmd=pause]');
+    await page.tap('[data-cmd=settings]');
+    const music = page.locator('input[name=music]');
+    const volume = page.locator('input[name=musicVolume]');
+    await volume.press('End');
+    await page.locator('input[name=particles]').uncheck();
+    await page.locator('input[name=sound]').uncheck();
+    const voices = ()=>page.evaluate(()=>Number(document.documentElement.dataset.voices));
+    const start = await voices();
+    await expect.poll(voices).toBeGreaterThan(start);
+    await music.uncheck();
+    const quiet = await voices();
+    await page.waitForTimeout(900);
+    expect(await voices()).toBe(quiet);
+    await page.tap('#options button');
+    await page.tap('[data-cmd=resume]');
+    await page.reload();
+    await page.tap('[data-cmd=settings]');
+    await expect(music).not.toBeChecked();
+    await expect(volume).toHaveValue('100');
+    await expect(page.locator('input[name=particles]')).not.toBeChecked();
+    await expect(page.locator('input[name=effectsVolume]')).toHaveValue('75');
+});

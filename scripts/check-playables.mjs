@@ -74,6 +74,8 @@ try {
     await page.tap('#settings');
     assert.equal(await page.locator('input[name=sound]').isVisible(),false);
     await page.locator('input[name=route]').check();
+    await page.locator('input[name=musicVolume]').press('End');
+    await page.locator('input[name=particles]').uncheck();
     await page.tap('#options button');
     await page.tap('#play');
     await tap('menu');
@@ -103,6 +105,8 @@ try {
     const save = await page.evaluate(()=>window.saved);
     assert.equal(save.classicMarker,73);
     assert.equal(save.expeditionSettings.route,true);
+    assert.equal(save.expeditionSettings.musicVolume,100);
+    assert.equal(save.expeditionSettings.particles,false);
     const book = JSON.parse(save.expedition);
     assert.equal(book.s.at,51);
     assert.equal(await page.evaluate(()=>localStorage.length),0);
@@ -114,6 +118,10 @@ try {
     await open();
     await page.evaluate(()=>window.release());
     await page.tap('#play');
+    await tap('settings');
+    assert.equal(await page.locator('input[name=musicVolume]').inputValue(),'100');
+    assert.equal(await page.locator('input[name=particles]').isChecked(),false);
+    await page.tap('#options button');
     await tap('resume');
     await tap('leave');
     await tap('finish');

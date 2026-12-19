@@ -1,3 +1,4 @@
+import { Feedback } from './Feedback';
 import { WebGLRenderer } from 'three';
 import { drawFractures } from './Fractures';
 import type { LanternGallery } from './LanternGallery';
@@ -9,6 +10,7 @@ export class ExpeditionView {
     private sheet = document.createElement('canvas');
     private ctx = this.sheet.getContext('2d');
     frames = 0;
+    readonly feedback = new Feedback();
     private trail: number[] | undefined;
     setTrail(cells: number[] | undefined) {
         if (cells === this.trail) return;
@@ -171,6 +173,7 @@ export class ExpeditionView {
                     rect('#ffd967', x + 3, y + 3, 58 * (w.due ? Math.min(1, (w.due - s.tick) / 60) : 1), 4);
             }
         }
+        if (!overview) this.feedback.draw(c,s,m.w,time);
         this.frames++;
     }
 }

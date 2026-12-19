@@ -1,6 +1,8 @@
 import records from '../content/expedition.json';
 export const mines = records;
-export type Mine = typeof records[number];
+type CampaignMine = typeof records[number];
+export type Mine = Omit<CampaignMine,'index'|'markers'> & {index:number|null; markers:unknown[]};
+export const mineByIndex = (index:number) => mines.find(m=>m.index===index);
 type Actor = {
     kind: number;
     at: number;
@@ -34,6 +36,7 @@ export function enter(m: Mine, j: Journal) {
     const size = m.w * m.h, blank = () => Array<number>(size).fill(0);
     const s = {
         id: m.id,
+        layout: 2,
         base: m.base.slice(),
         front: m.front.slice(),
         ore: blank(),

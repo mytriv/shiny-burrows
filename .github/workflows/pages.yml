@@ -36,6 +36,12 @@ jobs:
           name: shiny-burrows-playables
           path: dist/playables/
           if-no-files-found: error
+      - run: npm run build:crazygames
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shiny-burrows-crazygames
+          path: dist/crazygames/
+          if-no-files-found: error
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v5
         with:

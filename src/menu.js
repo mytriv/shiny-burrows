@@ -1,3 +1,5 @@
+import { bindOptions } from './platform/options';
+import { soundtrack } from './platform/audio';
 import { mineBackdrop } from './presentation/three/MineBackdrop';
 import { YouTubePlayables } from './platform/youtube-playables';
 import { Preferences } from './platform/preferences';
@@ -13,16 +15,9 @@ document.getElementById('logo').innerHTML = '<svg viewBox="0 0 380 205" fill="no
 const play = document.getElementById('play');
 const menu = document.getElementById('menu');
 const prefs = session?.prefs ?? new Preferences(host.active);
-const options = document.getElementById('options');
+const audio = soundtrack(prefs,host);
+const options = bindOptions(prefs,host,()=>session?.checkpoint?.());
 document.getElementById('settings').onclick = () => options.showModal();
-for (const input of options.querySelectorAll('input')) {
-    if (input.name === 'sound' && host.active) {
-        input.parentElement.hidden = true;
-        continue;
-    }
-    input.checked = prefs.get(input.name);
-    input.onchange = () => { prefs.set(input.name, input.checked); session?.checkpoint?.(); };
-}
 function enableModePicker() {
     const mode = document.getElementById('mode');
     const triangle = play.innerHTML;
@@ -59,16 +54,16 @@ document.addEventListener('keydown', e => {
         play.click();
 });
 const pause = mineBackdrop(menu, () => prefs.get('motion'));
-function suspend(value) { document.body.inert = value; options.inert = value; pause(value); }
+function suspend(value) { audio.pause(value); document.body.inert = value; options.inert = value; pause(value); }
 if (session) {
     pause(true);
     session.suspendMenu = suspend;
     session.showMenu = visible => {
         menu.hidden = !visible;
-        options.inert = !visible;
+        options.inert = false;
         pause(!visible);
         if (visible) {
-            for (const input of options.querySelectorAll('input')) input.checked = prefs.get(input.name);
+            audio.scene('home');
             document.getElementById('loading').hidden = true;
         }
     };

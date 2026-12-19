@@ -99,7 +99,7 @@ export class RegionPicker {
         this.card.innerHTML='<h1 class="sr">Expedition</h1><div class="atlas-top">'+
             '<div class="atlas-tools"><button class="round" data-cmd="menu" aria-label="Main menu"><svg viewBox="0 0 40 40">'+
             '<path style="stroke-width:5" d="M4 19L20 5L36 19M9 15V34H17V23H23V34H31V15"/></svg></button>'+
-            '<button data-cmd="fps" aria-pressed="'+this.fps+'">FPS</button>'+
+            (import.meta.env.MODE==='crazygames'?'':'<button data-cmd="fps" aria-pressed="')+this.fps+'">FPS</button>'+
             '<span aria-label="Stars"><strong>★</strong>'+j.stars.reduce((sum,n)=>sum+n,0)+' / 93</span>'+
             '<span aria-label="Totems"><strong>◆</strong>'+j.totems.length+' / 6</span></div>'+
             '<div class="sign-row">'+arrow('prev')+'<div class="region-sign" aria-live="polite"><small>REGION '+(this.zone+1)+' / '+zones.length+

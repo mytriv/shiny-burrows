@@ -1,4 +1,4 @@
-import { canExcavate, barrier, blast, capacity, challenge, depot, finish, mines, neighbors, passage, price, sense, stars, tile, vein, type Journal, type Mine, type Run } from './expedition';
+import { canExcavate, barrier, blast, capacity, challenge, depot, finish, mineByIndex, neighbors, passage, price, sense, stars, tile, vein, type Journal, type Mine, type Run } from './expedition';
 
 // IDs are stable across save versions. Only the IDs, never the copy, go into saves.
 export const lessons = {
@@ -101,14 +101,14 @@ export function followingMine(m: Mine, s: Run, j: Journal) {
     if (i === null || challenge(i) || i === 39 || !stars(m,s)) return;
     const projected = {...j, open:j.open.slice(), stars:j.stars.slice(), best:j.best.slice(), totems:j.totems.slice()};
     if (!s.ended) finish(m, {...s}, projected);
-    const available = projected.open.filter(k => k !== i && mines[k]?.menu && !challenge(k));
+    const available = projected.open.filter(k => k !== i && mineByIndex(k)?.menu && !challenge(k));
     const ordered = available.sort((a,b) => Number(a <= i) - Number(b <= i) || a - b);
     // When the second mine of a pair was cleared first, guide the player
     // back to its partner before suggesting optional early mines.
     const partner = i >= 4 && i % 2 === 0 ? i - 1 : i + 1;
     const next = available.includes(partner) && !projected.stars[partner] ? partner :
         ordered.find(k => k > i && !projected.stars[k]) ?? ordered.find(k => k > i);
-    return next === undefined ? undefined : mines[next];
+    return next === undefined ? undefined : mineByIndex(next);
 }
 
 // A closed pocket may have room to walk. Search all connected tiles for a
