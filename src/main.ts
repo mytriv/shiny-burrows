@@ -7,6 +7,9 @@ import { session } from './platform/playablesSession';
 // In the Playables build the SDK alone controls the headless loop.
 class PlayablesGame extends Phaser.Game {
     protected override start() {
+        // Phaser attaches a 520px placeholder even in HEADLESS mode. The menu
+        // stays mounted on YouTube, so remove it before mobile viewport layout.
+        this.canvas.remove();
         Object.assign(this, { isRunning: true });
         this.config.postBoot(this);
         this.loop.start(this.headlessStep.bind(this));

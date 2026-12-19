@@ -9,7 +9,7 @@ const sdk = 'https://www.youtube.com/game_api/v1';
 const errors = [];
 let cloud = JSON.stringify({classicMarker:73});
 try {
-    const page = await browser.newPage({hasTouch:true,viewport:{width:390,height:844}});
+    const page = await browser.newPage({isMobile:true,hasTouch:true,viewport:{width:390,height:844}});
     page.setDefaultTimeout(15000);
     page.on('pageerror', e => { errors.push(e.message); console.error(e.message); });
     page.on('request', req => {
@@ -55,6 +55,7 @@ try {
     await page.evaluate(()=>window.unfreezeGame());
     await page.waitForSelector('#play');
     assert.deepEqual(await events(), ['frame','load','ready']);
+    assert.equal(await page.evaluate(()=>innerWidth),390);
     await page.tap('#settings');
     assert.equal(await page.locator('input[name=sound]').isVisible(),false);
     await page.locator('input[name=route]').check();
