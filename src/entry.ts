@@ -1,7 +1,15 @@
 import './lobby.css';
+import { session } from './platform/playablesSession';
+if (session) {
+    const report = () => session?.host.reportError();
+    window.addEventListener('error', report);
+    window.addEventListener('unhandledrejection', report);
+    session.start();
+}
 const query = new URLSearchParams(location.search);
-const start = query.has('expedition') ? import('./main') : import('./menu.js');
+const start = session ? import('./menu.js').then(() => import('./main')) : query.has('expedition') ? import('./main') : import('./menu.js');
 void start.catch(() => {
+    session?.host.reportError();
     const loading = document.getElementById('loading');
     if (loading) loading.textContent = 'Could not open the mine. Check WebGL support and reload.';
 });

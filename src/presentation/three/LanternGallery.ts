@@ -95,6 +95,7 @@ export class LanternGallery {
     private readonly tilt = .21;
 
     private chips = new Batch(this.scene, new T.IcosahedronGeometry(.5), new T.MeshStandardMaterial());
+    setMotion(enabled: boolean) { this.motion = enabled; }
     constructor(private motion = true) {
         const blue=new T.Color(0x32b5ec),haze=new T.Color(0xffedb5);
         this.sky.geometry.setAttribute('color',new T.Float32BufferAttribute(

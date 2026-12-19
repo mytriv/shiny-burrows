@@ -24,6 +24,14 @@ export class Preferences {
             catch { /* Keep the choice in memory. */ }
         }
     }
+    snapshot() { return Object.fromEntries(this.values); }
+    restore(data: unknown) {
+        if (!data || typeof data !== 'object') return;
+        for (const name of names) {
+            const value = Reflect.get(data, name);
+            if (typeof value === 'boolean') this.values.set(name, value);
+        }
+    }
     route(path: string) {
         if (!this.hosted) return path;
         const url = new URL(path, location.href);

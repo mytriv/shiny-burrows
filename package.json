@@ -5,11 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
+    "build:playables": "tsc --noEmit && vite build --mode playables --outDir dist/playables",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src tests",
     "test": "vitest run",
+    "test:playables": "node scripts/check-playables.mjs",
     "test:browser": "playwright test"
   },
   "dependencies": {

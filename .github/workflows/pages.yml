@@ -30,6 +30,12 @@ jobs:
       - run: npm run lint
       - run: npm run build
       - run: node scripts/build-mobile.mjs
+      - run: npm run build:playables
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shiny-burrows-playables
+          path: dist/playables/
+          if-no-files-found: error
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v5
         with:

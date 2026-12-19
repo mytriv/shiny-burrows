@@ -12,6 +12,7 @@ export type PlayablesSdk = Readonly<{
         onPause(callback: () => void): () => void;
         onResume(callback: () => void): () => void;
     }>;
+    engagement?: Readonly<{ sendScore(score: { value: number }): Promise<void> }>;
     health?: Readonly<{ logError(): void; logWarning(): void }>;
 }>;
 
@@ -47,6 +48,12 @@ export class YouTubePlayables {
     async saveData(data: string): Promise<boolean> {
         if (!this.active || !this.loaded || !this.sdk) return Promise.resolve(false);
         try { await this.sdk.game.saveData(data); return true; }
+        catch { this.warn(); return false; }
+    }
+
+    async sendScore(value: number): Promise<boolean> {
+        if (!this.active || !this.loaded || !this.sdk?.engagement?.sendScore) return false;
+        try { await this.sdk.engagement.sendScore({value}); return true; }
         catch { this.warn(); return false; }
     }
 

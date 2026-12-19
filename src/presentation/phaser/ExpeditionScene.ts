@@ -1,5 +1,6 @@
 import { RegionPicker } from './RegionPicker';
 import { returnRoute, staminaWarning, type ReturnRoute } from '../../core/returnRoute';
+import { session } from '../../platform/playablesSession';
 import { Preferences } from '../../platform/preferences';
 import { onSurface, needsDecision, discoveries, followingMine, gearLessons, lessons, trapReason, type Guide, type Lesson } from '../../core/expeditionGuide';
 import type { Run } from '../../core/expedition';
@@ -51,25 +52,30 @@ export class ExpeditionScene extends Phaser.Scene {
     private sampleFrames = 0;
     private audible = true;
     private audio?: AudioContext;
-    private host = new YouTubePlayables();
-    private prefs = new Preferences(this.host.active);
+    private host = session?.host ?? new YouTubePlayables();
+    private prefs = session?.prefs ?? new Preferences(this.host.active);
     private suspended = false;
     private last = '';
     private ready = false;
     private cloud = '';
     private saving = Promise.resolve();
     private pendingReady = false;
+    private gallery?: LanternGallery;
     create() {
         this.fpsEnabled = this.prefs.get('fps');
         this.audible = this.host.active || this.prefs.get('sound');
-        document.body.innerHTML = `<div id="rush">
+        const markup = `<div id="rush">
             <div id="shaft"><span id="fps" hidden></span><div id="stick" hidden aria-hidden="true"><i></i></div></div>
             <header><div id="meters"></div>${pauseButton}</header><div id="news" role="status"></div>
             <aside id="coach" hidden><div id="lesson" role="status"></div><button data-cmd="dismiss" aria-label="Dismiss tip">×</button></aside>
             <div id="pad">${dock}<button class="tool" data-cmd="stop" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="6" width="28" height="28" rx="7" fill="#ffdd89" stroke="#542537" stroke-width="3"/><path d="M12 12h16" stroke="#fff4c2" stroke-width="3" stroke-linecap="round"/></svg>Stop dig</button></div>
             <div id="shade"><div id="card">Unpacking expedition…</div></div></div>`;
+        if (session) {
+            document.body.insertAdjacentHTML('beforeend', markup);
+            el('rush').hidden = true;
+        } else document.body.innerHTML = markup;
         this.bindSteering();
-        this.view = new ExpeditionView(el('shaft'), new LanternGallery(this.prefs.get('motion')));
+        if (!session) this.createView();
         const clear = () => {
             this.resetTouch();
             this.pad.clear();
@@ -77,7 +83,7 @@ export class ExpeditionScene extends Phaser.Scene {
         };
         const keyId = (e:KeyboardEvent) => e.code || e.key.toLowerCase();
         window.addEventListener('keydown', e => {
-            if (this.suspended) return;
+            if (this.suspended || this.panel === 'boot') return;
             if(this.picker && ['ArrowLeft','ArrowRight'].includes(e.key)) {
                 e.preventDefault();
                 if(!e.repeat)this.picker.change(e.key==='ArrowRight'?1:-1);
@@ -137,11 +143,11 @@ export class ExpeditionScene extends Phaser.Scene {
             this.save();
         };
         el('shaft').querySelector('canvas')?.addEventListener('webglcontextlost', pause);
-        if (!this.host.active) {
+        if (!session && !this.host.active) {
             window.addEventListener('blur', pause);
             window.addEventListener('pagehide', () => this.save());
         }
-        this.host.onPause(() => {
+        const pauseHost = () => {
             this.suspended = true;
             this.resetTouch();
             // Stop holds, but keep a tap already accepted before the next fixed step.
@@ -149,20 +155,61 @@ export class ExpeditionScene extends Phaser.Scene {
             el('rush').inert = true;
             void this.audio?.suspend();
             this.game.loop.sleep();
-        });
-        this.host.onResume(() => {
+        };
+        const resumeHost = () => {
             this.suspended = false;
             el('rush').inert = false;
             this.game.loop.wake();
             if (this.host.audioEnabled) void this.audio?.resume();
-            if (this.pendingReady) this.openBook();
-        });
+            if (this.pendingReady) this.loaded();
+        };
+        if (session) {
+            const app = session;
+            let deferredLoad = app.paused;
+            app.suspendScene = paused => {
+                if (paused) pauseHost();
+                else if (!app.inMenu) {
+                    resumeHost();
+                    if (deferredLoad) {
+                        deferredLoad = false;
+                        void this.loadBook();
+                    }
+                }
+            };
+            app.checkpoint = () => this.save();
+            app.enter = () => {
+                if (!app.inMenu || app.paused || this.pendingReady) return;
+                app.inMenu = false;
+                app.showMenu?.(false);
+                el('rush').hidden = false;
+                this.routeKey = '';
+                this.audible = this.host.active || this.prefs.get('sound');
+                this.fpsEnabled = this.prefs.get('fps');
+                if (!this.view) this.createView();
+                this.gallery?.setMotion(this.prefs.get('motion'));
+                this.openBook();
+                resumeHost();
+            };
+        } else {
+            this.host.onPause(pauseHost);
+            this.host.onResume(resumeHost);
+        }
         this.host.onAudioEnabledChange(v => {
             if (!v && this.audio)
                 void this.audio.suspend();
             else if (v && !this.suspended) void this.audio?.resume();
         });
-        void this.loadBook();
+        if (session?.paused) pauseHost();
+        else void this.loadBook();
+    }
+    private createView() {
+        this.gallery = new LanternGallery(this.prefs.get('motion'));
+        this.view = new ExpeditionView(el('shaft'), this.gallery);
+        if (session) this.view.gpu.domElement.addEventListener('webglcontextlost', () => {
+            this.host.reportWarning();
+            if (!this.panel) this.show('pause');
+            this.save();
+        });
     }
     private resetTouch() {
         if (!this.touch) return;
@@ -232,7 +279,7 @@ export class ExpeditionScene extends Phaser.Scene {
         shaft.addEventListener('pointercancel',cancel);
     }
     private async loadBook() {
-        this.host.firstFrameReady();
+        if (!session) this.host.firstFrameReady();
         try {
             const result = await this.host.loadData();
             if (result.kind === 'error')
@@ -241,8 +288,15 @@ export class ExpeditionScene extends Phaser.Scene {
             const root = this.cloud ? JSON.parse(this.cloud) : {};
             if (!root || typeof root !== 'object' || Array.isArray(root))
                 throw Error();
+            // The public Playables URL is a session-only preview outside YouTube.
+            if (session && !this.host.active) {
+                this.loaded();
+                return;
+            }
+            if (session) this.prefs.restore(root.expeditionSettings);
             const raw = this.host.active ? root.expedition : localStorage.getItem(key);
-            if (raw) {
+            if (session && raw !== undefined && typeof raw !== 'string') throw Error();
+            if (raw || (session && raw !== undefined)) {
                 const b = decode(raw);
                 if (!b)
                     throw Error();
@@ -252,9 +306,31 @@ export class ExpeditionScene extends Phaser.Scene {
         }
         catch {
             this.ready = false;
+            session?.host.reportWarning();
         }
         if (this.suspended) this.pendingReady = true;
-        else this.openBook();
+        else this.loaded();
+    }
+    private loaded() {
+        this.pendingReady = false;
+        if (session) {
+            this.returnToMenu();
+            this.host.gameReady();
+        } else this.openBook();
+    }
+    private returnToMenu() {
+        if (!session) return;
+        session.inMenu = true;
+        this.picker?.dispose();
+        this.picker = undefined;
+        this.suspended = true;
+        this.pad.clear();
+        this.tap = '';
+        this.resetTouch();
+        this.game.loop.sleep();
+        void this.audio?.suspend();
+        el('rush').hidden = true;
+        session.showMenu?.(true);
     }
     private openBook() {
         this.pendingReady = false;
@@ -264,7 +340,7 @@ export class ExpeditionScene extends Phaser.Scene {
         const pending = s && this.guide.decision === 'pending' && stars(this.mine,s);
         const sealed = s && trapReason(this.mine,s,this.book.j) === 'sealed';
         this.show(!s ? 'levels' : s.ended ? 'result' : s.supply ? 'shop' : sealed ? 'sealed' : pending ? 'earned' : 'pause');
-        this.host.gameReady();
+        if (!session) this.host.gameReady();
     }
     private save() {
         if (!this.ready)
@@ -274,9 +350,15 @@ export class ExpeditionScene extends Phaser.Scene {
             if (!this.host.active)
                 localStorage.setItem(key, raw);
             else {
-                const payload = JSON.stringify({ ...JSON.parse(this.cloud || '{}'), expedition: raw });
+                const payload = JSON.stringify({ ...JSON.parse(this.cloud || '{}'), expedition: raw,
+                    ...(session && {expeditionSettings: this.prefs.snapshot()}) });
                 if (new TextEncoder().encode(payload).length > 512000)
                     throw Error();
+                if (session) {
+                    const total = mines.reduce((sum, mine) => sum + (mine.menu && mine.index !== null ? this.book.j.stars[mine.index] ?? 0 : 0), 0);
+                    session.save(payload, total);
+                    return;
+                }
                 this.saving = this.saving.then(async () => {
                     if (!await this.host.saveData(payload))
                         this.ready = false;
@@ -285,6 +367,7 @@ export class ExpeditionScene extends Phaser.Scene {
         }
         catch {
             this.ready = false;
+            session?.host.reportWarning();
         }
     }
     private tone(hz: number) {
@@ -423,12 +506,14 @@ export class ExpeditionScene extends Phaser.Scene {
         if (cmd === 'fps') {
             this.fpsEnabled = !this.fpsEnabled;
             this.prefs.set('fps', this.fpsEnabled);
+            session?.checkpoint?.();
             if (this.picker) this.picker.setFPS(this.fpsEnabled);
             else this.show(this.panel);
             return;
         }
         if (cmd === 'menu') {
             this.save();
+            if (session) return this.returnToMenu();
             void this.saving.then(() => location.assign(this.prefs.route('./')));
             return;
         }
@@ -451,6 +536,7 @@ export class ExpeditionScene extends Phaser.Scene {
         }
         if (cmd === 'route' && this.panel === 'pause') {
             this.prefs.set('route', !this.prefs.get('route'));
+            session?.checkpoint?.();
             this.routeKey = '';
             this.show('pause');
             return;
@@ -659,6 +745,8 @@ export class ExpeditionScene extends Phaser.Scene {
                 if (goals.reachSurface)
                     html += '<p>Return to surface ' + (s.surface ? '✓' : '') + '</p>';
                 if (mode === 'result') {
+                    if (session && mines.every(mine => !mine.menu || (mine.index !== null && j.stars[mine.index])))
+                        html += '<p>All 31 mines cleared! Replay any mine to improve your best score.</p>';
                     if (s.energy <= 0) html = '<h2>Game over</h2><p>Out of stamina. ' +
                         (stars(m,s) ? 'Your earned stars still count.' : 'Bank your haul early and rest at the shop.') + '</p>' + html;
                     html += '<p>' + (stars(m, s) ? 'Mine cleared' : 'Below the first milestone') + '</p>' + advance +

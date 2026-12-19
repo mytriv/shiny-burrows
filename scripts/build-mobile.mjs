@@ -44,7 +44,7 @@ for (const root of ['dist', 'pwa']) {
     for (const file of readdirSync(root, {recursive:true, withFileTypes:true})) {
         if (!file.isFile()) continue;
         const path = join(file.parentPath, file.name).replaceAll('\\', '/').slice(root.length + 1);
-        if (path.startsWith('mobile/') || path === 'sw.js') continue;
+        if (path.startsWith('playables/') || path.startsWith('mobile/') || path === 'sw.js') continue;
         let data = readFileSync(join(root, path));
         if (path.endsWith('.html')) {
             // In a Telegram iframe the SDK can mistake the parent for YouTube

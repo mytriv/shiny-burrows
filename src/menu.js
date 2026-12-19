@@ -1,8 +1,9 @@
 import { mineBackdrop } from './presentation/three/MineBackdrop';
 import { YouTubePlayables } from './platform/youtube-playables';
 import { Preferences } from './platform/preferences';
-const host = new YouTubePlayables();
-host.firstFrameReady();
+import { session } from './platform/playablesSession';
+const host = session?.host ?? new YouTubePlayables();
+if (!session) host.firstFrameReady();
 const letters = { S: 'M27 5 C12 -3 -2 9 10 16 L22 21 C36 29 18 42 4 34', H: 'M5 3V37 M27 3V37 M6 20H26', I: 'M16 3V37', N: 'M4 37V3L28 37V3', Y: 'M3 3L16 21L29 3 M16 21V37', B: 'M5 37V3H16C31 3 29 19 17 19H6 M16 19C34 19 32 37 17 37H5', U: 'M4 3V24C4 42 28 42 28 24V3', R: 'M5 37V3H16C33 3 31 22 17 22H6M16 23L29 37', O: 'M16 3C-2 3 -2 37 16 37S34 3 16 3', W: 'M1 3L7 37L16 18L25 37L31 3' };
 function word(str, y, scale, col) {
     const glyphs = [...str].map((l, i) => { const d = i - (str.length - 1) / 2; return '<path transform="translate(' + d * 43 + ' ' + (1.13 * d * d) + ') rotate(' + d * 4 + ') translate(-16 0)" d="' + letters[l] + '"/>'; }).join('');
@@ -12,7 +13,7 @@ document.getElementById('logo').innerHTML = '<svg viewBox="0 0 380 205" fill="no
 const play = document.getElementById('play');
 const mode = document.getElementById('mode');
 const triangle = play.innerHTML;
-const prefs = new Preferences(host.active);
+const prefs = session?.prefs ?? new Preferences(host.active);
 const options = document.getElementById('options');
 document.getElementById('settings').onclick = () => options.showModal();
 for (const input of options.querySelectorAll('input')) {
@@ -21,7 +22,7 @@ for (const input of options.querySelectorAll('input')) {
         continue;
     }
     input.checked = prefs.get(input.name);
-    input.onchange = () => prefs.set(input.name, input.checked);
+    input.onchange = () => { prefs.set(input.name, input.checked); session?.checkpoint?.(); };
 }
 let locked = false;
 function select() {
@@ -32,10 +33,13 @@ function select() {
 }
 for (const button of document.querySelectorAll('#switch button'))
     button.onclick = select;
-play.onclick = () => { if (!locked)
-    location.assign(prefs.route('?expedition')); };
+play.onclick = () => {
+    if (locked || session?.paused) return;
+    if (session) session.enter?.();
+    else location.assign(prefs.route('?expedition'));
+};
 document.addEventListener('keydown', e => {
-    if (e.repeat || document.body.inert || options.open)
+    if (menu.hidden || session?.paused || e.repeat || document.body.inert || options.open)
         return;
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight')
         select();
@@ -45,11 +49,25 @@ document.addEventListener('keydown', e => {
 const menu = document.getElementById('menu');
 const pause = mineBackdrop(menu, () => prefs.get('motion'));
 function suspend(value) { document.body.inert = value; options.inert = value; pause(value); }
-host.onPause(() => suspend(true));
-host.onResume(() => suspend(false));
-if (!host.active)
-    document.addEventListener('visibilitychange', () => suspend(document.hidden));
-menu.hidden = false;
-pause(false);
-document.getElementById('loading').hidden = true;
-host.gameReady();
+if (session) {
+    pause(true);
+    session.suspendMenu = suspend;
+    session.showMenu = visible => {
+        menu.hidden = !visible;
+        options.inert = !visible;
+        pause(!visible);
+        if (visible) {
+            for (const input of options.querySelectorAll('input')) input.checked = prefs.get(input.name);
+            document.getElementById('loading').hidden = true;
+        }
+    };
+} else {
+    host.onPause(() => suspend(true));
+    host.onResume(() => suspend(false));
+    if (!host.active)
+        document.addEventListener('visibilitychange', () => suspend(document.hidden));
+    menu.hidden = false;
+    pause(false);
+    document.getElementById('loading').hidden = true;
+    host.gameReady();
+}
