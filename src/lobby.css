@@ -40,3 +40,16 @@ button:disabled{cursor:default;filter:grayscale(.85)}
 #options input:checked:before{transform:translateX(24px)}
 #options button{margin:16px auto 8px;padding:10px 40px;background:linear-gradient(#92d841,#459230);text-shadow:0 2px #235023}
 @media(max-aspect-ratio:112/100) and (max-width:480px){#logo{top:max(64px,8dvh)}}
+
+#menu.single-mode{container-type:size}
+.single-mode #controls{bottom:max(11cqh,env(safe-area-inset-bottom))}
+.single-mode #play{touch-action:manipulation}
+.single-mode #play svg{pointer-events:none}
+@container (aspect-ratio < 112/100) {
+    .single-mode #logo{width:min(97cqw,48cqh);top:max(6cqh,env(safe-area-inset-top))}
+    .single-mode #play{height:clamp(50px,9cqh,80px)}
+}
+@container (aspect-ratio >= 112/100) {
+    .single-mode #controls,.single-mode #logo{left:26%}
+    .single-mode #logo{width:min(43cqw,77cqh);top:9%}
+}

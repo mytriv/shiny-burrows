@@ -18,6 +18,7 @@ class PlayablesGame extends Phaser.Game {
 const Game = session ? PlayablesGame : Phaser.Game;
 new Game({
     type: Phaser.HEADLESS, width: 520, height: 800,
+    ...(session && { plugins: { default: [] } }),
     audio: { noAudio: true }, input: { keyboard: false, mouse: false, touch: false, gamepad: false },
     scale: { mode: Phaser.Scale.NONE },
     fps: { smoothStep: false },

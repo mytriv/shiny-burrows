@@ -11,8 +11,7 @@ function word(str, y, scale, col) {
 }
 document.getElementById('logo').innerHTML = '<svg viewBox="0 0 380 205" fill="none" stroke-linecap="round" stroke-linejoin="round">' + word('SHINY', 20, 1.37, '#ffbf26') + word('BURROWS', 107, 1.17, '#ffda88') + '<path fill="#fff9cd" d="M34 38Q35 53 46 54Q35 55 34 70Q32 55 21 54Q32 53 34 38 M346 13Q347 28 359 29Q347 31 346 46Q344 31 333 29Q344 28 346 13"/></svg>';
 const play = document.getElementById('play');
-const mode = document.getElementById('mode');
-const triangle = play.innerHTML;
+const menu = document.getElementById('menu');
 const prefs = session?.prefs ?? new Preferences(host.active);
 const options = document.getElementById('options');
 document.getElementById('settings').onclick = () => options.showModal();
@@ -24,29 +23,41 @@ for (const input of options.querySelectorAll('input')) {
     input.checked = prefs.get(input.name);
     input.onchange = () => { prefs.set(input.name, input.checked); session?.checkpoint?.(); };
 }
-let locked = false;
-function select() {
-    locked = !locked;
-    play.disabled = locked;
-    play.innerHTML = locked ? '<svg width="26" height="32" viewBox="0 0 26 32"><rect x="2" y="13" width="22" height="18" rx="4" fill="currentColor"/><path d="M6 14V9a7 7 0 0 1 14 0v5" fill="none" stroke="currentColor" stroke-width="4"/></svg> Locked' : triangle;
-    mode.innerHTML = locked ? 'Burrows<small>In development</small>' : 'Expedition';
+function enableModePicker() {
+    const mode = document.getElementById('mode');
+    const triangle = play.innerHTML;
+    let locked = false;
+    function select() {
+        locked = !locked;
+        play.disabled = locked;
+        play.innerHTML = locked ? '<svg width="26" height="32" viewBox="0 0 26 32"><rect x="2" y="13" width="22" height="18" rx="4" fill="currentColor"/><path d="M6 14V9a7 7 0 0 1 14 0v5" fill="none" stroke="currentColor" stroke-width="4"/></svg> Locked' : triangle;
+        mode.innerHTML = locked ? 'Burrows<small>In development</small>' : 'Expedition';
+    }
+    for (const button of document.querySelectorAll('#switch button'))
+        button.onclick = select;
+    document.addEventListener('keydown', e => {
+        if (e.repeat || document.body.inert || options.open) return;
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') select();
+    });
 }
-for (const button of document.querySelectorAll('#switch button'))
-    button.onclick = select;
+
+if (session) {
+    document.getElementById('switch').remove();
+    menu.classList.add('single-mode');
+    if (window.parent !== window) fitEmbeddedMenu();
+} else enableModePicker();
+
 play.onclick = () => {
-    if (locked || session?.paused) return;
+    if (play.disabled || session?.paused || menu.hidden) return;
     if (session) session.enter?.();
     else location.assign(prefs.route('?expedition'));
 };
 document.addEventListener('keydown', e => {
     if (menu.hidden || session?.paused || e.repeat || document.body.inert || options.open)
         return;
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight')
-        select();
     if (e.key === 'Enter' && document.activeElement === document.body)
         play.click();
 });
-const menu = document.getElementById('menu');
 const pause = mineBackdrop(menu, () => prefs.get('motion'));
 function suspend(value) { document.body.inert = value; options.inert = value; pause(value); }
 if (session) {
@@ -70,4 +81,34 @@ if (session) {
     pause(false);
     document.getElementById('loading').hidden = true;
     host.gameReady();
+}
+
+// An embedded portrait frame can extend below its host's viewport. Keep Play
+// reachable without scrolling the parent. Measure a separate fixed element
+// so changing the menu's height cannot feed back into its own measurement.
+function fitEmbeddedMenu() {
+    // Each half has a changing intersection ratio even when scrolling leaves
+    // the total number of visible pixels unchanged.
+    const visible = new Map();
+    const observer = new IntersectionObserver(entries => {
+        for (const {target, intersectionRect: rect} of entries) {
+            if (rect.height) visible.set(target, rect);
+            else visible.delete(target);
+        }
+        const rects = [...visible.values()];
+        const top = Math.min(...rects.map(rect => rect.top));
+        const height = Math.max(...rects.map(rect => rect.bottom)) - top;
+        if (height < 240) return;
+        const clipped = height < innerHeight - 1;
+        menu.style.top = clipped ? top + 'px' : '';
+        menu.style.height = clipped ? height + 'px' : '';
+    }, {threshold: Array.from({length:101}, (_, i) => i / 100)});
+    for (const top of ['0', '50%']) {
+        const probe = document.createElement('div');
+        probe.style.cssText = 'position:fixed;left:0;width:100%;height:50%;pointer-events:none';
+        probe.style.top = top;
+        probe.setAttribute('aria-hidden', 'true');
+        document.body.append(probe);
+        observer.observe(probe);
+    }
 }

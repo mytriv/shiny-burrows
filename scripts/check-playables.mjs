@@ -1,10 +1,22 @@
 // Run after npm run build:playables. Optional argument points to a live /playables/ directory.
 import assert from 'node:assert/strict';
+import { readdirSync, statSync } from 'node:fs';
+import { createServer } from 'node:http';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
+if (!process.argv[2]) {
+    const assets = 'dist/playables/assets/';
+    for (const file of readdirSync(assets).filter(name=>name.endsWith('.js'))) {
+        assert.ok(statSync(assets + file).size < 512 * 1024, file + ' exceeds the 512 KiB recommendation');
+    }
+}
 const server = process.argv[2] ? null : await preview({preview:{host:'127.0.0.1',port:4298,strictPort:true}});
 const url = process.argv[2] ?? server.resolvedUrls.local[0] + 'playables/';
 const browser = await chromium.launch({channel:'chrome'});
+const parent = createServer((_,response)=>{
+    response.writeHead(200, {'Content-Type':'text/html'});
+    response.end('<body style="margin:0;padding-top:121px"><iframe style="border:0;width:702px;height:1366px"></iframe>');
+});
 const sdk = 'https://www.youtube.com/game_api/v1';
 const errors = [];
 let cloud = JSON.stringify({classicMarker:73});
@@ -56,6 +68,9 @@ try {
     await page.waitForSelector('#play');
     assert.deepEqual(await events(), ['frame','load','ready']);
     assert.equal(await page.evaluate(()=>innerWidth),390);
+    assert.equal(await page.locator('#switch').count(),0);
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await page.locator('#play').isEnabled(),true);
     await page.tap('#settings');
     assert.equal(await page.locator('input[name=sound]').isVisible(),false);
     await page.locator('input[name=route]').check();
@@ -117,7 +132,28 @@ try {
     assert.ok((await events()).includes('warning'));
     assert.deepEqual(errors,[]);
     console.log('Failed load protected from overwrite. No unexpected requests or page errors.');
+
+    // Reproduce a tall cross-origin iframe in a short desktop viewport.
+    const host = await browser.newPage({viewport:{width:1500,height:950}});
+    host.setDefaultTimeout(12000);
+    host.on('requestfailed', req=>console.warn(req.url(),req.failure()));
+    host.on('pageerror', err=>console.error(err.message));
+    await host.route(sdk, route => route.fulfill({body:'window.ytgame={IN_PLAYABLES_ENV:false}'}));
+    await new Promise(resolve=>parent.listen(0,'127.0.0.1',resolve));
+    await host.goto('http://127.0.0.1:'+parent.address().port);
+    await host.frames()[1].goto(url);
+    const frame = host.frameLocator('iframe');
+    const play = frame.locator('#play');
+    await play.waitFor();
+    const bounds = await play.boundingBox();
+    assert.ok(bounds && bounds.y + bounds.height <= 950,'Play visible without scrolling the host');
+    await host.mouse.click(bounds.x + bounds.width/2, bounds.y + bounds.height/2);
+    await frame.locator('[data-cmd=level0]').waitFor({timeout:5000});
+    assert.equal(await host.evaluate(()=>scrollY),0);
+    console.log('First Play click opened the map in a clipped portrait frame');
+
 } finally {
+    parent.close();
     await browser.close();
     server?.httpServer.close();
 }
