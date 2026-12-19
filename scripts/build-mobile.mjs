@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 // Run after Vite for Pages only. The plain Vite build keeps the Playables SDK.
@@ -44,7 +44,7 @@ for (const root of ['dist', 'pwa']) {
     for (const file of readdirSync(root, {recursive:true, withFileTypes:true})) {
         if (!file.isFile()) continue;
         const path = join(file.parentPath, file.name).replaceAll('\\', '/').slice(root.length + 1);
-        if (path.startsWith('playables/') || path.startsWith('mobile/') || path === 'sw.js') continue;
+        if (path.startsWith('marketing/') || path.startsWith('playables/') || path.startsWith('mobile/') || path === 'sw.js') continue;
         let data = readFileSync(join(root, path));
         if (path.endsWith('.html')) {
             // In a Telegram iframe the SDK can mistake the parent for YouTube
@@ -64,3 +64,6 @@ for (const root of ['dist', 'pwa']) {
 const worker = readFileSync('pwa/sw.js', 'utf8');
 const version = 'shiny-burrows-mobile-' + hash.update(worker).digest('hex').slice(0,16);
 writeFileSync(join(output, 'sw.js'), 'const version = "' + version + '", files = ' + JSON.stringify(files) + ';\n' + worker);
+
+// Publish the press folder only after collecting the offline game files.
+cpSync('marketing', 'dist/marketing', { recursive: true });

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shiny Burrows · Marketing assets</title>
+<meta name="description" content="Download full-resolution Shiny Burrows cover art and silent gameplay previews.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#21151e;color:#ffe9bf;font:500 1rem/1.5 system-ui,sans-serif}
+main{width:min(1120px,92%);margin:clamp(28px,6vw,80px) auto}
+header,section{display:grid;grid-template-columns:1.55fr 1fr;gap:clamp(16px,3vw,40px);align-items:center}
+h1,h2,p{margin:0}h1{font-size:clamp(2.5rem,5vw,4.7rem);line-height:1;letter-spacing:-.05em;color:#ffcf61}
+h2{font-size:1.65rem;letter-spacing:-.02em;border-top:1px solid #6b423d;padding:22px 0 16px;margin-top:40px}
+p{color:#eac8af;margin-top:12px}
+img,video{display:block;width:100%;border-radius:16px;background:#140e14}
+figure{margin:0;min-width:0}figcaption{padding:12px 0;display:grid;gap:2px;color:#dfb69d;font-size:.95rem}
+a{color:#ffdc91;text-underline-offset:4px;font-weight:700;font-size:1.1rem}
+a:hover,a:focus-visible{color:white}
+section{align-items:start}
+#covers{grid-template-columns:16fr 6fr 9fr}
+#videos{grid-template-columns:8fr 3fr}
+video{aspect-ratio:16/9}figure:last-child video{aspect-ratio:2/3}
+@media(max-width:720px){header,#covers,#videos{grid-template-columns:1fr}figure{max-width:100%}header img{order:1}figcaption{padding:8px 0}video{max-height:75vh}}
+</style></head>
+<body><main>
+<header><img src="landscape.png" width="1920" height="1080" style="height:auto" alt="Shiny Burrows mole waving beside gold and crystals">
+<div><h1>Shiny Burrows</h1><p>Marketing assets</p><p>Download the original PNG covers and silent MP4 gameplay clips below.</p></div></header>
+<h2>Cover art</h2>
+<section id="covers" aria-label="Cover downloads">
+<figure><img src="landscape.png" alt="Landscape cover"><figcaption><a href="landscape.png" download="Shiny-Burrows-landscape.png">Download landscape</a>1920 × 1080 · PNG</figcaption></figure>
+<figure><img src="portrait.png" alt="Portrait cover"><figcaption><a href="portrait.png" download="Shiny-Burrows-portrait.png">Download portrait</a>800 × 1200 · PNG</figcaption></figure>
+<figure><img src="square.png" alt="Square cover"><figcaption><a href="square.png" download="Shiny-Burrows-square.png">Download square</a>800 × 800 · PNG</figcaption></figure>
+</section>
+<h2>Gameplay previews</h2>
+<section id="videos" aria-label="Video downloads">
+<figure><video controls playsinline preload="none" poster="landscape.png" src="landscape.mp4" aria-label="Landscape gameplay"></video><figcaption><a href="landscape.mp4" download="Shiny-Burrows-landscape.mp4">Download landscape</a>1920 × 1080 · MP4 · 17.5 s</figcaption></figure>
+<figure><video controls playsinline preload="none" poster="portrait.png" src="portrait.mp4" aria-label="Portrait gameplay"></video><figcaption><a href="portrait.mp4" download="Shiny-Burrows-portrait.mp4">Download portrait</a>1080 × 1620 · MP4 · 17.5 s</figcaption></figure>
+</section></main></body></html>
