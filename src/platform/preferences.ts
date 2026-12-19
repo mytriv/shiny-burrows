@@ -1,3 +1,4 @@
+import { preference, restoreLanguage } from '../i18n';
 const names = ['sound','music','particles','fps','tips','motion','route'] as const;
 export type Volume = 'musicVolume' | 'effectsVolume';
 type Setting = typeof names[number];
@@ -41,9 +42,10 @@ export class Preferences {
             catch { /* Keep the choice in memory. */ }
         }
     }
-    snapshot() { return {...Object.fromEntries(this.values), ...this.volumes}; }
+    snapshot() { return {...Object.fromEntries(this.values), ...this.volumes, ...(import.meta.env.MODE==='crazygames' && preference ? {language: preference} : {})}; }
     restore(data: unknown) {
         if (!data || typeof data !== 'object') return;
+        if(import.meta.env.MODE==='crazygames') restoreLanguage(Reflect.get(data,'language'));
         for (const key of ['musicVolume','effectsVolume'] as const) {
             const v = Reflect.get(data,key);
             if (typeof v==='number') this.adjust(key,v);

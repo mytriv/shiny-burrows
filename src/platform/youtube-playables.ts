@@ -7,6 +7,7 @@ export type PlayablesSdk = Readonly<{
         saveData(data: string): Promise<void>;
     }>;
     system: Readonly<{
+        getLanguage?(): Promise<string>;
         isAudioEnabled(): boolean;
         onAudioEnabledChange(callback: (enabled: boolean) => void): () => void;
         onPause(callback: () => void): () => void;

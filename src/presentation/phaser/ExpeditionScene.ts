@@ -1,3 +1,4 @@
+import { localize, t } from '../../i18n';
 import { crazy } from '../../platform/crazyGames';
 import { soundtrack, type Cue } from '../../platform/audio';
 import { bindOptions } from '../../platform/options';
@@ -85,9 +86,11 @@ export class ExpeditionScene extends Phaser.Scene {
             document.body.insertAdjacentHTML('beforeend', markup);
             el('rush').hidden = true;
         } else {
+            const languages = el('languages');
             document.body.innerHTML = markup;
-            document.body.append(options);
+            document.body.append(options,languages);
         }
+        localize(el('rush'));
         this.bindSteering();
         if (!session) this.createView();
         const clear = () => {
@@ -97,7 +100,7 @@ export class ExpeditionScene extends Phaser.Scene {
         };
         const keyId = (e:KeyboardEvent) => e.code || e.key.toLowerCase();
         window.addEventListener('keydown', e => {
-            if (crazy?.transition || options.open || this.suspended || this.panel === 'boot') return;
+            if (crazy?.transition || options.open || el('languages').hasAttribute('open') || this.suspended || this.panel === 'boot') return;
             if(this.picker && ['ArrowLeft','ArrowRight'].includes(e.key)) {
                 e.preventDefault();
                 if(!e.repeat)this.picker.change(e.key==='ArrowRight'?1:-1);
@@ -471,6 +474,7 @@ export class ExpeditionScene extends Phaser.Scene {
         if (id === 'bank' && s.bag * 1000 + s.money < (m.goals.milestones[0] ?? Infinity))
             copy = '<strong>Nice find!</strong> Each chunk is worth 1,000 at BANK. Keep digging or climb back up to unload.';
         el('lesson').innerHTML = copy;
+        localize(el('lesson'));
         coach.hidden = false;
     }
 
@@ -637,7 +641,7 @@ export class ExpeditionScene extends Phaser.Scene {
             }
             else {
                 this.audio.play('warn');
-                el('tip').textContent = 'No valid target here. Move, then try again.';
+                el('tip').textContent = t('No valid target here. Move, then try again.');
             }
             return;
         }
@@ -813,6 +817,7 @@ export class ExpeditionScene extends Phaser.Scene {
         }
         if (mode === 'result') html += button('menu', 'Main menu');
         el('card').innerHTML = html;
+        localize(el('card'));
         if (this.prefs.get('motion')) {
             const celebration = mode==='earned'||mode==='result';
             if (celebration && this.prefs.get('particles') && s && stars(m,s)>0) {
@@ -840,7 +845,7 @@ export class ExpeditionScene extends Phaser.Scene {
         }
         el('card').scrollTop = 0;
         if (s && !s.supply && document.getElementById('tip'))
-            el('tip').textContent = s.message;
+            el('tip').textContent = t(s.message);
     }
     update(_time: number, delta: number) {
         const { s, j } = this.book, m = this.mine;
@@ -924,11 +929,12 @@ export class ExpeditionScene extends Phaser.Scene {
         const leave = document.querySelector<HTMLButtonElement>('[data-cmd=leave]');
         if (leave) {
             leave.disabled = !onSurface(m,s) || !!this.panel;
-            leave.title = onSurface(m,s) ? 'Leave mine' : 'Climb to the surface to leave';
+            leave.title = t(onSurface(m,s) ? 'Leave mine' : 'Climb to the surface to leave');
         }
         const counters = el('meters');
         const prior = this.prefs.get('motion') ? Array.from(counters.children,c=>c.textContent) : [];
         el('meters').innerHTML = meters(s.money,s.bag,capacity(j),s.energy,Math.max(0, Math.floor(s.at / m.w) - 3));
+        localize(el('meters'));
         prior.forEach((value,i)=>{
             const counter = counters.children[i];
             if (counter && value!==counter.textContent) counter.animate?.([
@@ -944,7 +950,7 @@ export class ExpeditionScene extends Phaser.Scene {
         const hint = this.prefs.get('route') && !onSurface(m,s) ?
             (this.wayBack ? 'Way up · ' + this.wayBack.steps + ' steps · ~' + this.wayBack.cost + ' energy' : 'No known path up') : '';
         el('news').classList.toggle('warning', !!warning && !this.panel);
-        el('news').textContent = !this.panel && warning ? warning : this.panel === 'aim' ? 'Tap an area to reveal' : this.panel === 'overview' ? 'Tap to return' : s.tick < s.notice ? s.message : hint ? hint : depot(tile(s, s.at)) ? 'Bank · Shop available' : ('★'.repeat(stars(m, s)) || '☆') + ' ' + (s.bag >= capacity(j) ? 'Return to the bank' : title(m)) + ' ' + '!'.repeat(sense(m, s));
+        el('news').textContent = t(!this.panel && warning ? warning : this.panel === 'aim' ? 'Tap an area to reveal' : this.panel === 'overview' ? 'Tap to return' : s.tick < s.notice ? s.message : hint ? hint : depot(tile(s, s.at)) ? 'Bank · Shop available' : ('★'.repeat(stars(m, s)) || '☆') + ' ' + (s.bag >= capacity(j) ? 'Return to the bank' : title(m)) + ' ' + '!'.repeat(sense(m, s)));
         el('shaft').dataset.turn = String(s.turn);
         el('shaft').dataset.cell = s.at % m.w + ',' + Math.floor(s.at / m.w);
     }

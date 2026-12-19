@@ -43,6 +43,7 @@ try {
                 async saveData(raw){window.saved=JSON.parse(raw);events.push('save')}
             },
             system:{
+                async getLanguage(){return 'es-419'},
                 isAudioEnabled(){return !!window.enabled},
                 onAudioEnabledChange(cb){window.volume=v=>{window.enabled=v;cb(v)}},
                 onPause(cb){window.freezeGame=cb},onResume(cb){window.unfreezeGame=cb}
@@ -69,6 +70,9 @@ try {
     assert.deepEqual(await events(), ['frame','load','ready']);
     assert.equal(await page.evaluate(()=>innerWidth),390);
     assert.equal(await page.locator('#switch').count(),0);
+    assert.equal(await page.locator('html').getAttribute('lang'),'es');
+    await page.tap('#language');
+    await page.tap('#languages [lang=en]');
     await page.keyboard.press('ArrowRight');
     assert.equal(await page.locator('#play').isEnabled(),true);
     await page.tap('#settings');
@@ -103,6 +107,7 @@ try {
     assert.equal((await events()).filter(x=>x==='ready').length,1);
     assert.equal((await events()).filter(x=>x==='load').length,1);
     const save = await page.evaluate(()=>window.saved);
+    assert.equal(save.expeditionSettings.language,undefined);
     assert.equal(save.classicMarker,73);
     assert.equal(save.expeditionSettings.route,true);
     assert.equal(save.expeditionSettings.musicVolume,100);
@@ -118,6 +123,7 @@ try {
     await open();
     await page.evaluate(()=>window.release());
     await page.tap('#play');
+    assert.equal(await page.locator('html').getAttribute('lang'),'es');
     await tap('settings');
     assert.equal(await page.locator('input[name=musicVolume]').inputValue(),'100');
     assert.equal(await page.locator('input[name=particles]').isChecked(),false);

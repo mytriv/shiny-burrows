@@ -1,3 +1,4 @@
+import { localize } from '../../i18n';
 import type { WebGLRenderer } from 'three';
 import { mines, challenge, type Journal, type Mine } from '../../core/expedition';
 import { regionWorld } from '../three/RegionWorld';
@@ -99,12 +100,13 @@ export class RegionPicker {
         this.card.innerHTML='<h1 class="sr">Expedition</h1><div class="atlas-top">'+
             '<div class="atlas-tools"><button class="round" data-cmd="menu" aria-label="Main menu"><svg viewBox="0 0 40 40">'+
             '<path style="stroke-width:5" d="M4 19L20 5L36 19M9 15V34H17V23H23V34H31V15"/></svg></button>'+
-            (import.meta.env.MODE==='crazygames'?'':'<button data-cmd="fps" aria-pressed="')+this.fps+'">FPS</button>'+
+            (import.meta.env.MODE==='crazygames'?'':'<button data-cmd="fps" aria-pressed="'+this.fps+'">FPS</button>')+
             '<span aria-label="Stars"><strong>★</strong>'+j.stars.reduce((sum,n)=>sum+n,0)+' / 93</span>'+
             '<span aria-label="Totems"><strong>◆</strong>'+j.totems.length+' / 6</span></div>'+
             '<div class="sign-row">'+arrow('prev')+'<div class="region-sign" aria-live="polite"><small>REGION '+(this.zone+1)+' / '+zones.length+
             '</small><div>'+zones[this.zone]+'</div></div>'+arrow('next')+'</div></div>'+
             '<div class="pin-area">'+pins+'</div><div class="atlas-detail" aria-live="polite"></div>';
+        localize(this.card);
         this.select(index);
         this.sizeChanged=true;
         this.frame(0);
@@ -126,6 +128,7 @@ export class RegionPicker {
         if(detail)detail.innerHTML='<div><small>'+kind+(!this.ready?' · Session only':'')+'</small><div class="mine-name">'+name(m)+'</div>'+
             '<div class="mine-note">'+(unlocked?note+(best?' · Best '+best.toLocaleString('en-US'):''):closed)+'</div></div>'+
             '<button data-cmd="depart" '+(unlocked?'':'disabled')+'>'+(unlocked?'▶ Play':'Locked')+'</button>';
+        if(detail) localize(detail);
     }
 
     // A first tap moves the marker. Tapping the active mine again also enters it.

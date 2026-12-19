@@ -1,7 +1,9 @@
+import { resolveLanguage, setLanguage } from '../i18n';
 import type { CloudLoad } from './youtube-playables';
 
 type Settings = {muteAudio:boolean};
 type SDK = {
+    user?: {systemInfo?: {locale?:string}};
     init():Promise<void>;
     game:{
         settings:Settings;
@@ -59,6 +61,8 @@ export class CrazyHost {
                 await Promise.race([api.init(),new Promise((_,reject)=>{timeout=window.setTimeout(reject,12000);})]);
             } finally {clearTimeout(timeout);}
             this.api=api;
+            try { setLanguage(resolveLanguage(api.user?.systemInfo?.locale)); }
+            catch { /* Missing locale must not disable saves or audio. */ }
             this.notify(g=>g.loadingStart());
             const settings=(v:Settings)=>{ this.muted=!!v.muteAudio; this.sound?.(this.audioEnabled); };
             settings(api.game.settings);

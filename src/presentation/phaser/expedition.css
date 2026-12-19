@@ -84,3 +84,12 @@
 @media(max-height:500px) and (orientation:landscape){#pad [data-cmd=stop]{font-size:11px}}
 #pad [data-cmd=map],#pad [data-cmd=leave]{order:2}
 #card button[data-cmd=cancel]{background:linear-gradient(#94c63c,#448e2a)}
+html:not(:lang(en)) .tool{padding-inline:1px;font-size:clamp(11px,3vw,14px)}
+html:lang(uk) .tool{font-size:clamp(10px,2.7vw,12px)}
+#card button,#card h2,#news{overflow-wrap:anywhere}
+
+@media(max-height:500px) and (orientation:landscape){
+ html:not(:lang(en)) #pad{width:82px}
+ html:not(:lang(en)) .tool{width:70px;font-size:12px}
+ html:lang(uk) .tool{font-size:11px}
+}

@@ -1,3 +1,4 @@
+import { language, t as translate } from '../../i18n';
 import { Feedback } from './Feedback';
 import { WebGLRenderer } from 'three';
 import { drawFractures } from './Fractures';
@@ -44,7 +45,7 @@ export class ExpeditionView {
         const scale = Math.min(devicePixelRatio, 2, Math.sqrt(1600000 / (w * h))), W = Math.floor(w * scale), H = Math.floor(h * scale);
         // Round only the cache key so RAF jitter near a tick boundary won't skip a draw.
         const time = s.tick + fraction;
-        const key = [W, H, s.id, Math.round(time), s.action, overview, s.supply, s.brace[s.at], s.kits.join()].join('/');
+        const key = [language, W, H, s.id, Math.round(time), s.action, overview, s.supply, s.brace[s.at], s.kits.join()].join('/');
         if (this.lastRun === s && this.key === key)
             return;
         this.lastRun = s;
@@ -87,9 +88,9 @@ export class ExpeditionView {
             c.font = '900 ' + size + 'px system-ui';
             c.lineWidth = 5;
             c.strokeStyle = '#331826';
-            c.strokeText(text, x, y);
+            c.strokeText(text, x, y, 84);
             c.fillStyle = color;
-            c.fillText(text, x, y);
+            c.fillText(text, x, y, 84);
         };
         const pulse = Math.sin(time * .13);
         const glow = (x:number,y:number,r:number,light:string) => {
@@ -114,7 +115,7 @@ export class ExpeditionView {
                     c.restore();
                     continue;
                 }
-                if (depot(t) && !depot(tile(s,p-1))) label('BANK',44,-18,'#ffde72',18);
+                if (depot(t) && !depot(tile(s,p-1))) label(translate('BANK'),44,-18,'#ffde72',18);
                 if (s.ore[p]) {
                     glow(32,32,41,'#ffb90044');
                     const flare=Math.sin(time *.064+p);

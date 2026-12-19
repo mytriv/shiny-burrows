@@ -19,6 +19,7 @@ try {
         window.events=[];
         window.AudioContext=class extends AudioContext {constructor(){super();window.audio=this}};
         window.CrazyGames={SDK:{
+            user:{get systemInfo(){if(!events.includes('init'))throw Error();return {locale:'pt-BR'}}},
             init:async()=>events.push('init'),
             game:{settings:{muteAudio:true},addSettingsChangeListener:f=>window.settings=f,
                 loadingStart:()=>events.push('loading'),loadingStop:()=>events.push('loaded'),
@@ -33,7 +34,10 @@ try {
     await page.waitForSelector('#rush.in-mine');
     assert.deepEqual(await page.evaluate(()=>events),['init','loading','loaded',0,'start']);
     await tap('pause');
+    assert.equal(await page.locator('html').getAttribute('lang'),'pt-BR');
     await tap('settings');
+    await page.tap('#chooseLanguage');
+    await page.tap('#languages [lang=ja]');
     assert.equal(await page.locator('#fps,[name=fps],[data-cmd=fps],#switch').count(),0);
     assert.equal(await page.evaluate(()=>!!window.audio),false);
     await page.evaluate(()=>settings({muteAudio:false}));
@@ -46,6 +50,7 @@ try {
     assert.equal(await page.evaluate(()=>events.at(-1)),'stop');
     assert.equal(await page.evaluate(()=>localStorage.length),0);
     const root=JSON.parse(await page.evaluate(()=>window.saved));
+    assert.equal(root.expeditionSettings.language,'ja');
     const book=JSON.parse(root.expedition);
     book.s.money=4000;
     book.guide={seen:[],offered:1};
@@ -54,6 +59,7 @@ try {
     for(const filled of [false,true]){
         await page.reload();
         await page.tap('#play');
+        assert.equal(await page.locator('html').getAttribute('lang'),'ja');
         await tap('next');
         await page.waitForFunction(()=>window.ad);
         assert.equal(await page.evaluate(()=>document.querySelector('#rush').inert),true);

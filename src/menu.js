@@ -1,3 +1,4 @@
+import { localize } from './i18n';
 import { bindOptions } from './platform/options';
 import { soundtrack } from './platform/audio';
 import { mineBackdrop } from './presentation/three/MineBackdrop';
@@ -20,18 +21,19 @@ const options = bindOptions(prefs,host,()=>session?.checkpoint?.());
 document.getElementById('settings').onclick = () => options.showModal();
 function enableModePicker() {
     const mode = document.getElementById('mode');
-    const triangle = play.innerHTML;
+    const triangle = play.querySelector('svg').outerHTML + 'Play';
     let locked = false;
     function select() {
         locked = !locked;
         play.disabled = locked;
         play.innerHTML = locked ? '<svg width="26" height="32" viewBox="0 0 26 32"><rect x="2" y="13" width="22" height="18" rx="4" fill="currentColor"/><path d="M6 14V9a7 7 0 0 1 14 0v5" fill="none" stroke="currentColor" stroke-width="4"/></svg> Locked' : triangle;
         mode.innerHTML = locked ? 'Burrows<small>In development</small>' : 'Expedition';
+        localize(menu);
     }
     for (const button of document.querySelectorAll('#switch button'))
         button.onclick = select;
     document.addEventListener('keydown', e => {
-        if (e.repeat || document.body.inert || options.open) return;
+        if (e.repeat || document.body.inert || options.open || document.querySelector("#languages[open]")) return;
         if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') select();
     });
 }
@@ -48,7 +50,7 @@ play.onclick = () => {
     else location.assign(prefs.route('?expedition'));
 };
 document.addEventListener('keydown', e => {
-    if (menu.hidden || session?.paused || e.repeat || document.body.inert || options.open)
+    if (menu.hidden || session?.paused || e.repeat || document.body.inert || options.open || document.querySelector("#languages[open]"))
         return;
     if (e.key === 'Enter' && document.activeElement === document.body)
         play.click();
