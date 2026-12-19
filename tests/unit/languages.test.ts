@@ -7,6 +7,7 @@ import names from '../../src/i18n/names.json';
 import guide from '../../src/i18n/guide.json';
 import items from '../../src/i18n/items.json';
 import prompts from '../../src/i18n/prompts.json';
+import steering from '../../src/i18n/steering.json';
 
 describe('Expedition languages',()=>{
     it('matches host language tags and falls back to English',()=>{
@@ -22,7 +23,7 @@ describe('Expedition languages',()=>{
     });
     for(const code of Object.keys(languages) as Language[]) it(code+' covers every label and lesson',()=>{
         setLanguage(code);
-        for(const group of [ui,names,guide,items,prompts]){
+        for(const group of [ui,names,guide,items,prompts,steering]){
             expect(group[code]).toHaveLength(group.en.length);
             group.en.forEach((source,i)=>{
                 const translated=group[code][i]?.split('~');

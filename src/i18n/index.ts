@@ -3,6 +3,7 @@ import items from './items.json';
 import names from './names.json';
 import guide from './guide.json';
 import prompts from './prompts.json';
+import steering from './steering.json';
 
 export type Language = keyof typeof ui;
 export const languages: Record<Language,string> = {
@@ -27,7 +28,7 @@ export function setLanguage(next:Language, manual=false) {
     language=next;
     numbers=new Intl.NumberFormat(next);
     phrases.clear();
-    for(const group of [ui,items,names,guide,prompts]) {
+    for(const group of [ui,items,names,guide,prompts,steering]) {
         group.en.forEach((source,i)=>{
             const translated=group[next][i]?.split('~');
             source.split('~').forEach((part,j)=>phrases.set(part,translated?.[j] ?? part));

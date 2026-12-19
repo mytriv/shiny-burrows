@@ -1,3 +1,4 @@
+import steering from '../../src/i18n/steering.json' with {type:'json'};
 import { test, expect } from '@playwright/test';
 import { stubPlayablesSdk } from './playables-sdk-route';
 import ui from '../../src/i18n/ui.json' with {type:'json'};
@@ -16,7 +17,7 @@ test('language picker, mobile text fit, mine entry and painted bank sign',async(
         };
     });
     const check=async (code:string)=>{
-        const overflow=await page.locator('button:not(.chest):visible, #options label:visible, #mode:visible, .region-sign:visible, .mine-name:visible, #news:visible, #lesson:visible, #card p:visible, #card h2:visible').evaluateAll(nodes=>
+        const overflow=await page.locator('button:not(.chest):visible, #options label:visible, #mode:visible, #lockHint:visible, .region-sign:visible, .mine-name:visible, #news:visible, #lesson:visible, #card p:visible, #card h2:visible').evaluateAll(nodes=>
             nodes.filter(n=>n.scrollWidth>n.clientWidth+2 || n.scrollHeight>n.clientHeight+2).map(n=>n.textContent));
         // Chest captions are deliberately positioned below the 3D pin.
         for(const pin of await page.locator('.chest span:first-child:visible').all()){
@@ -72,9 +73,17 @@ test('language picker, mobile text fit, mine entry and painted bank sign',async(
         await page.tap('[data-cmd=resume]');
         await expect(page.locator('#lesson')).toContainText(prompts[code][0] ?? '');
         await expect(page.locator('html')).toHaveAttribute('data-sign',ui[code][22] ?? '');
+        await expect(page.locator('#lockToggle')).toHaveAccessibleName(steering[code][0] ?? '');
+        await page.tap('#lockToggle');
+        await expect(page.locator('#lockHint')).toHaveText(steering[code][6] ?? '');
+        await check(code);
+        await page.tap('#lockToggle');
         await check(code);
         await page.setViewportSize(portrait);
         await check(code);
+        await page.tap('#lockToggle');
+        await check(code);
+        await page.tap('#lockToggle');
         await page.tap('[data-cmd=tools]');
         await check(code);
         await page.tap('[data-cmd=resume]');

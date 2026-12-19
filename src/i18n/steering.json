@@ -1,0 +1,119 @@
+{
+  "en": [
+    "Direction lock",
+    "Stop automatic digging",
+    "Left",
+    "Up",
+    "Down",
+    "Right",
+    "Choose a direction or swipe past the lock and lift to keep moving and digging. Tap the mine to stop."
+  ],
+  "es": [
+    "Bloqueo de dirección",
+    "Detener la excavación automática",
+    "Izquierda",
+    "Arriba",
+    "Abajo",
+    "Derecha",
+    "Elige una dirección o desliza más allá del candado y suelta para seguir avanzando y cavando. Toca la mina para parar."
+  ],
+  "pt-BR": [
+    "Travar direção",
+    "Parar escavação automática",
+    "Esquerda",
+    "Cima",
+    "Baixo",
+    "Direita",
+    "Escolha uma direção ou deslize além do cadeado e solte para continuar andando e cavando. Toque na mina para parar."
+  ],
+  "de": [
+    "Richtung halten",
+    "Automatisches Graben stoppen",
+    "Links",
+    "Oben",
+    "Unten",
+    "Rechts",
+    "Wähle eine Richtung oder wische über das Schloss hinaus und lass los. Du läufst und gräbst weiter. Zum Stoppen tippe in die Mine."
+  ],
+  "fr": [
+    "Verrouiller la direction",
+    "Arrêter le creusage automatique",
+    "Gauche",
+    "Haut",
+    "Bas",
+    "Droite",
+    "Choisis une direction ou glisse au-delà du cadenas et relâche pour avancer et creuser. Touche la mine pour arrêter."
+  ],
+  "uk": [
+    "Зафіксувати напрямок",
+    "Зупинити автоматичне копання",
+    "Ліворуч",
+    "Угору",
+    "Униз",
+    "Праворуч",
+    "Вибери напрямок або потягни за межі замка й відпусти, щоб рухатись і копати далі. Торкнися шахти, щоб зупинитись."
+  ],
+  "pl": [
+    "Blokada kierunku",
+    "Zatrzymaj automatyczne kopanie",
+    "W lewo",
+    "W górę",
+    "W dół",
+    "W prawo",
+    "Wybierz kierunek lub przesuń palec za kłódkę i puść, aby dalej iść i kopać. Dotknij kopalni, aby się zatrzymać."
+  ],
+  "tr": [
+    "Yön kilidi",
+    "Otomatik kazmayı durdur",
+    "Sol",
+    "Yukarı",
+    "Aşağı",
+    "Sağ",
+    "Bir yön seç veya parmağını kilidi geçene kadar kaydırıp kaldır. Yürümeye ve kazmaya devam edersin. Durmak için madene dokun."
+  ],
+  "id": [
+    "Kunci arah",
+    "Hentikan penggalian otomatis",
+    "Kiri",
+    "Atas",
+    "Bawah",
+    "Kanan",
+    "Pilih arah atau geser melewati gembok lalu lepas untuk terus berjalan dan menggali. Ketuk tambang untuk berhenti."
+  ],
+  "it": [
+    "Blocca direzione",
+    "Ferma lo scavo automatico",
+    "Sinistra",
+    "Su",
+    "Giù",
+    "Destra",
+    "Scegli una direzione o trascina oltre il lucchetto e rilascia per continuare a muoverti e scavare. Tocca la miniera per fermarti."
+  ],
+  "zh-Hans": [
+    "锁定方向",
+    "停止自动挖掘",
+    "向左",
+    "向上",
+    "向下",
+    "向右",
+    "选择方向，或滑过锁头后松手，即可持续移动和挖掘。轻点矿井即可停止。"
+  ],
+  "ja": [
+    "方向を固定",
+    "自動掘削を停止",
+    "左",
+    "上",
+    "下",
+    "右",
+    "方向を選ぶか、鍵マークを越えてスワイプして指を離すと、自動で進んで掘るよ。鉱山をタップすると止まるよ。"
+  ],
+  "ko": [
+    "방향 잠금",
+    "자동 채굴 멈추기",
+    "왼쪽",
+    "위",
+    "아래",
+    "오른쪽",
+    "방향을 선택하거나 자물쇠를 지나 손을 떼면 계속 이동하며 땅을 파요. 광산을 탭하면 멈춰요."
+  ]
+}

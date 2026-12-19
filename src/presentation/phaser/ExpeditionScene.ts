@@ -1,3 +1,4 @@
+import { DirectionLock, lockCandidate, lockHelp, lockMarkup, stickMarkup } from './DirectionLock';
 import { localize, t } from '../../i18n';
 import { crazy } from '../../platform/crazyGames';
 import { soundtrack, type Cue } from '../../platform/audio';
@@ -49,7 +50,8 @@ export class ExpeditionScene extends Phaser.Scene {
     private heldDig = false;
     private pad = new Map<string, string>();
     private tap = '';
-    private touch: { id:number; x:number; y:number; dragged:boolean } | undefined;
+    private drive?:DirectionLock;
+    private touch: { id:number; x:number; y:number; dragged:boolean; armed:string; stopping:boolean } | undefined;
     private acc = 0;
     private fpsEnabled = true;
     private sampleStart = 0;
@@ -77,7 +79,7 @@ export class ExpeditionScene extends Phaser.Scene {
             this.show('pause');
         });
         const markup = `<div id="rush">
-            <div id="shaft">${crazy?'':'<span id="fps" hidden></span>'}<div id="stick" hidden aria-hidden="true"><i></i></div></div>
+            <div id="shaft">${crazy?'':'<span id="fps" hidden></span>'}${stickMarkup}</div>${lockMarkup}
             <header><div id="meters"></div>${pauseButton}</header><div id="news" role="status"></div>
             <aside id="coach" hidden><div id="lesson" role="status"></div><button data-cmd="dismiss" aria-label="Dismiss tip">×</button></aside>
             <div id="pad">${dock}<button class="tool" data-cmd="stop" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="6" width="28" height="28" rx="7" fill="#ffdd89" stroke="#542537" stroke-width="3"/><path d="M12 12h16" stroke="#fff4c2" stroke-width="3" stroke-linecap="round"/></svg>Stop dig</button></div>
@@ -106,7 +108,13 @@ export class ExpeditionScene extends Phaser.Scene {
                 if(!e.repeat)this.picker.change(e.key==='ArrowRight'?1:-1);
                 return;
             }
-            if (!this.panel && e.code === 'Space' && this.book.s?.action === 'dig') {
+            if (e.key==='Escape' && this.drive?.open) {
+                this.drive.expand(false);
+                el('lockToggle').focus();
+                e.preventDefault();
+                return;
+            }
+            if (!this.panel && e.code === 'Space' && (this.drive?.active || this.book.s?.action === 'dig')) {
                 e.preventDefault();
                 this.stopDig();
                 return;
@@ -115,6 +123,8 @@ export class ExpeditionScene extends Phaser.Scene {
             if (!cmd || e.repeat)
                 return;
             if (directions.includes(cmd) && !this.panel) {
+                if(this.drive?.active) this.stopDig();
+                this.drive?.expand(false);
                 this.pad.set(keyId(e), cmd);
                 this.tap = cmd;
                 e.preventDefault();
@@ -224,15 +234,30 @@ export class ExpeditionScene extends Phaser.Scene {
         });
     }
     private resetTouch() {
-        if (!this.touch) return;
+        if(this.drive?.active){
+            this.tap='';
+            this.heldDig=false;
+            if(this.book.s) cancelDig(this.book.s);
+        }
+        this.drive?.set('');
         this.touch = undefined;
         this.pad.delete('stick');
         el('stick').hidden = true;
+        el('stick').classList.remove('armed','lockable');
+    }
+    private lockDirection(dir:string) {
+        if(this.panel || this.suspended || !this.book.s || this.book.s.ended) return;
+        this.resetTouch();
+        this.drive?.set(dir);
+        this.pad.set('stick',dir);
+        this.tap=dir;
     }
     private stopDig() {
         const s = this.book.s;
         this.heldDig = false;
-        if (this.panel || !s || !cancelDig(s)) return;
+        const cancelled=!this.panel && s && cancelDig(s);
+        if(this.drive?.active) this.resetTouch();
+        if (!s || !cancelled) return;
         this.feedback('stop',s.at);
         this.pad.clear();
         this.tap = '';
@@ -245,10 +270,18 @@ export class ExpeditionScene extends Phaser.Scene {
         const shaft=el('shaft'),stick=el('stick');
         const direction=(dx:number,dy:number)=>Math.abs(dx)>Math.abs(dy)
             ? dx<0?'left':'right' : dy<0?'up':'down';
+        this.drive=new DirectionLock(dir=>this.lockDirection(dir),()=>this.stopDig());
+        window.addEventListener('blur',()=>{if(this.drive?.active) this.stopDig();});
+        document.addEventListener('visibilitychange',()=>{
+            if(document.hidden && this.drive?.active) this.stopDig();
+        });
         shaft.addEventListener('contextmenu',e=>e.preventDefault());
         shaft.addEventListener('pointerdown',e=>{
             if (this.suspended||this.panel||this.touch||e.button!==0||!e.isPrimary) return;
-            this.touch={id:e.pointerId,x:e.clientX,y:e.clientY,dragged:false};
+            const stopping=!!this.drive?.active || !!this.drive?.open;
+            if(this.drive?.active) this.stopDig();
+            this.drive?.expand(false);
+            this.touch={id:e.pointerId,x:e.clientX,y:e.clientY,dragged:false,armed:'',stopping};
             shaft.setPointerCapture(e.pointerId);
         });
         shaft.addEventListener('pointermove',e=>{
@@ -257,6 +290,7 @@ export class ExpeditionScene extends Phaser.Scene {
             const dx=e.clientX-t.x,dy=e.clientY-t.y,len=Math.hypot(dx,dy);
             if (len<(t.dragged?9:15)) {
                 if (t.dragged) {
+                    t.armed='';
                     if (this.heldDig) this.stopDig();
                     this.pad.delete('stick');
                     this.tap='';
@@ -266,6 +300,13 @@ export class ExpeditionScene extends Phaser.Scene {
             }
             t.dragged=true;
             const d=direction(dx,dy);
+            // Once a long drag turns, require a fresh gesture to lock again.
+            if(t.armed && t.armed!==d) t.stopping=true;
+            const lockable=e.pointerType==='touch' && !t.stopping;
+            t.armed=lockable && lockCandidate(dx,dy,t.armed===d)?d:'';
+            stick.classList.toggle('lockable',lockable);
+            stick.classList.toggle('armed',!!t.armed);
+            stick.style.setProperty('--angle',Math.atan2(dy,dx)+'rad');
             if(this.pad.get('stick')!==d){
                 this.tap=d;
                 this.pad.set('stick',d);
@@ -273,14 +314,17 @@ export class ExpeditionScene extends Phaser.Scene {
             stick.hidden=false;
             stick.style.left=t.x+'px';
             stick.style.top=t.y+'px';
-            stick.style.transform='translate(-50%,-50%) rotate('+Math.atan2(dy,dx)+'rad)';
         });
         shaft.addEventListener('pointerup',e=>{
             const t=this.touch,s=this.book.s,m=this.mine;
             if(!t||t.id!==e.pointerId)return;
+            if(t.armed){
+                this.lockDirection(t.armed);
+                return;
+            }
             if (t.dragged && this.heldDig) this.stopDig();
             this.resetTouch();
-            if(t.dragged||!s||this.panel||this.suspended)return;
+            if(t.dragged||t.stopping||!s||this.panel||this.suspended)return;
             const p=this.view?.cell(m,e.clientX,e.clientY)??-1;
             if(p===s.at) this.stopDig();
             if(p>=0&&p!==s.at)this.tap=direction(p%m.w-s.at%m.w,Math.floor(p/m.w)-Math.floor(s.at/m.w));
@@ -547,6 +591,7 @@ export class ExpeditionScene extends Phaser.Scene {
         if (!s)
             return;
         if (['leave','finish','next'].includes(cmd) && !s.ended && !onSurface(m,s)) return;
+        if (this.drive?.active && cmd!=='dismiss' && cmd!=='stop') this.stopDig();
         if (cmd === 'stop') {
             this.stopDig();
             return;
@@ -761,6 +806,7 @@ export class ExpeditionScene extends Phaser.Scene {
             } else if (mode === 'guide') {
                 html = '<h2>Mining guide</h2>' + button('back','Back to pause') +
                     '<p>Earn a star by reaching the first gold target. Spend carefully. Your score is the gold you still have.</p>' +
+                    '<p class="lesson"><strong>Direction lock</strong> '+lockHelp+'</p>'+
                     Object.values(lessons).map(([name,text])=>'<p class="lesson"><strong>'+name+'</strong> '+text+'</p>').join('') +
                     button('back','Back to pause');
             } else if (mode === 'brief' || mode === 'pause' || mode === 'result') {
@@ -876,6 +922,8 @@ export class ExpeditionScene extends Phaser.Scene {
                 const {action,left,target,damage,fuses,warnings} = s;
                 const material = tile(s,target);
                 tick(m, s, j, dir);
+                // A failed step (bedrock, map edge or full pack) ends auto input.
+                if(this.drive?.active && !s.left) this.resetTouch();
                 // Short taps still request a whole dig. Releasing a sustained
                 // press stops the current swing, including repeated excavation.
                 this.heldDig = s.action === 'dig' && this.pad.size > 0 &&
